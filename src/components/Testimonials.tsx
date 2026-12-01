@@ -23,7 +23,15 @@ const HOME_LIMIT = 3
  * card pattern used by `#featured` and `#how`, so visitors get the same
  * "go deeper" affordance everywhere on the home page.
  */
-export function Testimonials({ lang }: { lang: Lang }) {
+export function Testimonials({
+  lang,
+  onShownChange,
+}: {
+  lang: Lang
+  /** Called once the fetch settles, with whether the section renders.
+   *  Home uses it to give FAQ the right folio (see faqFolio). */
+  onShownChange?: (shown: boolean) => void
+}) {
   const t = DICT[lang].featuredTestimonials
   const labels = DICT[lang].vouches.relationshipLabels
   const langPrefix = lang === 'en' ? '/en' : ''
@@ -47,6 +55,14 @@ export function Testimonials({ lang }: { lang: Lang }) {
       cancelled = true
     }
   }, [])
+
+  // Report from an effect on `vouches` rather than inside the fetch
+  // callbacks, so the parent hears exactly what this component renders
+  // (same null/empty test as the early return below).
+  useEffect(() => {
+    if (vouches === null) return
+    onShownChange?.(vouches.length > 0)
+  }, [vouches, onShownChange])
 
   // Don't render at all (no eyebrow, no heading) when there's nothing
   // to show. SectionRail's element-presence check drops the index entry

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { DICT } from '../i18n'
@@ -22,6 +22,7 @@ import { FAQ } from '../components/FAQ'
 import { Testimonials } from '../components/Testimonials'
 import { NapperonDoodles } from '../components/NapperonDoodles'
 import { BringAnything } from '../components/BringAnything'
+import { faqFolio } from '../lib/folios'
 
 export function Home({ lang }: { lang: Lang }) {
   const t = DICT[lang]
@@ -59,6 +60,11 @@ export function Home({ lang }: { lang: Lang }) {
   // — the hook reruns its find-and-scroll routine whenever this changes.
   const { hash } = useLocation()
   useHashScroll(hash)
+
+  // False until the vouches fetch settles: Testimonials renders nothing
+  // while loading, so FAQ takes its folio until then. The prerender
+  // snapshot (vouches fail fast there) captures that same hidden state.
+  const [testimonialsShown, setTestimonialsShown] = useState(false)
 
   return (
     <div className="app">
@@ -109,10 +115,11 @@ export function Home({ lang }: { lang: Lang }) {
               section only appears once /vouches has something to show.
               SectionRail filters its index by element presence, so the
               rail entry hides in lockstep. */}
-        <Testimonials lang={lang} />
+        <Testimonials lang={lang} onShownChange={setTestimonialsShown} />
         {/* 9 — FAQ: handles common objections before the final CTA. JSON-LD
-              FAQPage schema is injected for SEO rich results. */}
-        <FAQ lang={lang} />
+              FAQPage schema is injected for SEO rich results. Its folio
+              moves up one when Testimonials is hidden. */}
+        <FAQ lang={lang} folio={faqFolio(testimonialsShown)} />
         {/* 10 — Final CTA: one last push before the footer. Inline intake
               teaser used to live above this as its own section; per R3 the
               two CTA panels were competing, so the type-picker grid was

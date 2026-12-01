@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Lang } from '../i18n'
 import { DICT } from '../i18n'
-import { HOME_FOLIOS } from '../lib/folios'
+import { HOME_FOLIOS, faqFolio } from '../lib/folios'
 
 interface RailItem {
   id: string
@@ -20,7 +20,7 @@ const RAIL_FOLIO: Record<string, string> = {
   pricing: HOME_FOLIOS.pricing,
   about: HOME_FOLIOS.about,
   testimonials: HOME_FOLIOS.testimonials,
-  faq: HOME_FOLIOS.faq,
+  // faq is resolved at render via faqFolio(): it shifts with Testimonials.
   cta: '→',
 }
 
@@ -149,7 +149,8 @@ export function SectionRail({ lang }: { lang: Lang }) {
     return n
   }, [allItems, presentIds])
 
-  const activeFolio = RAIL_FOLIO[activeId] ?? ''
+  const activeFolio =
+    activeId === 'faq' ? faqFolio(presentIds.has('testimonials')) : (RAIL_FOLIO[activeId] ?? '')
   const totalRoman = ROMAN[total] ?? ''
   const activeLabel = allItems.find((it) => it.id === activeId)?.label ?? ''
 

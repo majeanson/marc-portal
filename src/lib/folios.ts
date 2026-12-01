@@ -31,7 +31,7 @@
  * Updating: when you reorder sections, just renumber the values in
  * HOME_FOLIOS — every section component reads from here, so the rendered
  * marks update everywhere on the next deploy. Pricing's asOf disclaimer
- * also derives its "VI — " prefix from HOME_FOLIOS.pricing so the section
+ * also derives its folio prefix from HOME_FOLIOS.pricing so the section
  * header and the disclaimer never drift apart.
  *
  * Hero is intentionally absent from HOME_FOLIOS: it uses a magazine-style
@@ -42,12 +42,16 @@
 
 /**
  * Home page section folios. Order MUST match <Home /> render order.
- * Currently: Hero (cover, № 01) → Featured → How → Vibe → BringAnything →
- * Pricing → About → Testimonials → FAQ.
+ * Currently: Hero (cover, № 01) → Featured → How → About → Vibe →
+ * BringAnything → Pricing → Testimonials → FAQ.
  *
  * Vibe + BringAnything sit before Pricing — the visitor self-qualifies
  * ("is this for me?") before the numbers, so the funnel reads
  * qualify → reassure → price → act.
+ *
+ * Testimonials self-hides until at least one vouch is approved (and on a
+ * fetch error). FAQ's folio therefore depends on it: read it through
+ * `faqFolio()` below, never `HOME_FOLIOS.faq` directly.
  */
 export const HOME_FOLIOS = {
   featured: 'II',
@@ -61,6 +65,18 @@ export const HOME_FOLIOS = {
 } as const
 
 export type HomeFolioKey = keyof typeof HOME_FOLIOS
+
+/**
+ * FAQ's folio, given whether the Testimonials section is on the page.
+ *
+ * Why: Testimonials returns null with zero approved vouches, so a static
+ * 'IX' made the live home read VII → IX with a hole where VIII should be.
+ * When Testimonials is absent, FAQ takes over its slot. The numerals stay
+ * in HOME_FOLIOS; this only picks between the two existing entries.
+ */
+export function faqFolio(testimonialsShown: boolean): string {
+  return testimonialsShown ? HOME_FOLIOS.faq : HOME_FOLIOS.testimonials
+}
 
 /**
  * Standalone-page folios in the "magazine issue" format (`№ XX`).

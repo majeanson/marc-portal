@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Lang } from '../i18n'
 import { DICT } from '../i18n'
-import { HOME_FOLIOS } from '../lib/folios'
 import { FAQ_FEATURE, HOME_SECTION_FEATURE } from '../lib/features'
 import { FeatureDot } from './FeatureDot'
 import { SectionEyebrow } from './SectionEyebrow'
@@ -21,7 +20,7 @@ import { SectionEyebrow } from './SectionEyebrow'
  * Also injects a FAQPage JSON-LD block (one per language render so the SEO
  * payload tracks the displayed copy).
  */
-export function FAQ({ lang }: { lang: Lang }) {
+export function FAQ({ lang, folio }: { lang: Lang; folio: string }) {
   const t = DICT[lang].faq
   const listRef = useRef<HTMLDivElement>(null)
   const [allOpen, setAllOpen] = useState(false)
@@ -92,7 +91,7 @@ export function FAQ({ lang }: { lang: Lang }) {
       <div className="section__inner">
         <header className="section__head">
           <div className="section__folio mono" aria-hidden="true">
-            {HOME_FOLIOS.faq}
+            {folio}
           </div>
           <SectionEyebrow lang={lang} feature={sectionFeature}>
             {t.eyebrow}
