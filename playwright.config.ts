@@ -16,7 +16,10 @@ import { defineConfig, devices } from '@playwright/test'
  * they double as the screenshot gallery for layout review.
  */
 
-const PORT = 4173
+// 4173 unless E2E_PORT says otherwise: an unattended DevHub job sets it to a
+// free port, so its run never reuses a preview already up on 4173 (below,
+// reuseExistingServer outside CI) and tests a build it didn't make.
+const PORT = Number(process.env.E2E_PORT) || 4173
 const BASE_URL = `http://localhost:${PORT}`
 const isCI = !!process.env.CI
 
@@ -95,7 +98,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: BASE_URL,
     reuseExistingServer: !isCI,
     timeout: 180_000,
