@@ -105,12 +105,19 @@
   RUNBOOK §24, env vars documented in `wrangler.toml`. Used a configured quota
   constant over fragile plan-introspection.
 
-- ⬜ **B10 · M · manual: lawyer review before it's binding** — Terms-of-Service
-  route (gap-queue **#15**). Author the FR/EN page behind the existing inline
+- ✅ **B10 · done (2026-10-16, #43, a6251d7) · manual: lawyer review before
+  it's binding** — Terms-of-Service route (gap-queue **#15**). Author the
+  FR/EN page behind the existing inline
   `COPY = { fr, en }` operator-page pattern, route it in parallel like the other
   legal pages, link it from the site map (where the footer now points). Flag in
   the page + RUNBOOK that a Quebec-lawyer review is required before it carries
   legal weight — the code ships regardless.
+  - Shipped as `src/pages/Tos.tsx`, routed at `/conditions` and `/en/terms`,
+    wired into the site map, sitemap, meta tour, language swap and prod
+    smoke, with `Tos.test.tsx` and `Tos.feature.json`. **Still open
+    (manual):** a Quebec-lawyer review before the page carries legal
+    weight, and Marc's confirmation of the new-drafting clauses (sections
+    9 to 14, listed in the `Tos.tsx` header).
 
 ---
 
@@ -174,7 +181,17 @@
   already returns so a hard-bounced address stops getting "check your spam".
   [XC-7/8/9/12, VF-10, AC-6/7]
 
-- ⬜ **U5 · M · manual: none** — A11y + contrast + touch targets. `--text-faint`
+- 🟡 **U5 · M · manual: none** — A11y + contrast + touch targets.
+  **Done (a34da7e 2026-11-26, 43ebde5 + daf335c 2026-11-27):** ShareModal
+  Tab trap (`ShareModal.test.tsx`), MePortal unread `aria-label` in FR via
+  COPY, EngagementStatusBar `aria-current="step"`, polite live regions on
+  AdminToday and AdminInbox, NapkinSection `role="alert"`, `/me` skeleton
+  reduce-motion, 24px `::before` hit areas on the accent swatches, intake
+  chips and SiteSearch close button, theme-toggle focus-visible outline;
+  daf335c also leads every accessible name with its visible text (axe 4.14
+  label-in-name). **Open, both need an `e2e-snapshots.yml` baseline regen:**
+  the `--text-faint` AA swap (~31 uses in `styles.css`) and the night
+  `--border`/`--border-soft` nudge. Original scope: `--text-faint`
   fails AA in BOTH themes (≈2.0:1 day, ≈2.4:1 night) and is real UI text at
   ~24 sites — swap informational uses to `--text-soft`, keep faint for
   decorative/disabled; night `--border`/`--border-soft` sit under the 3:1
@@ -230,8 +247,16 @@
   Needs baseline regen. [CI-6/7/8/11…16/20/21/22/23, VF-7/8/9/14, OP-4, AC-9,
   XC-19]
 
-- 🟡 **U7 · M · manual: none** — i18n pattern consolidation. ~103 banned inline
-  `lang === 'fr' ? … : …` copy ternaries across 8+ files, mostly `PageMast`
+- ✅ **U7 · done (2026-11-27, 1ff04fa) · manual: none** — i18n pattern
+  consolidation. `grep -rn "lang === 'fr' ?" src` now shows no copy.
+  Intentional leftovers: hrefs, lang codes, the `Intl` locale,
+  `currencyDisplay` in `lib/format.ts`, Pia's FR/EN component pick,
+  AdminToday's `hint_fr`/`label_fr` DB fields. Not done as written: PageMast
+  got no `Bi` stamp prop (stamps resolve from the page's copy instead), and
+  AdminHub's COPY fold is still open along with the inverse
+  `lang === 'en' ? …` form (79 hits, listed under "Left" below; that
+  remainder is a follow-up, not part of this ✅). Original scope: ~103
+  banned inline `lang === 'fr' ? … : …` copy ternaries across 8+ files, mostly `PageMast`
   stamp props — give PageMast a `Bi` stamp prop contract, fold AdminHub's
   three ad-hoc shapes into its COPY block, move Footer/Runbook shared-chrome
   strings into `DICT`. Mechanical, no visual delta. [CI-1/2/3]
