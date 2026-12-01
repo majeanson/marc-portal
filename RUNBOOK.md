@@ -1722,6 +1722,13 @@ fine — this gate is a regression check, not a liveness check.
 5. **Passes on a plain re-run** (`gh workflow run e2e.yml`) with no code or
    baseline change → transient flake (home/error full-page height; see the
    `settle()` helper in `e2e/prepare.ts`), not drift.
+   - `/meta` (`meta.png`, `en-meta.png`) is the one public route captured
+     **viewport-only**, not full-page (`VIEWPORT_ONLY` in `e2e/routes.ts`). It
+     renders a card per `*.feature.json`, so every feature.json added or
+     stamped on main used to make it taller and turn the gate red (issue #62).
+     The first viewport (masthead + scorecard, with the count/date line and
+     scorecard figures masked) doesn't move with the feature count. A height
+     diff on `meta` now means the masthead itself changed.
 6. Once the gate is green, **close the drift issue** — it doesn't auto-close.
 
 ## Payments setup (one-time) — Stripe

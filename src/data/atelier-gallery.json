@@ -738,7 +738,7 @@
       "full": "/atelier/full/phone/meta.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 42125,
+      "fullH": 844,
       "cropped": true
     },
     {
@@ -756,7 +756,7 @@
       "full": "/atelier/full/phone/en-meta.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 39555,
+      "fullH": 844,
       "cropped": true
     },
     {
@@ -1601,9 +1601,9 @@
       "thumb": "/atelier/thumbs/narrow/meta.webp",
       "full": "/atelier/full/narrow/meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19498,
-      "cropped": true
+      "thumbH": 540,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "en-meta",
@@ -1619,9 +1619,9 @@
       "thumb": "/atelier/thumbs/narrow/en-meta.webp",
       "full": "/atelier/full/narrow/en-meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19449,
-      "cropped": true
+      "thumbH": 540,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "carte",
@@ -2465,9 +2465,9 @@
       "thumb": "/atelier/thumbs/wide/meta.webp",
       "full": "/atelier/full/wide/meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19498,
-      "cropped": true
+      "thumbH": 375,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "en-meta",
@@ -2483,9 +2483,9 @@
       "thumb": "/atelier/thumbs/wide/en-meta.webp",
       "full": "/atelier/full/wide/en-meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19449,
-      "cropped": true
+      "thumbH": 375,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "carte",
@@ -3257,9 +3257,9 @@
       "thumb": "/atelier/thumbs/dark/meta.webp",
       "full": "/atelier/full/dark/meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19498,
-      "cropped": true
+      "thumbH": 375,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "en-meta",
@@ -3275,9 +3275,9 @@
       "thumb": "/atelier/thumbs/dark/en-meta.webp",
       "full": "/atelier/full/dark/en-meta.png",
       "thumbW": 600,
-      "thumbH": 960,
-      "fullH": 19449,
-      "cropped": true
+      "thumbH": 375,
+      "fullH": 900,
+      "cropped": false
     },
     {
       "slug": "carte",

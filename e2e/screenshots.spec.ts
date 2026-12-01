@@ -1,6 +1,6 @@
 /**
  * Visual-regression suite — one full-page screenshot per public route, per
- * viewport. The committed baselines under e2e/__screenshots__/ double as a
+ * viewport (/meta is the exception: first viewport only, see routes.ts). The committed baselines under e2e/__screenshots__/ double as a
  * browsable layout gallery.
  *
  * Masked regions are content that legitimately changes between runs and
@@ -28,11 +28,19 @@ test.describe('page screenshots', () => {
       // load — otherwise the document height shifts between runs.
       await settle(page)
       await expect(page).toHaveScreenshot(`${route.name}.png`, {
-        fullPage: true,
+        fullPage: route.fullPage ?? true,
         mask: [
           page.locator('.site-footer__build'),
           page.locator('.site-footer__qctime'),
           page.locator('.meta-feature__fresh'),
+          // /meta is captured viewport-only (see VIEWPORT_ONLY in routes.ts),
+          // so a few changing glyphs weigh far more against the 2% diff
+          // budget. The feature count + build date line and the scorecard
+          // figures (test count, Lighthouse score, build date) move with
+          // every commit; mask them so the baseline tracks layout only.
+          page.locator('.meta-page .privacy__asof'),
+          page.locator('.meta-page .scorecard__value'),
+          page.locator('.meta-page .scorecard__sub'),
         ],
       })
     })

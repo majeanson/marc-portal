@@ -34,6 +34,11 @@ export interface PageRoute {
   path: string
   lang: 'fr' | 'en'
   component: string
+  /**
+   * Capture only the first viewport instead of the full scrollable page.
+   * Unset = full page. See VIEWPORT_ONLY for who opts in and why.
+   */
+  fullPage?: false
 }
 
 /** A URL path → a flat, filesystem-safe slug. '/' → 'root'. */
@@ -57,7 +62,21 @@ export const PUBLIC_ROUTES: PageRoute[] = skeleton.routes
  */
 const SCREENSHOT_EXCLUDE = new Set(['atelier', 'en-atelier'])
 
+/**
+ * Routes captured viewport-only. /meta renders one card per *.feature.json
+ * (src/data/lac-features.json, statically imported, rebuilt at prebuild,
+ * newest transition first), so every feature.json added or stamped on main
+ * makes the page taller. A full-page baseline then fails on dimensions,
+ * which maxDiffPixelRatio can't absorb, and the scheduled gate went red for
+ * it every time (issue #62). The first viewport still covers the masthead
+ * and the scorecard, where a layout or styling regression on this page
+ * would show; the card contents are covered by Meta.test.tsx. Routing a
+ * fixed fixture manifest instead was rejected: the JSON is bundled, not
+ * fetched, so it would need a test-only seam in production code.
+ */
+const VIEWPORT_ONLY = new Set(['meta', 'en-meta'])
+
 /** Routes the screenshot suite captures — PUBLIC_ROUTES minus the gallery. */
 export const SCREENSHOT_ROUTES: PageRoute[] = PUBLIC_ROUTES.filter(
   (r) => !SCREENSHOT_EXCLUDE.has(r.name),
-)
+).map((r) => (VIEWPORT_ONLY.has(r.name) ? { ...r, fullPage: false } : r))
