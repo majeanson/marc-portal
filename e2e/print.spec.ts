@@ -8,7 +8,7 @@
  * produce the real content, not a blank sheet. This guards that scoping.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 
 test('an ordinary page still prints its content — the proposal blackout is scoped', async ({

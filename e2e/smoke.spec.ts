@@ -3,7 +3,7 @@
  * browser. Runs at every viewport, so it also covers the mobile header.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 /** Mirror of HOME_SECTION_ORDER (src/lib/features.ts) — the funnel order.
  *  Guarded against the surfaces by the vitest suite; here we check the

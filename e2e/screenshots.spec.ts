@@ -9,7 +9,7 @@
  *  - the /meta freshness pills (their colour is derived from today's date)
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 import { settle } from './prepare'
 import { SCREENSHOT_ROUTES } from './routes'
