@@ -181,7 +181,7 @@
   already returns so a hard-bounced address stops getting "check your spam".
   [XC-7/8/9/12, VF-10, AC-6/7]
 
-- 🟡 **U5 · M · manual: none** — A11y + contrast + touch targets.
+- ✅ **U5 · M · manual: none (done 2026-12-02)** — A11y + contrast + touch targets.
   **Done (a34da7e 2026-11-26, 43ebde5 + daf335c 2026-11-27):** ShareModal
   Tab trap (`ShareModal.test.tsx`), MePortal unread `aria-label` in FR via
   COPY, EngagementStatusBar `aria-current="step"`, polite live regions on
@@ -229,6 +229,15 @@
     **Still open (visible, wait for a green e2e gate + baseline regen):**
     `--text-faint` contrast swaps and the night `--border`/`--border-soft`
     nudge.
+  - 2026-12-02, contrast slice shipped (closes U5): 15 informational
+    `--text-faint` selectors moved to `--text-soft` (site-search hints and
+    labels, admin counts, operator-notes count, scroll/col hints, studio-sign
+    eyebrow, transcript-pending); 16 decorative/disabled uses stay faint.
+    `--text-soft` itself failed AA, so it moved to `#696458` day and
+    `#a7a08d` night (>=4.5:1 on every bg surface, both accents; ratios in
+    the `styles.css` comments). Night borders left as-is (1.52/1.09 vs
+    `--bg-card`): 3:1 needs about double the lightness, not a small nudge;
+    the reasoning sits next to the token. Needs an `e2e-snapshots.yml` regen.
 
 - ✅ **U6 · M · manual: none** — DONE 2026-10-15. Copy + form polish. Rewrite the negation-
   anaphora on MyData and Privacy §2/§3, the em-dash-dense Privacy §2 list

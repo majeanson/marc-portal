@@ -13,8 +13,16 @@
   --border-soft: #e2dac4; /* lighter rule */
   --text: #1f1d18; /* ink */
   --text-mid: #3f3c34; /* ink-soft */
-  --text-soft: #7a7568; /* ink-mute */
-  --text-faint: #b6ad9b; /* ink-faint */
+  /* ink-mute. Carries real text (hints, captions, dates, counts), so it has to
+     clear WCAG AA 4.5:1 on every surface it sits on. The old #7a7568 measured
+     4.08 on --bg and 3.60 on --bg-hover. #696458 measures 5.23 on --bg, 5.50
+     on --bg-section, 5.61 on --bg-card, 4.62 on --bg-hover, 4.73 on
+     --bg-active and 4.52 on the violet --accent-soft (BACKLOG U5). */
+  --text-soft: #696458;
+  /* ink-faint. About 2:1 on paper, below AA on purpose: decorative and
+     disabled only (folios, ornaments, leaders, placeholders, disabled
+     controls). Anything a reader needs goes on --text-soft. */
+  --text-faint: #b6ad9b;
   --accent: #3d6e4e; /* sage primary */
   --accent-warm: #2c5239; /* accent deep, used for hover + headings on accent */
   --accent-soft: #deead9;
@@ -165,11 +173,20 @@
   --bg-card: #262d27;
   --bg-hover: #303830;
   --bg-active: #2f3a32;
+  /* Borders sit at 1.52 (--border) and 1.09 (--border-soft) against
+     --bg-card, under the 3:1 UI-boundary guideline. Not nudged: reaching 3:1
+     needs roughly double the lightness, which turns every hairline into a
+     bright frame. Boundaries that matter (inputs, buttons) carry --edge
+     instead. Re-open if axe starts gating non-text contrast (BACKLOG U5). */
   --border: #3f4a41;
   --border-soft: #2c332d;
   --text: #f3ecd9;
   --text-mid: #c9c0aa;
-  --text-soft: #8d8674;
+  /* Lifted from #8d8674 (3.90 on --bg-card, 3.34 on --bg-hover) to clear AA
+     on every night surface: 6.63 --bg, 6.14 --bg-section, 5.42 --bg-card,
+     4.65 --bg-hover, 4.55 --bg-active. On the violet cast: 6.73 / 6.25 /
+     5.59 / 5.00 / 5.26. --text-faint stays below AA, decorative only. */
+  --text-soft: #a7a08d;
   --text-faint: #5e574d;
   /* Night-mode accent pair. Day defines --accent (#3d6e4e, deeper sage) +
      --accent-warm (#2c5239, even deeper); the "warm" token in day means
@@ -4780,7 +4797,7 @@ button.intake__progress-step:focus-visible {
 .atelier-shot__hint {
   font-size: 9.5px;
   letter-spacing: 0.03em;
-  color: var(--text-faint);
+  color: var(--text-soft);
   text-transform: uppercase;
 }
 
@@ -8736,7 +8753,7 @@ button.intake__progress-step:disabled {
   margin-top: 4px;
   font-size: 12px;
   letter-spacing: 0.04em;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .featured-projects__invite-title {
   margin: 2px 0 0;
@@ -11975,7 +11992,7 @@ button.intake__progress-step:disabled {
   margin: 0 0 14px;
 }
 .admin-vouches__section-count {
-  color: var(--text-faint);
+  color: var(--text-soft);
   font-weight: 400;
   margin-left: 6px;
 }
@@ -12613,7 +12630,7 @@ button.intake__progress-step:disabled {
   font-size: 10.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 /* On hover-capable, fine-pointer devices (desktop / laptop) the cards
    visibly peek at the right edge already — the "drag to see more" hint is
@@ -14381,7 +14398,7 @@ a.page-folio-mark:focus-visible .page-folio-mark__dot {
   margin: 5px 0 0;
   font-size: 10.5px;
   line-height: 1.35;
-  color: var(--text-faint);
+  color: var(--text-soft);
   max-width: 22ch;
 }
 
@@ -14915,7 +14932,7 @@ a.feature-dot:focus-visible {
 .thread__transcript-pending {
   margin: 6px 0 0;
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .thread__sketch-head {
   display: flex;
@@ -14986,7 +15003,7 @@ a.feature-dot:focus-visible {
 .site-search__trigger-hint {
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 /* The ⌘K hint is a desktop affordance — drop it (and tighten the button to
    an icon) on touch-width screens. */
@@ -15094,7 +15111,7 @@ a.feature-dot:focus-visible {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .site-search__empty {
   padding: 24px 12px;
@@ -15136,7 +15153,7 @@ a.feature-dot:focus-visible {
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .site-search__result-text {
   display: flex;
@@ -15161,7 +15178,7 @@ a.feature-dot:focus-visible {
   align-items: center;
   padding: 0 10px;
   font-size: 10.5px;
-  color: var(--text-faint);
+  color: var(--text-soft);
   text-decoration: none;
   border-radius: var(--btn-radius);
   white-space: nowrap;
@@ -15181,7 +15198,7 @@ a.feature-dot:focus-visible {
   padding: 9px 14px;
   border-top: 1px solid var(--border-soft);
   font-size: 10.5px;
-  color: var(--text-faint);
+  color: var(--text-soft);
   text-align: center;
 }
 @media (max-width: 640px) {
@@ -15272,7 +15289,7 @@ a.feature-dot:focus-visible {
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .studio-sign__status {
   font-family: var(--sans);
@@ -15842,7 +15859,7 @@ a.feature-dot:focus-visible {
   gap: 8px;
 }
 .admin-today__count {
-  color: var(--text-faint);
+  color: var(--text-soft);
   font-weight: 400;
 }
 .admin-today__panel-note {
@@ -15890,7 +15907,7 @@ a.feature-dot:focus-visible {
 }
 .admin-today__cap-cap {
   font-size: 14px;
-  color: var(--text-faint);
+  color: var(--text-soft);
   font-weight: 400;
   margin-left: 2px;
 }
@@ -16243,7 +16260,7 @@ a.feature-dot:focus-visible {
   color: var(--accent);
 }
 .operator-notes__count {
-  color: var(--text-faint);
+  color: var(--text-soft);
 }
 .operator-notes__stamp {
   color: var(--text-soft);
