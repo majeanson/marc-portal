@@ -22,7 +22,7 @@ const FAR_RATIO = 0.82
  * replaced by a smaller "pebble" — same destination, less screen real
  * estate, soft pulse so it stays visible without nagging.
  *
- * Scroll-aware copy: the label rotates between the default "start a session"
+ * Scroll-aware copy: the label rotates between the default "describe your problem"
  * and a more time-pressured "almost there →" once the visitor crosses
  * `FAR_RATIO` of the page. Same destination, different mood.
  *

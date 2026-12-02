@@ -136,7 +136,7 @@ const FR = {
   },
 
   featured: {
-    eyebrow: 'projets en cours',
+    eyebrow: 'projets livrés',
     title: 'Ce que je livre, en vrai',
     sub: 'Derrière chaque carte, un projet en production que tu peux aller tester là, maintenant : du vrai code qui règle un vrai problème pour du vrai monde.',
     seeAll: 'Voir tous les projets →',
@@ -195,7 +195,7 @@ const FR = {
       items: [
         'Calls, meetings, vidéos planifiées',
         'Bug fixes urgents ou support 24/7',
-        'Changements de scope en cours de projet',
+        'Changer le plan en plein milieu du projet',
         'Du travail qui mène nulle part',
       ],
     },
@@ -278,11 +278,13 @@ const FR = {
     hardwareNoteHeading: 'Ça implique du hardware ?',
     hardwareNote:
       'Tout ce qui touche un objet physique (un capteur, un Raspberry Pi, un écran au mur) démarre au Niveau 3. Les pièces, le montage et les tests sur place vont au-delà d’un projet purement logiciel.',
-    communityNoteHeading: 'C’est pour un OBNL ou un projet communautaire ?',
+    communityNoteHeading:
+      'C’est pour un organisme sans but lucratif (OBNL) ou un projet communautaire ?',
     communityNote:
       'Vingt pour cent de moins sur chacun des niveaux de build (1 à 4). Marc l’applique manuellement quand il triage ; pas de coupon à entrer. Le rapport de cadrage et le mode dépositaire restent au prix régulier.',
     communityPromoLabel: '−20 %',
-    communityPromoBody: 'OBNL et projets communautaires, sur les niveaux 1 à 4.',
+    communityPromoBody:
+      'Organismes sans but lucratif (OBNL) et projets communautaires, sur les niveaux 1 à 4.',
     communityChip: '−20 % OBNL',
     moreInfoLabel: 'Plus de détails',
     tiers: [
@@ -345,14 +347,14 @@ const FR = {
   },
 
   stickyCta: {
-    label: 'Démarrer une session',
-    short: 'Démarrer →',
-    ariaLabel: 'Démarrer une session, ouvrir le formulaire',
+    label: 'Décris ton problème',
+    short: 'Décris →',
+    ariaLabel: 'Décris ton problème, ouvrir le formulaire',
     // Swapped in once the visitor scrolls past most of the page — same
     // destination, different mood.
     farLabel: 'Presque rendu →',
     dismissLabel: 'Cacher',
-    pebbleAriaLabel: 'Reprendre, démarrer une session',
+    pebbleAriaLabel: 'Décris ton problème, reprendre le formulaire',
   },
 
   themeToggle: {
@@ -1269,7 +1271,7 @@ const EN: Copy = {
   },
 
   featured: {
-    eyebrow: 'projects in progress',
+    eyebrow: 'shipped work',
     title: 'What I ship',
     sub: 'Behind each card, a real project in production you can go test right now: production code doing a real job for real people.',
     seeAll: 'See all projects →',
@@ -1328,7 +1330,7 @@ const EN: Copy = {
       items: [
         'Calls, meetings, scheduled video',
         'Urgent bug fixes or 24/7 support',
-        'Mid-project scope changes',
+        'Changing the plan halfway through',
         'Work that goes nowhere',
       ],
     },
@@ -1411,11 +1413,11 @@ const EN: Copy = {
     hardwareNoteHeading: 'Bringing hardware into it?',
     hardwareNote:
       'Anything involving a physical device (a sensor, a Raspberry Pi, a screen on the wall) starts at Tier 3. The parts, the wiring and the on-site testing put it past a pure-software job.',
-    communityNoteHeading: 'For a nonprofit or community project?',
+    communityNoteHeading: 'For a non-profit organization (NPO) or a community project?',
     communityNote:
       'Twenty percent off each build tier (1–4). Marc applies it manually during triage; no coupon code to enter. The scoping report and custodian mode stay at the regular price.',
     communityPromoLabel: '−20%',
-    communityPromoBody: 'Nonprofit and community projects, on tiers 1–4.',
+    communityPromoBody: 'Non-profit organizations (NPOs) and community projects, on tiers 1–4.',
     communityChip: '−20% NPO',
     moreInfoLabel: 'More details',
     tiers: [
@@ -1476,12 +1478,12 @@ const EN: Copy = {
   },
 
   stickyCta: {
-    label: 'Start a session',
-    short: 'Start →',
-    ariaLabel: 'Start a session, open the form',
+    label: 'Describe your problem',
+    short: 'Describe →',
+    ariaLabel: 'Describe your problem, open the form',
     farLabel: 'Almost there →',
     dismissLabel: 'Hide',
-    pebbleAriaLabel: 'Resume, start a session',
+    pebbleAriaLabel: 'Describe your problem, back to the form',
   },
 
   themeToggle: {
