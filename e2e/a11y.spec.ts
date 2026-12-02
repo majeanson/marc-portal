@@ -16,7 +16,7 @@
  */
 
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 import { PUBLIC_ROUTES } from './routes'
 

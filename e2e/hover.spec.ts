@@ -30,7 +30,8 @@
  * here — clip-path and viewport escapes on :hover — don't change with width.
  */
 
-import { expect, test, type Locator } from '@playwright/test'
+import type { Locator } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 import { PUBLIC_ROUTES } from './routes'
 

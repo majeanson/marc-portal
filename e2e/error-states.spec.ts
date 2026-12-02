@@ -5,7 +5,7 @@
  * (API returns []) states so those real UI surfaces are locked down too.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { settle } from './prepare'
 
 const FOOTER_MASK = ['.site-footer__build', '.site-footer__qctime']

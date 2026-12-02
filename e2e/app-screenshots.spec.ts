@@ -12,7 +12,7 @@
  * is masked too as belt-and-suspenders for the relative reply-window label.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { FIXED_NOW_MS, installAppMocks } from './app-mocks'
 import { settle } from './prepare'
 import { APP_SCENARIOS } from './scenarios'

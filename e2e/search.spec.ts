@@ -7,7 +7,7 @@
  * hand-off lands on /carte deep-linked to the node, and Escape closes.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 
 const TRIGGER = /search the site/i

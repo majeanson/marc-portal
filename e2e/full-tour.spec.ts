@@ -29,7 +29,8 @@
  * home's featured strip) render populated content rather than empty states.
  */
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 import { PUBLIC_ROUTES } from './routes'
 
