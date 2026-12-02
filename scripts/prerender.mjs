@@ -338,8 +338,16 @@ async function main() {
     // `vite preview` serves dist/ exactly as built, with the SPA fallback —
     // so `/en` (no file yet) serves index.html and the router renders the EN
     // homepage, just as Cloudflare Pages will once en/index.html is missing.
+    //
+    // Port 0 (OS-assigned), never 4173: this script runs as `postbuild` INSIDE
+    // Playwright's webServer command (`npm run build && npm run preview`).
+    // Playwright polls 4173 for readiness while the build runs, so a prerender
+    // preview on 4173 answered that probe, the suite started, then this server
+    // closed and the first specs died with ERR_CONNECTION_REFUSED until the
+    // real preview came up (the en-atelier / en-goodbye a11y reds on #62).
+    // `base` below reads the real port from resolvedUrls, so any port works.
     server = await preview({
-      preview: { port: 4173, strictPort: false },
+      preview: { port: 0, strictPort: true },
       logLevel: 'warn',
     })
     const base = server.resolvedUrls?.local?.[0]?.replace(/\/$/, '')
