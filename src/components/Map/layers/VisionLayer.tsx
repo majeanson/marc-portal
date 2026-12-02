@@ -57,17 +57,31 @@ const GLYPH_SIZE: Record<VisionBubble['size'], number> = {
   lg: 46,
 }
 
-// This hint always comes AFTER the visible text in a bubble's or card's
-// accessible name, never instead of it. WCAG 2.5.3 (label in name) wants what's
-// on screen inside the name, and axe 4.14 blocks on it: a card showing "01"
-// but labelled "1. …" was enough to fail.
+const COPY = {
+  fr: {
+    mapLabel: 'Carte d’ensemble',
+    listLabel: 'Carte d’ensemble (liste)',
+    // This hint always comes AFTER the visible text in a bubble's or card's
+    // accessible name, never instead of it. WCAG 2.5.3 (label in name) wants
+    // what's on screen inside the name, and axe 4.14 blocks on it: a card
+    // showing "01" but labelled "1. …" was enough to fail.
+    open: (featureLabel: string) =>
+      `Ouvrir « ${featureLabel} » — voir chaque page et section de cette couleur`,
+  },
+  en: {
+    mapLabel: 'Big picture map',
+    listLabel: 'Big picture map (list)',
+    open: (featureLabel: string) =>
+      `Open “${featureLabel}” — see every page and section in this colour`,
+  },
+} as const
+
 function openLabel(lang: Lang, featureLabel: string): string {
-  return lang === 'en'
-    ? `Open “${featureLabel}” — see every page and section in this colour`
-    : `Ouvrir « ${featureLabel} » — voir chaque page et section de cette couleur`
+  return COPY[lang].open(featureLabel)
 }
 
 export function VisionLayer({ data, lang, activeFeature, onSelectFeature }: Props) {
+  const t = COPY[lang]
   const bubbles = data.vision.slice().sort((a, b) => a.index - b.index)
 
   // Pencil-style connector arcs between consecutive bubbles. Quadratic curves
@@ -99,7 +113,7 @@ export function VisionLayer({ data, lang, activeFeature, onSelectFeature }: Prop
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
         role="group"
-        aria-label={lang === 'en' ? 'Big picture map' : 'Carte d’ensemble'}
+        aria-label={t.mapLabel}
       >
         <g className="map-vision__connectors">
           {connectors.map((c) => (
@@ -175,10 +189,7 @@ export function VisionLayer({ data, lang, activeFeature, onSelectFeature }: Prop
       {/* Mobile vertical card stack — same six features, same behavior
           (open the feature). Each card is a <button>; CSS shows this stack
           only at narrow widths and hides the SVG. */}
-      <ol
-        className="map-vision__cards"
-        aria-label={lang === 'en' ? 'Big picture map (list)' : 'Carte d’ensemble (liste)'}
-      >
+      <ol className="map-vision__cards" aria-label={t.listLabel}>
         {bubbles.map((b) => {
           const label = b.label[lang]
           const sub = b.sub?.[lang]

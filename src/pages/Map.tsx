@@ -40,6 +40,7 @@ const COPY = {
     previewBanner:
       'Aperçu visiteur — tu vois ce que voit un visiteur non connecté. Clique « Quitter aperçu » pour revenir.',
     journeyOn: 'Parcours :',
+    scrollHint: '← glisser pour voir →',
   },
   en: {
     eyebrow: 'MAP',
@@ -49,6 +50,7 @@ const COPY = {
     previewBanner:
       'Previewing as visitor — you’re seeing what a signed-out visitor sees. Click “Exit preview” to return.',
     journeyOn: 'Journey:',
+    scrollHint: '← scroll to pan →',
   },
 } as const
 
@@ -221,7 +223,7 @@ export function Map({ lang }: { lang: Lang }) {
                 grid that reflows naturally. */}
             {(layer === 'pages' || layer === 'data' || layer === 'journeys') && (
               <p className="map-page__scroll-hint mono" aria-hidden="true">
-                {lang === 'en' ? '← scroll to pan →' : '← glisser pour voir →'}
+                {t.scrollHint}
               </p>
             )}
             <MapCanvas

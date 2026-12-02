@@ -25,7 +25,7 @@
  *   - 'lg' (18px) — beside big magazine-style h1 (PageMast title)
  */
 
-import type { Lang } from '../i18n'
+import { DICT, type Lang } from '../i18n'
 import { Link } from 'react-router-dom'
 import { FEATURES, type FeatureId } from '../lib/features'
 import { FeatureGlyph } from '../lib/featureGlyphs'
@@ -63,10 +63,7 @@ export function FeatureDot({ feature, lang, size = 'sm', decorative = false, cla
   }
 
   const to = lang === 'en' ? `/en/map?feature=${feature}` : `/carte?feature=${feature}`
-  const label =
-    lang === 'en'
-      ? `Filter the site map to “${FEATURES[feature].label.en}”`
-      : `Filtrer la carte du site sur « ${FEATURES[feature].label.fr} »`
+  const label = DICT[lang].featureMapLink.dot(FEATURES[feature].label[lang])
 
   return (
     <Link to={to} className={cls} data-feature={feature} aria-label={label} title={label}>

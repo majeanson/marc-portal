@@ -271,11 +271,16 @@
     grep still shows is not copy: hrefs, lang codes, the `Intl` locale,
     `currencyDisplay` in `lib/format.ts`, Pia's FR/EN component pick, and
     AdminToday's `hint_fr`/`label_fr` DB-field picks.
-  - **Left (inverse `lang === 'en' ? …` form, same fix):** AdminHub (3
-    shapes: eyebrow, Tools heading, sample dossier/answer blocks), Map.tsx
-    pan hint, MapLegend, Map layers (AdminLayer, DataLayer, JourneysLayer,
-    PagesLayer, VisionLayer), FeatureDot + FeatureFolioLink + PageMast
-    map-filter aria-labels.
+  - **Follow-up done (2026-12-02, branch `devhub/tonight-f771969f`):** the
+    inverse `lang === 'en' ? …` form. AdminHub (eyebrow, Tools heading,
+    sample dossier/answer blocks), Map.tsx pan hint, MapLegend and the Map
+    layers (AdminLayer, DataLayer, JourneysLayer, PagesLayer, VisionLayer) →
+    their COPY block; the FeatureDot + FeatureFolioLink + PageMast map-filter
+    labels are shared chrome → `DICT.featureMapLink`. AdminToday's `of`/`sur`
+    was already `COPY.capacityOf`. Strings unchanged in both languages. What
+    `grep -rnE "lang === '(en|fr)' \?" src` still shows is not copy: path
+    prefixes, og-image paths and query strings, `en_CA`, `titleEn ?? title`
+    data picks, `active`/`aria-current` flags.
 
 **Held for Marc (decisions, not code):** the status pill itself is a rounded
 colour-filled badge, which the house rules ban ("mono ledger tag with a

@@ -17,21 +17,29 @@ interface Props {
   isAdmin: boolean
 }
 
+const COPY = {
+  fr: {
+    locked: (sections: number, total: number) =>
+      `Console opérateur — ${sections} sections, ${total} tuiles. Cachée en vue visiteur.`,
+    signIn: 'Se connecter',
+  },
+  en: {
+    locked: (sections: number, total: number) =>
+      `Operator console — ${sections} sections, ${total} tiles. Hidden in visitor view.`,
+    signIn: 'Sign in',
+  },
+} as const
+
 export function AdminLayer({ lang, isAdmin }: Props) {
+  const t = COPY[lang]
   if (!isAdmin) {
     const total = buildAdminSections(lang).reduce((n, s) => n + s.tiles.length, 0)
     const sections = buildAdminSections(lang).length
     return (
       <div className="map-admin map-admin--locked">
-        <p className="map-admin__lock">
-          {lang === 'en'
-            ? `Operator console — ${sections} sections, ${total} tiles. Hidden in visitor view.`
-            : `Console opérateur — ${sections} sections, ${total} tuiles. Cachée en vue visiteur.`}
-        </p>
+        <p className="map-admin__lock">{t.locked(sections, total)}</p>
         <p className="map-admin__hint">
-          <Link to={lang === 'en' ? '/en/login' : '/login'}>
-            {lang === 'en' ? 'Sign in' : 'Se connecter'} →
-          </Link>
+          <Link to={lang === 'en' ? '/en/login' : '/login'}>{t.signIn} →</Link>
         </p>
       </div>
     )

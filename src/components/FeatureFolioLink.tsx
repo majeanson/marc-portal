@@ -12,7 +12,7 @@
 
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import type { Lang } from '../i18n'
+import { DICT, type Lang } from '../i18n'
 import { FEATURES, type FeatureId } from '../lib/features'
 
 interface Props {
@@ -49,10 +49,7 @@ export function FeatureFolioLink({
     )
   }
   const to = lang === 'en' ? `/en/map?feature=${feature}` : `/carte?feature=${feature}`
-  const label =
-    lang === 'en'
-      ? `Filter the site map to ${FEATURES[feature].label.en}`
-      : `Filtrer la carte du site sur ${FEATURES[feature].label.fr}`
+  const label = DICT[lang].featureMapLink.folio(FEATURES[feature].label[lang])
   // The filter hint rides along as sr-only text, not an aria-label: an
   // aria-label replaced the visible "№ 10" in the accessible name, which
   // fails WCAG 2.5.3 (label in name). A voice-control user saying "click

@@ -23,7 +23,19 @@ interface Props {
   lang: Lang
 }
 
+const COPY = {
+  fr: {
+    mapLabel: 'Flux de données',
+    listLabel: 'Flux de données (liste)',
+  },
+  en: {
+    mapLabel: 'Data flow map',
+    listLabel: 'Data flow map (list)',
+  },
+} as const
+
 export function DataLayer({ data, lang }: Props) {
+  const t = COPY[lang]
   const layout = useMemo(() => layoutData(data), [data])
 
   // Mobile card-stack data: walk the four data-layer column groups in
@@ -58,7 +70,7 @@ export function DataLayer({ data, lang }: Props) {
         viewBox={`0 0 ${layout.viewBox.width} ${layout.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
         role="img"
-        aria-label={lang === 'en' ? 'Data flow map' : 'Flux de données'}
+        aria-label={t.mapLabel}
       >
         <defs>
           <marker
@@ -102,10 +114,7 @@ export function DataLayer({ data, lang }: Props) {
         Pages → Services on the visitor filter). Bezier edges between
         columns aren't drawn — the column ordering itself communicates
         the "page calls endpoint reads table" flow. */}
-      <div
-        className="map-cards map-cards--data"
-        aria-label={lang === 'en' ? 'Data flow map (list)' : 'Flux de données (liste)'}
-      >
+      <div className="map-cards map-cards--data" aria-label={t.listLabel}>
         {columnsForCards.map(({ group, nodes }) => (
           <section key={group.id} className="map-cards__group map-cards__group--column">
             <h3 className="map-cards__group-label mono">{group.label[lang]}</h3>

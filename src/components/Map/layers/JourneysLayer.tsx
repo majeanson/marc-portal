@@ -26,7 +26,21 @@ interface Props {
   journeyId?: string
 }
 
+// Fallback names for when no journey is selected (the visitor filter can
+// leave the journey list empty).
+const COPY = {
+  fr: {
+    mapLabel: 'Parcours',
+    stepsLabel: 'Étapes du parcours',
+  },
+  en: {
+    mapLabel: 'Journey map',
+    stepsLabel: 'Journey steps',
+  },
+} as const
+
 export function JourneysLayer({ data, lang, journeyId }: Props) {
+  const t = COPY[lang]
   const pages = useMemo(() => layoutPages(data), [data])
   const journey = data.journeys.find((j) => j.id === journeyId) ?? data.journeys[0]
   const overlay = useMemo(() => (journey ? layoutJourney(pages, journey) : null), [pages, journey])
@@ -57,7 +71,7 @@ export function JourneysLayer({ data, lang, journeyId }: Props) {
         viewBox={`0 0 ${pages.viewBox.width} ${pages.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
         role="img"
-        aria-label={journey ? journey.label[lang] : lang === 'en' ? 'Journey map' : 'Parcours'}
+        aria-label={journey ? journey.label[lang] : t.mapLabel}
       >
         <defs>
           <marker
@@ -123,9 +137,7 @@ export function JourneysLayer({ data, lang, journeyId }: Props) {
         positional coordinates. */}
       <ol
         className="map-cards map-cards--journey"
-        aria-label={
-          journey ? journey.label[lang] : lang === 'en' ? 'Journey steps' : 'Étapes du parcours'
-        }
+        aria-label={journey ? journey.label[lang] : t.stepsLabel}
       >
         {stepsForCards.map(({ index, node, note }) => (
           <li key={`${node.id}-${index}`} className="map-cards__step">

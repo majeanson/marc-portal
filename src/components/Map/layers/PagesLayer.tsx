@@ -24,7 +24,19 @@ interface Props {
   activeFeature: FeatureId | null
 }
 
+const COPY = {
+  fr: {
+    mapLabel: 'Carte des pages',
+    listLabel: 'Carte des pages (liste)',
+  },
+  en: {
+    mapLabel: 'Pages map',
+    listLabel: 'Pages map (list)',
+  },
+} as const
+
 export function PagesLayer({ data, lang, activeFeature }: Props) {
+  const t = COPY[lang]
   const layout = useMemo(() => layoutPages(data), [data])
 
   // Mobile card-stack data: walk the same group order the SVG uses,
@@ -58,7 +70,7 @@ export function PagesLayer({ data, lang, activeFeature }: Props) {
         viewBox={`0 0 ${layout.viewBox.width} ${layout.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
         role="img"
-        aria-label={lang === 'en' ? 'Pages map' : 'Carte des pages'}
+        aria-label={t.mapLabel}
       >
         <defs>
           <marker
@@ -126,10 +138,7 @@ export function PagesLayer({ data, lang, activeFeature }: Props) {
         MapGroup, each with its own --ft-color (so the section header
         + cards inside read in the feature colour the desktop SVG uses
         for that cluster). */}
-      <div
-        className="map-cards"
-        aria-label={lang === 'en' ? 'Pages map (list)' : 'Carte des pages (liste)'}
-      >
+      <div className="map-cards" aria-label={t.listLabel}>
         {groupsForCards.map(({ group, nodes }) => {
           const groupDim = !!activeFeature && group.feature !== activeFeature
           return (

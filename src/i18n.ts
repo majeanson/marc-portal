@@ -554,6 +554,14 @@ const FR = {
     stamp: 'LU',
   },
 
+  // Feature-colour links into /carte?feature=X (FeatureDot, FeatureFolioLink,
+  // PageMast folio). Shared chrome, so DICT rather than three COPY blocks.
+  featureMapLink: {
+    dot: (feature: string) => `Filtrer la carte du site sur « ${feature} »`,
+    folio: (feature: string) => `Filtrer la carte du site sur ${feature}`,
+    mast: (folio: string, feature: string) => `${folio}, filtrer la carte du site sur ${feature}`,
+  },
+
   // Runbook renderer (AdminRunbook tabs + public Template page). Step
   // content itself lives in lib/runbook/track*.ts as Bi data.
   runbook: {
@@ -1671,6 +1679,12 @@ const EN: Copy = {
   },
   scrollProgress: {
     stamp: 'READ',
+  },
+
+  featureMapLink: {
+    dot: (feature: string) => `Filter the site map to “${feature}”`,
+    folio: (feature: string) => `Filter the site map to ${feature}`,
+    mast: (folio: string, feature: string) => `${folio}, filter the site map to ${feature}`,
   },
 
   runbook: {

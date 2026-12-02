@@ -26,12 +26,28 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
+    eyebrow: 'OPÉRATEUR',
     title: 'Console',
     sub: "Tout ce qu'il faut pour piloter la pratique. Tuiles regroupées par usage.",
+    tools: 'Outils',
+    proof: {
+      title: 'Dossier PDF',
+      hint: 'Ouvre l’aperçu d’impression avec un dossier d’exemple. Aucun intake à remplir.',
+      action: 'Tester le dossier',
+      sampleAnswer: 'Réponse d’exemple — du texte représentatif pour juger la mise en page.',
+    },
   },
   en: {
+    eyebrow: 'OPERATOR',
     title: 'Console',
     sub: 'Everything to operate the practice. Tiles grouped by use.',
+    tools: 'Tools',
+    proof: {
+      title: 'Proposal PDF',
+      hint: 'Opens the print preview with a sample brief. No intake to fill out.',
+      action: 'Run the test',
+      sampleAnswer: 'Sample answer — representative text to judge the layout.',
+    },
   },
 } as const
 
@@ -44,7 +60,7 @@ export function AdminHub({ lang }: { lang: Lang }) {
   return (
     <article className="admin-hub">
       <header className="admin-hub__head">
-        <div className="section__eyebrow">{lang === 'en' ? 'OPERATOR' : 'OPÉRATEUR'}</div>
+        <div className="section__eyebrow">{t.eyebrow}</div>
         <h1 className="admin-hub__title">{t.title}</h1>
         <p className="admin-hub__sub">{t.sub}</p>
       </header>
@@ -80,7 +96,7 @@ export function AdminHub({ lang }: { lang: Lang }) {
           renders title + description + its own action, matching the rhythm
           of the External Dashboards cards. */}
       <section className="admin-hub__section">
-        <h2 className="admin-hub__section-title mono">{lang === 'en' ? 'Tools' : 'Outils'}</h2>
+        <h2 className="admin-hub__section-title mono">{t.tools}</h2>
         <ul className="admin-hub__grid">
           <li className="surface admin-hub__tile admin-hub__tile--tool">
             <ProposalProof lang={lang} />
@@ -104,18 +120,7 @@ export function AdminHub({ lang }: { lang: Lang }) {
  */
 function ProposalProof({ lang }: { lang: Lang }) {
   const [mounted, setMounted] = useState(false)
-  const copy =
-    lang === 'fr'
-      ? {
-          title: 'Dossier PDF',
-          hint: 'Ouvre l’aperçu d’impression avec un dossier d’exemple. Aucun intake à remplir.',
-          action: 'Tester le dossier',
-        }
-      : {
-          title: 'Proposal PDF',
-          hint: 'Opens the print preview with a sample brief. No intake to fill out.',
-          action: 'Run the test',
-        }
+  const copy = COPY[lang].proof
 
   // A fully-answered sample: select/radio take their first option, the
   // rest get representative text, so the printed sheet looks real.
@@ -128,10 +133,7 @@ function ProposalProof({ lang }: { lang: Lang }) {
       } else if (field.type === 'number') {
         values[field.id] = '24'
       } else {
-        values[field.id] =
-          lang === 'fr'
-            ? 'Réponse d’exemple — du texte représentatif pour juger la mise en page.'
-            : 'Sample answer — representative text to judge the layout.'
+        values[field.id] = COPY[lang].proof.sampleAnswer
       }
     }
     const account: Account = { email: 'apercu@exemple.ca', name: 'Sophie Tremblay' }

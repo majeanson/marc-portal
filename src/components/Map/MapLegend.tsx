@@ -36,6 +36,7 @@ const LAYER_LABELS = {
     previewAsUser: 'Voir comme visiteur',
     exitPreview: 'Quitter aperçu',
     journey: 'Parcours :',
+    groupLabel: 'Couche de la carte',
   },
   en: {
     vision: 'Big picture',
@@ -46,6 +47,7 @@ const LAYER_LABELS = {
     previewAsUser: 'Preview as visitor',
     exitPreview: 'Exit preview',
     journey: 'Journey:',
+    groupLabel: 'Map layer',
   },
 } as const
 
@@ -80,11 +82,7 @@ export function MapLegend({
 
   return (
     <div className="map-legend">
-      <div
-        className="map-legend__layers"
-        role="group"
-        aria-label={lang === 'en' ? 'Map layer' : 'Couche de la carte'}
-      >
+      <div className="map-legend__layers" role="group" aria-label={t.groupLabel}>
         {LAYER_ORDER.map((id, idx) => (
           <button
             key={id}
