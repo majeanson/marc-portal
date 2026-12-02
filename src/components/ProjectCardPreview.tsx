@@ -14,6 +14,46 @@ type Outcome = 'loaded' | 'errored' | 'timeout' | null
 // cards' embeds eventually loaded).
 const LOAD_TIMEOUT_MS = 5000
 
+// A card must sit at least half in view this long, on an idle main thread,
+// before its live layer mounts without any pointer/focus/tap.
+const DWELL_MS = 2000
+
+// Lighthouse, PageSpeed and Speed Insights identify themselves in the UA;
+// Playwright/Puppeteer/Selenium set navigator.webdriver. Every one of them
+// would otherwise boot each showcased app on every run (thousands a day, and
+// Bot Fight Mode challenges the repeats), so they get the OG picture only.
+const AUTOMATED_UA = /HeadlessChrome|Chrome-Lighthouse|Lighthouse|Speed Insights/i
+
+function isAutomatedBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return navigator.webdriver === true || AUTOMATED_UA.test(navigator.userAgent ?? '')
+}
+
+// Save-Data (Chromium only) and the prefers-reduced-data media query: the
+// visitor asked for fewer bytes, so only an explicit tap pays for a live app.
+function prefersReducedData(): boolean {
+  if (typeof navigator !== 'undefined') {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (conn?.saveData === true) return true
+  }
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-data: reduce)').matches
+  )
+}
+
+// requestIdleCallback is missing on Safari; the timeout fallback keeps the
+// same "not during the critical path" intent.
+function whenIdle(cb: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(cb, { timeout: 4000 })
+    return () => window.cancelIdleCallback(id)
+  }
+  const id = window.setTimeout(cb, 200)
+  return () => window.clearTimeout(id)
+}
+
 /**
  * Project-card thumbnail. Two-layer composition:
  *
@@ -21,8 +61,9 @@ const LOAD_TIMEOUT_MS = 5000
  *     /og/share/:id). Loads instantly from the edge cache; gives every
  *     card a meaningful first paint regardless of build state.
  *  2. **Top layer** — the live deployed build, in an iframe scaled via CSS
- *     transform. Mounted only once the card scrolls within ~200px of the
- *     viewport (IntersectionObserver), and only when a build URL exists.
+ *     transform. Opt-in: mounted only on real interest (pointer
+ *     enter, focus, tap, or the card held half in view for ~2s while idle),
+ *     never for automated browsers, and only on a tap under Save-Data.
  *     Fades in on `load`; on error or 5s timeout, the bottom layer stays.
  *
  * The iframe renders at its natural desktop width (1280×800) and is scaled
@@ -47,8 +88,7 @@ export function ProjectCardPreview({
 }) {
   const isPhone = previewViewport === 'phone'
   const ref = useRef<HTMLDivElement>(null)
-  const hasIO = typeof IntersectionObserver !== 'undefined'
-  const [visible, setVisible] = useState(!hasIO)
+  const [visible, setVisible] = useState(false)
   const [outcome, setOutcome] = useState<Outcome>(null)
 
   // OG image lives on the same origin and is heavily edge-cached, so we
@@ -57,24 +97,58 @@ export function ProjectCardPreview({
   const ogSrc = sessionId ? `/og/share/${sessionId}${lang === 'en' ? '?lang=en' : ''}` : null
 
   useEffect(() => {
-    if (!buildHref || !hasIO) return
+    if (!buildHref || visible || isAutomatedBrowser()) return
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true)
-            io.disconnect()
-            return
-          }
+    // The preview is inert + pointer-events:none, so it never receives these
+    // events itself; the card around it does.
+    const card = el.closest<HTMLElement>('.project-card') ?? el
+    const mount = () => setVisible(true)
+    const cleanups: Array<() => void> = []
+    const on = (type: string, fn: (e: Event) => void) => {
+      card.addEventListener(type, fn)
+      cleanups.push(() => card.removeEventListener(type, fn))
+    }
+
+    // A touch tap is pointerup (a scroll ends in pointercancel, so it never
+    // counts). Touch also fires pointerenter at touch-down, hence the filter.
+    on('pointerup', mount)
+    if (!prefersReducedData()) {
+      on('pointerenter', (e) => {
+        if ((e as PointerEvent).pointerType !== 'touch') mount()
+      })
+      on('focusin', mount)
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        let dwell: number | undefined
+        let cancelIdle: (() => void) | undefined
+        const stop = () => {
+          window.clearTimeout(dwell)
+          cancelIdle?.()
+          cancelIdle = undefined
         }
-      },
-      { rootMargin: '200px 0px' },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [buildHref, hasIO])
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              stop()
+              if (entry.isIntersecting) {
+                dwell = window.setTimeout(() => {
+                  cancelIdle = whenIdle(mount)
+                }, DWELL_MS)
+              }
+            }
+          },
+          { threshold: 0.5 },
+        )
+        io.observe(el)
+        cleanups.push(() => {
+          stop()
+          io.disconnect()
+        })
+      }
+    }
+    return () => cleanups.forEach((fn) => fn())
+  }, [buildHref, visible])
 
   // Keep the scale vars in sync with the card width. The desktop iframe
   // renders at a fixed 1280×800 and fills the 16:10 box by width; the phone
