@@ -281,7 +281,7 @@ const FR = {
     communityNoteHeading:
       'C’est pour un organisme sans but lucratif (OBNL) ou un projet communautaire ?',
     communityNote:
-      'Vingt pour cent de moins sur chacun des niveaux de build (1 à 4). Marc l’applique manuellement quand il triage ; pas de coupon à entrer. Le rapport de cadrage et le mode dépositaire restent au prix régulier.',
+      'Vingt pour cent de moins sur chacun des niveaux payants (1 à 4). Je l’applique moi-même quand je lis ta demande, fait que t’as pas de coupon à entrer. Le devis écrit à 250 $ et le forfait annuel « Je m’en occupe » restent au prix régulier.',
     communityPromoLabel: '−20 %',
     communityPromoBody:
       'Organismes sans but lucratif (OBNL) et projets communautaires, sur les niveaux 1 à 4.',
@@ -328,7 +328,7 @@ const FR = {
         name: 'Niveau 4',
         price: 'à partir de 7 500 $',
         scope:
-          'Une plateforme. Plus gros, multi-rôles. Sur devis après triage (l’étape où je lis et je décide). L’échéancier de paiement fait partie du devis.',
+          'Une plateforme. Plus gros, multi-rôles. Sur devis, une fois que j’ai lu ta demande. L’échéancier de paiement fait partie du devis.',
         example:
           'Ex. un portail de membres pour une coop : rôles, paiements, calendrier partagé, tout au même endroit.',
         after: 'sur devis',
@@ -505,7 +505,7 @@ const FR = {
       },
       {
         q: 'À qui appartient le code à la fin ?',
-        a: 'À toi, dans tous les cas. Deux modes : « Tout à toi » (tu détiens repo, domaine et comptes dès le jour 1) ou « Je m’en occupe » (je suis dépositaire des clés, transférables sur demande, sans frais, en environ une semaine). Aucun des deux ne te coince. <a href="/handoff">Voir comment ça finit →</a>',
+        a: 'À toi, dans tous les cas. Deux modes : « Tout à toi » (le code, le domaine et les comptes sont à ton nom dès le jour 1) ou « Je m’en occupe » (c’est moi qui garde les accès, et je te les transfère sur demande, sans frais, en environ une semaine). Aucun des deux ne te coince. <a href="/handoff">Voir comment ça finit →</a>',
       },
       {
         q: 'Je peux apporter mes propres designs ou maquettes ?',
@@ -1219,7 +1219,7 @@ const EN: Copy = {
     body: "You've got a thing that nags you every week. Not the end of the world, but stubborn enough to deserve fixing.",
     closer: 'Tell me about it.',
     who: 'I’m Marc, a developer. I build the small tool that fixes it, from $750, or I show you how to do it yourself, for free.',
-    cta: 'Open the form →',
+    cta: 'Describe your problem →',
     ctaWaitlist: 'Join the waitlist →',
     ctaLoggedIn: 'Tell me about your problem →',
     mySessionsLink: 'View my requests',
@@ -1415,7 +1415,7 @@ const EN: Copy = {
       'Anything involving a physical device (a sensor, a Raspberry Pi, a screen on the wall) starts at Tier 3. The parts, the wiring and the on-site testing put it past a pure-software job.',
     communityNoteHeading: 'For a non-profit organization (NPO) or a community project?',
     communityNote:
-      'Twenty percent off each build tier (1–4). Marc applies it manually during triage; no coupon code to enter. The scoping report and custodian mode stay at the regular price.',
+      'Twenty percent off any paid tier (1–4). I take it off myself when I read your request, so there’s no coupon to hunt for. The $250 written quote and the yearly “I handle it” plan stay at full price.',
     communityPromoLabel: '−20%',
     communityPromoBody: 'Non-profit organizations (NPOs) and community projects, on tiers 1–4.',
     communityChip: '−20% NPO',
@@ -1460,7 +1460,7 @@ const EN: Copy = {
         name: 'Tier 4',
         price: 'from $7,500',
         scope:
-          'A platform. Bigger, multi-role. Custom-quoted after triage (the step where I read it and decide). The payment schedule is part of the quote.',
+          'A platform. Bigger, multi-role. Quoted once I’ve read your request. The payment schedule is part of the quote.',
         example:
           'e.g. a member portal for a co-op: roles, payments, a shared calendar, all in one place.',
         after: 'quoted',
@@ -1625,7 +1625,7 @@ const EN: Copy = {
       },
       {
         q: 'What if it takes longer than expected?',
-        a: "If I run over, that's on me: same rule that lives under the pricing grid. If the scope changes mid-flight (you're adding new things), we pause, look at it, and decide together: adjust the quote or cut.",
+        a: "If I run over, that's on me: same rule that lives under the pricing grid. If what you want changes mid-flight (you're adding new things), we pause, look at it, and decide together: adjust the quote or cut.",
       },
       {
         q: "What if I don't like the result?",
@@ -1637,7 +1637,7 @@ const EN: Copy = {
       },
       {
         q: 'Who owns the code at the end?',
-        a: "Yours either way. Two modes: 'All yours' (you hold the repo, domain, and accounts from day 1) or 'I handle it' (I'm custodian of the keys, transferable on demand, no fee, in about a week). Neither traps you. <a href=\"/en/handoff\">See how it ends →</a>",
+        a: "Yours either way. Two modes: 'All yours' (the code, the domain and the accounts are in your name from day 1) or 'I handle it' (I keep the logins and hand them over whenever you ask, free, in about a week). Neither traps you. <a href=\"/en/handoff\">See how it ends →</a>",
       },
       {
         q: 'Can I bring my own designs or mockups?',
