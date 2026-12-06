@@ -73,7 +73,7 @@ export function AdminAudit({ lang }: { lang: Lang }) {
   const [actorFilter, setActorFilter] = useState('')
   const [actionFilter, setActionFilter] = useState('')
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Hoisted so the retry button (on a transient failure) can re-run the
   // exact same fetch instead of duplicating it. No cancelled-flag here: this

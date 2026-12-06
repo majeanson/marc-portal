@@ -68,7 +68,7 @@ interface Manifest {
 
 const COPY = {
   fr: {
-    pageTitle: 'Sous le capot — Marc',
+    pageTitle: 'Sous le capot',
     folio: `№ ${PAGE_FOLIOS.meta} — sous le capot`,
     stampLabel: 'MÉTA',
     stampSub: 'SOUS · LE · CAPOT',
@@ -107,7 +107,7 @@ const COPY = {
     } as Record<string, string>,
   },
   en: {
-    pageTitle: 'Under the hood — Marc',
+    pageTitle: 'Under the hood',
     folio: `№ ${PAGE_FOLIOS.meta} — under the hood`,
     stampLabel: 'META',
     stampSub: 'UNDER · THE · HOOD',

@@ -155,7 +155,7 @@ export function Intake({ lang }: { lang: Lang }) {
   }, [draft, auth.email, lang])
 
   usePageMeta({
-    title: `${t.intake.pageTitle} — Marc`,
+    title: t.intake.pageTitle,
     description: t.intake.metaDescription,
     lang,
   })

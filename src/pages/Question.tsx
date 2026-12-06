@@ -73,7 +73,7 @@ export function Question({ lang }: { lang: Lang }) {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
 
-  usePageMeta({ title: `${t.pageTitle} — Marc`, lang })
+  usePageMeta({ title: t.pageTitle, lang })
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()

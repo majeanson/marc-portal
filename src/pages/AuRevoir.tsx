@@ -68,7 +68,7 @@ function releaseClaimSlot(): void {
 
 const COPY = {
   fr: {
-    pageTitle: 'Au revoir — Marc',
+    pageTitle: 'Au revoir',
     metaDescription: "Le compte vient d'être effacé. Toutes les données sont parties.",
     titleRitual: "C'est fait.",
     bodyRitual: "Tu n'es plus dans le carnet.",
@@ -85,7 +85,7 @@ const COPY = {
     homeCta: "Retour à l'accueil",
   },
   en: {
-    pageTitle: 'Goodbye — Marc',
+    pageTitle: 'Goodbye',
     metaDescription: 'The account was just erased. Every piece of data is gone.',
     titleRitual: "It's done.",
     bodyRitual: 'You are no longer in the ledger.',

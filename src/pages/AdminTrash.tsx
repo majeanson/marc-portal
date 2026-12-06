@@ -95,7 +95,7 @@ export function AdminTrash({ lang }: { lang: Lang }) {
     }
   }, [])
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     if (authLoading) return

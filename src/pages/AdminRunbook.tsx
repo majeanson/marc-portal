@@ -35,7 +35,7 @@ const COPY = {
 export function AdminRunbook({ lang }: { lang: Lang }) {
   const t = COPY[lang]
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   function onReset() {
     if (!window.confirm(t.resetConfirm)) return

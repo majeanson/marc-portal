@@ -25,7 +25,7 @@ export function NotFound() {
   const t = DICT[lang].notFound
   const langPrefix = lang === 'en' ? '/en' : ''
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // The nearest real pages — they double as the way back. Positions are
   // percentages inside the map canvas; the connector lines below run to the

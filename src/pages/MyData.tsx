@@ -48,7 +48,7 @@ function parseIntake(raw: string | null): ParsedIntake | null {
 
 const COPY = {
   fr: {
-    pageTitle: 'Mes données — Marc',
+    pageTitle: 'Mes données',
     eyebrow: 'loi 25 · droit d’accès',
     title: 'Ce que je détiens sur toi',
     lead: 'Oublie le fichier brut pis le jargon : voici, en clair, toutes les données que ce portail garde à ton sujet. Tu as le droit de les voir — la Loi 25 le dit, et c’est normal.',
@@ -93,7 +93,7 @@ const COPY = {
     } as Record<SessionStatus, string>,
   },
   en: {
-    pageTitle: 'My data — Marc',
+    pageTitle: 'My data',
     eyebrow: 'bill 25 · right of access',
     title: 'What I hold about you',
     lead: 'Forget raw files and jargon: here, in plain words, is every piece of data this portal keeps about you. You have the right to see it — Bill 25 says so, and that’s how it should be.',

@@ -133,7 +133,7 @@ export function Map({ lang }: { lang: Lang }) {
   )
 
   const t = COPY[lang]
-  usePageMeta({ title: `${t.crumb} — Marc`, lang })
+  usePageMeta({ title: t.crumb, lang })
 
   // Search hand-off: /carte?node=<id> (set by a site-search result's "on the
   // map" link) scrolls the atlas to that node's card and pulses it, so a

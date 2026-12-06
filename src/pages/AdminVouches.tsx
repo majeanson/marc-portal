@@ -222,7 +222,7 @@ export function AdminVouches({ lang }: { lang: Lang }) {
     }
   }, [t])
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     if (authLoading) return

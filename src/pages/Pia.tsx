@@ -23,7 +23,7 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
-    pageTitle: 'EFVP — Marc',
+    pageTitle: 'EFVP',
     title: 'Évaluations des facteurs relatifs à la vie privée',
     intro:
       'Loi 25 (art. 3.3) exige une évaluation des facteurs relatifs à la vie privée (EFVP) avant l’adoption de tout traitement de renseignements personnels par un tiers. Voici, en clair, les deux EFVP actuellement en vigueur pour ce portail. Audience visée : un juriste, un client en diligence raisonnable, ou la Commission d’accès à l’information sur demande.',
@@ -33,7 +33,7 @@ const COPY = {
     indexStripe: 'EFVP Stripe (paiements)',
   },
   en: {
-    pageTitle: 'PIAs — Marc',
+    pageTitle: 'PIAs',
     title: 'Privacy Impact Assessments',
     intro:
       'Quebec Bill 25 (art. 3.3) requires a Privacy Impact Assessment (PIA) before adopting any new processing of personal information by a third party. The two currently in force for this portal are reproduced below in full. Intended audience: legal counsel, a client doing due diligence, or the Commission d’accès à l’information on request.',

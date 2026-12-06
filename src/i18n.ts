@@ -1,42 +1,17 @@
+import { PAGE_FOLIOS } from './lib/folios'
+
 export type Lang = 'fr' | 'en'
 
 export type Copy = typeof FR
 
 /**
- * Three bilingual-copy patterns exist in this codebase. Use this guide
- * when picking one (decided 2026-05 standardization pass):
- *
- *   1. `DICT[lang].something` (this file)
- *      For shared chrome (header nav, footer, status labels) and the long
- *      marketing copy on public-facing pages (Home, Tier0, Projects,
- *      Journey, Vouches, etc.). One file means typeof FR is the
- *      compile-time parity contract: every key in FR must exist in EN.
- *      Use when: copy is reused across components OR is core
- *      marketing/visitor-facing content.
- *
- *   2. Inline `const COPY = { fr: {...}, en: {...} } as const` at the
- *      top of a single component file.
- *      For page-specific copy that nothing else references. Cheaper than
- *      adding 200 keys to this file for one operator-only surface.
- *      Use when: the copy is local to one component AND would just bulk
- *      up i18n.ts without anyone else reusing it. Examples: Privacy,
- *      Pia, Handoff, Map, AdminHub, AdminRunbook.
- *
- *   3. `Bi { fr: string; en: string }` shape, used by data files.
- *      For lists of structured items where each item has bilingual
- *      labels — Runbook steps (trackA.ts, trackB.ts), map nodes/groups
- *      (curated.ts, types.ts). The shape pairs with the data, not the
- *      component, so the component renders generically over either lang.
- *      Use when: building a list/array/graph of bilingual items
- *      consumed by a single renderer.
- *
- * Anti-patterns to avoid:
- *   - Don't mix patterns inside one file. Pick one.
- *   - Don't inline copy in JSX (`{lang === 'fr' ? 'Suivant →' : 'Next →'}`) —
- *     extract to one of the three patterns above so the parity contract
- *     stays visible.
- *   - Don't add tiny one-off operator-only copy to DICT — that's
- *     pattern #2's job.
+ * Every visitor-, client- and admin-facing string lives here, in FR and EN.
+ * Decided 2026-12-06 (was: three patterns, see git history): one file means
+ * `typeof FR` is the parity contract for all copy, and `npm run lint:copy`
+ * (scripts/copy-lint.mjs, Vale) can check every string. VOICE.md has the
+ * rules. Older pages still carry `COPY = { fr, en }` objects, `Bi` data
+ * items and inline `lang === 'fr' ? … : …` text; they're being moved here
+ * in batches. Don't add new ones.
  */
 const FR = {
   langCode: 'fr-CA',
@@ -199,8 +174,8 @@ const FR = {
     dont: {
       title: 'Je fais pas',
       items: [
-        'Calls, meetings, vidéos planifiées',
-        'Bug fixes urgents ou support 24/7',
+        'Appels, réunions, vidéos planifiées',
+        'Correctifs urgents ou soutien 24/7',
         'Changer le plan en plein milieu du projet',
         'Du travail qui mène nulle part',
       ],
@@ -269,7 +244,7 @@ const FR = {
     recoLabel: 'Le bon point de départ',
     eyebrow: 'prix publics',
     title: 'Combien ça coûte',
-    body: 'Prix concrets, jamais « sur demande ». Chaque niveau renvoie à des projets réels du même calibre. Tu vois ce que ça donne avant de soumettre.',
+    body: 'Les prix sont affichés d’avance : pas de « sur demande ». Chaque niveau renvoie à des projets réels du même calibre. Tu vois ce que ça donne avant de soumettre.',
     asOf: 'Prix publics, en vigueur depuis 2026-06-01.',
     disclaimer:
       'Le prix est figé avant qu’on commence ; si ça déborde, c’est sur moi. Taxes en sus si applicable.',
@@ -525,7 +500,7 @@ const FR = {
     title: 'À propos',
     body: 'Ça fait une dizaine d’années que je code. Un emploi de jour à temps plein (37,5 h/sem), une famille à la maison, et l’envie de dépanner les petites entreprises et les gens autour de moi sans qu’il faille passer par une agence. Le portail, c’est ce qui rend ça possible, pour toi comme pour moi.',
     body2:
-      'C’est un gars qui décide, avec juste assez de machine pour la logistique : ni agence ni plateforme géante. C’est ça qui nous garde nos soirées, à tous les deux.',
+      'C’est un gars qui décide, avec juste assez d’automatisation pour la logistique. C’est petit exprès, pour que ça rentre dans mes soirées sans gruger les tiennes.',
     portraitAlt: 'Marc',
     githubLabel: 'GitHub',
   },
@@ -543,7 +518,7 @@ const FR = {
       copy: 'copier le lien',
       copied: 'Lien copié ✓',
       nativeText:
-        'Marc — dev québécois. Le soir, j’aide à régler des petits problèmes du quotidien avec du code.',
+        'Marc, dev québécois. Le soir, j’aide à régler des petits problèmes du quotidien avec du code.',
     },
     legal: 'Hébergé au Canada · Loi 25 · OQLF',
     copyright: '© Marc 2026',
@@ -1189,6 +1164,169 @@ const FR = {
     refreshCta: 'Rafraîchir',
     homeCta: '← Retour à l’accueil',
   },
+  // Handoff page (moved from Handoff.tsx COPY, copy-lint dry run).
+  handoff: {
+    pageTitle: 'Comment ça finit',
+    folio: `№ ${PAGE_FOLIOS.handoff} · comment ça finit`,
+    stampLabel: 'PASSATION',
+    stampSub: 'SANS PIÈGE',
+    checklistLink:
+      'Voir la liste de vérification détaillée (commandes, comptes, étape par étape) →',
+    metaDescription:
+      "Deux modes au moment de la livraison : Tout à toi, ou Je m'en occupe. Tu peux changer de mode n'importe quand.",
+    backHome: "← Retour à l'accueil",
+    eyebrow: 'comment ça finit',
+    title: "Tu n'es jamais pris au piège",
+    lead: "À la livraison, tu choisis un des deux modes : je continue de m'occuper de ton site, ou tu prends tout en main. Tu peux changer d'idée n'importe quand.",
+    asOf: 'En vigueur : 2026-06-01.',
+
+    modes: {
+      title: 'Les deux modes',
+      sub: 'Mêmes livrables, mêmes garanties. Seule change la question de qui détient les clés.',
+      items: [
+        {
+          name: "Je m'en occupe",
+          id: 'je-men-occupe',
+          eyebrow: 'mode par défaut · recommandé',
+          lead: "Je garde les clés et j'opère ton site. Tu peux reprendre la garde quand tu veux.",
+          bullets: [
+            'Je détiens repo, domaine et comptes en mon nom (en dépositaire)',
+            'Je gère DNS, renouvellements de domaine, certificats, mises à jour de sécurité',
+            'Resend (SPF, DKIM, DMARC), Cloudflare Pages, exports D1 : à mon nom, sous ma responsabilité',
+            'Deux forfaits annuels : Veille (surveillance, correctifs de sécurité, mises à jour des dépendances) ou Entretien (tout Veille, plus 2 h/an de retouches et la file prioritaire)',
+            'Les changements plus gros : 75 $/h, seulement après ton OK',
+            'Renouvellement annuel ; si non renouvelé, bascule automatique vers « Tout à toi »',
+          ],
+          cost: 'Veille 120 $/an · Entretien 400 $/an (domaine + ops inclus)',
+          autonomy:
+            "Tu peux basculer vers « Tout à toi » n'importe quand, gratuit, en environ une semaine. Aucun frais de sortie, aucune question.",
+        },
+        {
+          name: 'Tout à toi',
+          id: 'tout-a-toi',
+          eyebrow: 'à la place du dépositaire',
+          lead: 'Tu reprends tout à ton nom à la livraison. Pour les gens déjà à l’aise avec leur stack.',
+          bullets: [
+            'Le repo GitHub passe sous ton compte (ou celui de ton entreprise)',
+            'Le domaine est enregistré à ton nom chez le registrar de ton choix',
+            'Le compte Cloudflare (hébergement) et Resend (courriels) sont à toi',
+            'Tu gères DNS, renouvellements, certificats, secrets. Je n’assure plus le service',
+          ],
+          skillsIntro:
+            'Avant de pouvoir confirmer ce mode à la livraison, tu attestes savoir gérer les six points ci-dessous. Le mode dépositaire existe parce que ces tâches sont fastidieuses. Si tu coches sans les connaître, ton site peut casser sans avertissement, et je ne le dépannerai pas gratuitement.',
+          skillsHeading: 'Tu sais gérer :',
+          skills: [
+            'Enregistrements DNS (A, CNAME, MX, TXT) chez mon registrar',
+            'Déploiements Cloudflare Pages (env, domaine, rollback)',
+            'Migrations et exports D1 (SQLite, secrets de connexion)',
+            'Resend (SPF, DKIM, DMARC) pour mon domaine',
+            'Rotation des clés API et secrets HMAC',
+            'Admin GitHub (collaborateurs, branches, déploiements)',
+          ],
+          cost: 'Gratuit. Réservé aux gens autonomes côté ops.',
+          autonomy:
+            "Tu peux migrer ou tout reprendre à n'importe quel moment, sans question. Rien à dénouer.",
+        },
+      ],
+    },
+
+    assets: {
+      title: 'Ce qui te revient',
+      sub: 'La liste exacte de ce qui t’est transféré. C’est pareil dans les deux modes : seul change le moment où ça t’atterrit dans les mains.',
+      items: [
+        {
+          h: 'Le code',
+          p: 'Repo Git complet (GitHub), historique inclus. Transféré à ton compte ou cloné dans le tien.',
+        },
+        {
+          h: 'Le nom de domaine',
+          p: 'Enregistré chez OVH, Namecheap ou le registrar que tu choisis. Tu détiens le code de transfert.',
+        },
+        {
+          h: "L'hébergement",
+          p: 'Cloudflare Pages : soit le projet est transféré à ton compte Cloudflare, soit je te fournis les instructions pour rebâtir le déploiement chez toi.',
+        },
+        {
+          h: 'La base de données',
+          p: 'Cloudflare D1 : export complet au format SQLite, livré chiffré. Tu peux la rebrancher sur un nouveau déploiement en une commande.',
+        },
+        {
+          h: 'Le service de courriels',
+          p: 'Resend : accès au compte transféré, enregistrements SPF/DKIM documentés pour ton domaine.',
+        },
+        {
+          h: 'Les secrets',
+          p: "Toutes les clés (HMAC, jetons d'API) sont régénérées à la livraison. Tu pars avec des secrets neufs et je n'ai plus accès.",
+        },
+        {
+          h: 'La documentation',
+          p: 'Un README de 2 pages : comment déployer, comment ajouter un champ, qui contacter pour quoi. Plus le tag git `v1.0-handoff`.',
+        },
+      ],
+    },
+
+    ritual: {
+      title: 'Le rituel de transfert',
+      sub: 'À quoi ressemble la journée de livraison : court, concret, sans surprise.',
+      steps: [
+        {
+          h: '1. Confirmation (1 semaine avant)',
+          p: "Je t'écris : on confirme le mode (« Tout à toi » ou « Je m'en occupe »), tu me donnes le compte cible (GitHub, registrar, Cloudflare) si on bascule en « Tout à toi ».",
+        },
+        {
+          h: '2. Session de 30 minutes',
+          p: 'Un appel court (ou par écrit, à ton choix) : on passe la liste de vérification ensemble, élément par élément. Tu signes une acceptation simple.',
+        },
+        {
+          h: '3. Tag final',
+          p: 'Je marque le commit final avec `v1.0-handoff` et ton nom. Le repère reste pour de bon dans l’historique git.',
+        },
+        {
+          h: '4. Courriel récap',
+          p: "Tu reçois un courriel avec tous les identifiants, liens et procédures. Tout ce qu'il te faut pour continuer seul (ou avec un autre dev).",
+        },
+        {
+          h: '5. Garantie de 90 jours',
+          p: "Pendant 90 jours après la livraison, je règle gratuitement tout bogue introduit par mon code. Au-delà, c'est au tarif horaire, et seulement si tu en redemandes.",
+        },
+      ],
+    },
+
+    dormancy: {
+      title: 'Et si je deviens injoignable?',
+      body: "C'est la situation à laquelle « Je m'en occupe » doit résister. Si je ne réponds pas à un courriel dans les 30 jours, une procédure publiée te permet de prendre la pleine propriété toi-même, unilatéralement. La page « Liste de vérification du transfert » contient la procédure exacte (tu peux l'imprimer). Tu n'as rien à demander à personne.",
+    },
+
+    faqs: {
+      title: 'Questions courantes',
+      items: [
+        {
+          q: "Et si je choisis « Je m'en occupe » et je ne paie pas le renouvellement?",
+          a: "Le mode bascule vers « Tout à toi » et ton site continue de rouler. Je transfère les comptes à ton nom, je t'envoie les instructions, et c'est fini, comme si tu avais choisi « Tout à toi » dès le début.",
+        },
+        {
+          q: 'Les forfaits annuels couvrent quoi exactement?',
+          a: "Ça dépend du forfait. Veille (120 $/an) couvre le coût du domaine (~15 $/an, au prix coûtant), le monitoring de santé du site, les correctifs de sécurité et les mises à jour des dépendances. Entretien (400 $/an) ajoute 2 heures de petites retouches par année (changer un texte, ajuster une couleur, ajouter un champ simple) et la file prioritaire. Au-delà, je facture 75 $/h, et on s'entend avant que je commence.",
+        },
+        {
+          q: 'Est-ce que je peux changer de mode plus tard?',
+          a: "Oui, dans les deux sens, gratuitement. Le mode est confirmé à la livraison mais ce n'est pas un contrat à vie.",
+        },
+        {
+          q: 'Et si tu vends ta pratique ou tu arrêtes?',
+          a: "Mon engagement : si j'arrête ce projet parallèle, je passe tous les clients « Je m'en occupe » en « Tout à toi » avant de fermer, sans frais. Je n'ai pas l'intention de vendre. C'est une pratique solo qui n'existe pas sans moi.",
+        },
+      ],
+    },
+
+    cta: {
+      title: 'Tu peux décider à la fin',
+      body: 'Le mode se choisit à la livraison, pas maintenant, et tu peux toujours le changer. Décris ton problème ; on verra le reste ensemble.',
+      intakeCta: 'Ouvrir le formulaire →',
+      pricingCta: 'Voir les prix',
+      journeyCta: 'Voir le parcours complet (les 12 étapes) →',
+    },
+  },
 }
 
 const EN: Copy = {
@@ -1405,7 +1543,7 @@ const EN: Copy = {
     recoLabel: 'The sweet spot',
     eyebrow: 'public pricing',
     title: 'What it costs',
-    body: 'Concrete prices, never “request a quote.” Each tier (price level) links to actual past projects of the same level. You see what it looks like before you submit.',
+    body: 'Prices are listed up front: no “request a quote.” Each tier (price level) links to actual past projects of the same level. You see what it looks like before you submit.',
     asOf: 'Public prices, effective 2026-06-01.',
     disclaimer:
       'The price is locked before we start; if it spills over, that’s on me. Taxes extra where applicable.',
@@ -1658,7 +1796,7 @@ const EN: Copy = {
     title: 'About',
     body: "I've been a dev for about ten years. Full-time day job (37.5h/week), a family, and a desire to help small businesses and people around me simplify their lives without paying an agency. The portal is what makes that possible, for both of us.",
     body2:
-      'It’s one person making the calls, with just enough machine in the middle to handle the logistics: neither an agency nor a sprawling platform. That’s what keeps our evenings ours, both sides of the screen.',
+      'It’s one person making the calls, with just enough automation to handle the logistics. It stays small on purpose, so it fits in my evenings without taking over yours.',
     portraitAlt: 'Marc',
     githubLabel: 'GitHub',
   },
@@ -1675,7 +1813,7 @@ const EN: Copy = {
       pre: 'Share marc.portal',
       copy: 'copy link',
       copied: 'Link copied ✓',
-      nativeText: 'Marc — Québécois dev. Evenings, I help solve everyday problems with code.',
+      nativeText: 'Marc, Québécois dev. Evenings, I help solve everyday problems with code.',
     },
     legal: 'Hosted in Canada · Bill 25 · OQLF',
     copyright: '© Marc 2026',
@@ -2292,6 +2430,168 @@ const EN: Copy = {
     body: "This page didn't load. Most likely a deploy raced your navigation. Refresh; if it sticks, write to me.",
     refreshCta: 'Refresh',
     homeCta: '← Back home',
+  },
+  // Handoff page (moved from Handoff.tsx COPY, copy-lint dry run).
+  handoff: {
+    pageTitle: 'How it ends',
+    folio: `№ ${PAGE_FOLIOS.handoff} · how it ends`,
+    stampLabel: 'HANDOFF',
+    stampSub: 'NO LOCK-IN',
+    checklistLink: 'See the detailed checklist (commands, accounts, step by step) →',
+    metaDescription:
+      'Two modes at engagement close: All yours, or I handle it. You can switch between them anytime.',
+    backHome: '← Back home',
+    eyebrow: 'how it ends',
+    title: 'You are never trapped',
+    lead: 'At delivery, you pick one of two modes: I keep running your site, or you take everything over. You can change your mind anytime.',
+    asOf: 'Effective: 2026-06-01.',
+
+    modes: {
+      title: 'The two modes',
+      sub: 'Same deliverables, same guarantees. Only the question of who holds the keys changes.',
+      items: [
+        {
+          name: 'I handle it',
+          id: 'i-handle-it',
+          eyebrow: 'default mode · recommended',
+          lead: 'I hold the keys and operate your site. You can take them back anytime.',
+          bullets: [
+            'I hold repo, domain, and accounts in my name (as custodian)',
+            'I manage DNS, domain renewals, TLS certificates, security updates',
+            'Resend (SPF, DKIM, DMARC), Cloudflare Pages, D1 exports: in my name, on my hook',
+            'Two annual plans: Watch (monitoring, security patches, dependency updates) or Care (everything in Watch, plus 2h/yr of tweaks and the priority queue)',
+            'Bigger changes: $75/hr, only after you approve',
+            "Annual renewal; if not renewed, auto-switch to 'All yours'",
+          ],
+          cost: 'Watch $120/yr · Care $400/yr (domain + ops included)',
+          autonomy:
+            "You can switch to 'All yours' anytime, free, in about a week. No exit fee, no questions.",
+        },
+        {
+          name: 'All yours',
+          id: 'all-yours',
+          eyebrow: 'opt out of custodian',
+          lead: 'You take everything at delivery. For people already comfortable with their stack.',
+          bullets: [
+            "The GitHub repo moves under your account (or your company's)",
+            'The domain is registered in your name at the registrar of your choice',
+            'Cloudflare (hosting) and Resend (email) accounts are yours',
+            "You manage DNS, renewals, certificates and secrets. I'm no longer on the hook",
+          ],
+          skillsIntro:
+            "Before you can confirm this mode at delivery, you confirm you can handle the six items below. Custodian mode exists because these tasks are tedious. If you tick the box without knowing them, your site can break without warning, and I won't fix it for free.",
+          skillsHeading: 'You can handle:',
+          skills: [
+            'DNS records (A, CNAME, MX, TXT) at my registrar',
+            'Cloudflare Pages deploys (env, domain, rollback)',
+            'D1 migrations and exports (SQLite, connection secrets)',
+            'Resend (SPF, DKIM, DMARC) for my domain',
+            'Rotating API keys and HMAC secrets',
+            'GitHub admin (collaborators, branches, deploys)',
+          ],
+          cost: 'Free. For people who already own the ops stack.',
+          autonomy:
+            'You can migrate or take everything over at any time, no questions asked. Nothing to untangle.',
+        },
+      ],
+    },
+
+    assets: {
+      title: 'What you get',
+      sub: "The exact list of what gets transferred to you. It's the same in both modes; only the timing changes.",
+      items: [
+        {
+          h: 'The code',
+          p: 'Full Git repo (GitHub), history included. Transferred to your account or cloned into it.',
+        },
+        {
+          h: 'The domain name',
+          p: 'Registered at OVH, Namecheap, or the registrar you pick. You hold the transfer code.',
+        },
+        {
+          h: 'Hosting',
+          p: 'Cloudflare Pages: either the project moves to your Cloudflare account, or I give you the instructions to rebuild the deployment in yours.',
+        },
+        {
+          h: 'The database',
+          p: 'Cloudflare D1: a full SQLite export, delivered encrypted. You can plug it into a new deployment with one command.',
+        },
+        {
+          h: 'The email service',
+          p: 'Resend: account access transferred, SPF/DKIM records documented for your domain.',
+        },
+        {
+          h: 'The secrets',
+          p: 'All keys (HMAC, API tokens) are regenerated at handoff. You leave with fresh secrets and I no longer have access.',
+        },
+        {
+          h: 'The documentation',
+          p: 'A 2-page README: how to deploy, how to add a field, who to contact for what. Plus the git tag `v1.0-handoff`.',
+        },
+      ],
+    },
+
+    ritual: {
+      title: 'The handoff ritual',
+      sub: 'What delivery day looks like: short, concrete, no surprises.',
+      steps: [
+        {
+          h: '1. Confirmation (1 week out)',
+          p: "I email you: we confirm the mode ('All yours' or 'I handle it'), you give me the target account (GitHub, registrar, Cloudflare) if switching to 'All yours'.",
+        },
+        {
+          h: '2. 30-minute session',
+          p: 'A short call (or written, your choice): we walk the checklist together, asset by asset. You sign a simple acceptance.',
+        },
+        {
+          h: '3. Final tag',
+          p: 'I tag the final commit `v1.0-handoff` with your name. The tag stays in the git history for good.',
+        },
+        {
+          h: '4. Recap email',
+          p: 'You receive an email with all credentials, links, and procedures. Everything you need to continue alone (or with another dev).',
+        },
+        {
+          h: '5. 90-day warranty',
+          p: "For 90 days after delivery, I fix any bug introduced by my code, free. After that, it's hourly, and only if you ask.",
+        },
+      ],
+    },
+
+    dormancy: {
+      title: 'What if I become unreachable?',
+      body: "This is the scenario 'I handle it' must survive. If I don't reply to an email within 30 days, a published procedure lets you take full ownership yourself, unilaterally. The 'Handoff checklist' page has the exact steps (printable), so you don't have to ask anyone.",
+    },
+
+    faqs: {
+      title: 'Common questions',
+      items: [
+        {
+          q: "What if I pick 'I handle it' and don't pay the renewal?",
+          a: "The mode switches to 'All yours' and your site keeps running. I transfer the accounts into your name, I send the instructions, and we're done, as if you'd picked 'All yours' from the start.",
+        },
+        {
+          q: 'What do the annual plans cover, exactly?',
+          a: 'Depends on the plan. Watch ($120/yr) covers the domain cost (~$15/yr, pass-through), site health monitoring, security patches, and dependency updates. Care ($400/yr) adds 2 hours of small tweaks per year (change a text, adjust a color, add a simple field) and the priority queue. Beyond that, $75/hr, and we agree on it before I start.',
+        },
+        {
+          q: 'Can I change modes later?',
+          a: "Yes, both ways, free. The mode is confirmed at delivery but it's not a lifetime contract.",
+        },
+        {
+          q: 'What if you sell or shut down the practice?',
+          a: "My commitment: if I shut down this side business, I switch every 'I handle it' client to 'All yours' before closing, at no charge. I don't plan to sell. This is a solo practice and it doesn't exist without me.",
+        },
+      ],
+    },
+
+    cta: {
+      title: 'You can decide at the end',
+      body: "You pick the mode at delivery, not now, and you can always change it. Describe your problem; we'll sort the rest together.",
+      intakeCta: 'Open the form →',
+      pricingCta: 'See pricing',
+      journeyCta: 'See the full journey (all 12 steps) →',
+    },
   },
 }
 

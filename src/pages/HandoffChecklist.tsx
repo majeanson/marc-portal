@@ -30,7 +30,7 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
-    pageTitle: 'Checklist de transfert — Marc',
+    pageTitle: 'Checklist de transfert',
     metaDescription:
       'Ce qui se passe à la livraison, en 5 étapes simples. Détails techniques pour ton prochain dev en bas de page.',
     backHref: '/handoff',
@@ -166,7 +166,7 @@ const COPY = {
     },
   },
   en: {
-    pageTitle: 'Handoff checklist — Marc',
+    pageTitle: 'Handoff checklist',
     metaDescription:
       'What happens at delivery, in 5 plain steps. Technical detail for your next dev at the bottom.',
     backHref: '/en/handoff',

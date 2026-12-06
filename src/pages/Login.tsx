@@ -62,7 +62,7 @@ export function Login({ lang }: { lang: Lang }) {
   const [submitting, setSubmitting] = useState(false)
   const [transportError, setTransportError] = useState(false)
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

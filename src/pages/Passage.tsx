@@ -34,7 +34,7 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
-    pageTitle: 'Ton passage — Marc',
+    pageTitle: 'Ton passage',
     metaDescription:
       'Reçu de ton passage sur marcportal — ce que les cookies, le stockage local et les pages parcourues révèlent de ta visite. Aucun envoi serveur.',
     eyebrow: 'loi 25 · ton passage en papier',
@@ -79,7 +79,7 @@ const COPY = {
     relatedPia: 'Comment je protège tes données (la fiche PIA) ↗',
   },
   en: {
-    pageTitle: 'Your visit — Marc',
+    pageTitle: 'Your visit',
     metaDescription:
       'A receipt of your visit to marcportal — what cookies, local storage, and the pages you walked through say about it. Nothing leaves your browser.',
     eyebrow: 'bill 25 · your visit on paper',

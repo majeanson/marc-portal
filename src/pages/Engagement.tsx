@@ -24,7 +24,7 @@ export function Engagement({ lang }: { lang: Lang }) {
   const pageTitle = engagement
     ? (engagement.title[lang] ?? engagement.title.fr)
     : t.engagement.notFound.title
-  usePageMeta({ title: `${pageTitle} — Marc`, lang })
+  usePageMeta({ title: pageTitle, lang })
 
   if (!engagement) {
     return (

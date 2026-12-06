@@ -54,7 +54,7 @@ export function PublicAdvancements({ lang }: { lang: Lang }) {
   }, [id, lang])
 
   const pageTitle = projectName ? t.titleFor(projectName) : t.heading
-  usePageMeta({ title: `${pageTitle} — Marc`, lang })
+  usePageMeta({ title: pageTitle, lang })
 
   // Hoisted so the error state's retry button re-runs the same fetch.
   const load = useCallback(() => {

@@ -25,7 +25,7 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
-    pageTitle: 'Confidentialité — Marc',
+    pageTitle: 'Confidentialité',
     title: 'Politique de confidentialité',
     intro:
       'Cette page décrit comment ce portail traite tes renseignements personnels. C’est court parce que la pratique est petite : un humain (Marc), une base de données, des courriels transactionnels.',
@@ -82,7 +82,7 @@ const COPY = {
     ],
   },
   en: {
-    pageTitle: 'Privacy — Marc',
+    pageTitle: 'Privacy',
     title: 'Privacy policy',
     intro:
       'This page describes how this portal handles your personal information. It is short because the practice is small: one human (Marc), one database, transactional emails.',

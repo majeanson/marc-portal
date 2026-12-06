@@ -148,7 +148,7 @@ function renderHtmlPage(
 
 const COPY = {
   fr: {
-    title: 'Désabonnement — Marc',
+    title: 'Désabonnement',
     eyebrow: 'désabonnement',
     heading: {
       ok: 'C’est fait.',
@@ -163,7 +163,7 @@ const COPY = {
     signoff: '— Marc, depuis Montréal',
   },
   en: {
-    title: 'Unsubscribed — Marc',
+    title: 'Unsubscribed',
     eyebrow: 'unsubscribe',
     heading: {
       ok: 'Done.',

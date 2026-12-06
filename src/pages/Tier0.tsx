@@ -20,7 +20,7 @@ export function Tier0({ lang }: { lang: Lang }) {
   const patterns = listPatterns()
 
   usePageMeta({
-    title: `${t.tier0.pageTitle} — Marc`,
+    title: t.tier0.pageTitle,
     description: t.tier0.metaDescription,
     lang,
   })

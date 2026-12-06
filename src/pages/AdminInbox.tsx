@@ -242,7 +242,7 @@ export function AdminInbox({ lang }: { lang: Lang }) {
     }
   }, [])
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Initial load — inline async with cancelled flag.
   useEffect(() => {

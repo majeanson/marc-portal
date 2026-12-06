@@ -104,7 +104,7 @@ export function AdminEmailOutbox({ lang }: { lang: Lang }) {
   const [busy, setBusy] = useState<Record<string, boolean>>({})
   const [lastResult, setLastResult] = useState<Record<string, RetryResult>>({})
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Initial load. Cancelled-flag pattern matches AdminToday — avoids
   // setState-after-unmount when the route is swapped mid-fetch.

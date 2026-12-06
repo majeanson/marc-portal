@@ -70,7 +70,7 @@ export function MagicLinkSent({ lang }: { lang: Lang }) {
   const suppressedParam = search.get('suppressed')
   const suppressed = isSuppressionReason(suppressedParam) ? suppressedParam : null
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   return (
     <div className="app">

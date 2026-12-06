@@ -24,7 +24,7 @@ export function Journey({ lang }: { lang: Lang }) {
   const intakeHref = lang === 'fr' ? '/intake' : '/en/intake'
   const homeHref = lang === 'fr' ? '/' : '/en'
 
-  usePageMeta({ title: `${j.pageTitle} — Marc`, description: j.metaDescription, lang })
+  usePageMeta({ title: j.pageTitle, description: j.metaDescription, lang })
 
   // Build a Map from step number → which side of the spine the card lands
   // on. Indices accumulate across phases so the snake alternation is

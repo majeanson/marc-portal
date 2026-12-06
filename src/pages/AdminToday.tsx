@@ -235,7 +235,7 @@ export function AdminToday({ lang }: { lang: Lang }) {
     }
   }
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     let cancelled = false

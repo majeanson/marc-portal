@@ -29,7 +29,7 @@ export function AdminShowcase({ lang }: { lang: Lang }) {
   const [projects, setProjects] = useState<PublicProject[] | null>(null)
   const [error, setError] = useState(false)
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Hoisted so the error state's retry button re-runs the same fetch rather
   // than duplicating it.

@@ -55,7 +55,7 @@ export function AdminHub({ lang }: { lang: Lang }) {
   const t = COPY[lang]
   const sections = buildAdminSections(lang)
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   return (
     <article className="admin-hub">

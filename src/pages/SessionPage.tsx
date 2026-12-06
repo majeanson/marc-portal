@@ -570,7 +570,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
   }, [id, navigate, langPrefix])
 
   usePageMeta({
-    title: `${requestTitle(session?.intake_json ?? null, lang) ?? t.title} — Marc`,
+    title: requestTitle(session?.intake_json ?? null, lang) ?? t.title,
     lang,
   })
 

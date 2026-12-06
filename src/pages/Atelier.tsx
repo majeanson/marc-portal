@@ -101,7 +101,7 @@ const ALL_TOKENS = [...CORE_TOKENS.map((t) => t.token), ...FEATURE_IDS.map((id) 
 
 const COPY = {
   fr: {
-    pageTitle: "L'atelier — Marc",
+    pageTitle: "L'atelier",
     stampSub: 'DESIGN · SYSTÈME',
     metaDescription:
       "L'atelier : le système visuel du portail marc.portal, et chaque écran du site vérifié automatiquement à chaque commit.",
@@ -157,7 +157,7 @@ const COPY = {
     } as Record<FeatureId, string>,
   },
   en: {
-    pageTitle: 'The workshop — Marc',
+    pageTitle: 'The workshop',
     stampSub: 'DESIGN · SYSTEM',
     metaDescription:
       'The workshop: the visual system behind marc.portal, and every screen of the site verified automatically on every commit.',

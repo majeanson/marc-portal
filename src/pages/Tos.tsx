@@ -31,7 +31,7 @@ import { usePageMeta } from '../lib/usePageMeta'
 
 const COPY = {
   fr: {
-    pageTitle: 'Conditions · Marc',
+    pageTitle: 'Conditions',
     title: 'Conditions d’utilisation',
     intro:
       'Ce que tu peux attendre de moi, ce que j’attends de toi, et ce qui arrive à l’argent et au code. C’est court parce que la pratique est petite : une personne, un portail, des projets à la fois.',
@@ -96,7 +96,7 @@ const COPY = {
     ],
   },
   en: {
-    pageTitle: 'Terms · Marc',
+    pageTitle: 'Terms',
     title: 'Terms of service',
     intro:
       'What you can expect from me, what I expect from you, and what happens to the money and the code. It is short because the practice is small: one person, one portal, a couple of projects at a time.',

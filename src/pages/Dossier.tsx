@@ -166,7 +166,7 @@ const ROWS: LedgerRow[] = [
 
 const COPY = {
   fr: {
-    pageTitle: 'Le carnet — Marc',
+    pageTitle: 'Le carnet',
     metaDescription:
       'Ce que je détiens vraiment sur toi, comparé à ce que Meta (Facebook) collecte. Le contraste est le but.',
     eyebrow: 'loi 25 · le carnet, en comparaison',
@@ -194,7 +194,7 @@ const COPY = {
     backHome: "Retour à l'accueil",
   },
   en: {
-    pageTitle: 'The ledger — Marc',
+    pageTitle: 'The ledger',
     metaDescription:
       'What I actually hold about you, compared to what Meta (Facebook) collects. The contrast is the point.',
     eyebrow: 'bill 25 · the ledger, in contrast',

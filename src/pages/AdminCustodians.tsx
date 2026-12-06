@@ -111,7 +111,7 @@ export function AdminCustodians({ lang }: { lang: Lang }) {
   const [loadError, setLoadError] = useState(false)
   const langPrefix = lang === 'en' ? '/en' : ''
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   const reload = useCallback(async () => {
     try {

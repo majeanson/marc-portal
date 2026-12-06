@@ -349,7 +349,7 @@ export function MePortal({ lang }: { lang: Lang }) {
     }
   }
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Pending-intake handoff. After a magic-link sign-in, the visitor lands
   // here; if their pre-login intake is stashed in localStorage we persist it
