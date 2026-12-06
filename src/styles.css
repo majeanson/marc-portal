@@ -7185,12 +7185,10 @@ button.intake__progress-step:disabled {
   text-align: left;
 }
 
-/* Manifesto + closer line. Two paragraphs sharing every typographic
-   property so they read as one block visually; split into two <p>s for
-   a11y — screen readers were announcing the old combined h1 (body +
-   closer) as one heading, which buried the closer. The h1 default
-   heading weight is overridden — both lines read as running paragraph
-   text, not a display headline. */
+/* Headline (h1: what + entry price) + lede (empathy line ending on the
+   closer). They share the base type below; the headline is the bigger
+   beat because it's the sentence a stranger has to read first
+   (stranger walk 2026-12: the old opener never said what's on offer). */
 .hero__manifesto,
 .hero__closer-line {
   margin: 0;
@@ -7204,14 +7202,15 @@ button.intake__progress-step:disabled {
   max-width: 46ch;
   text-wrap: pretty;
 }
-/* The closer is the click-prompt — visitor's eye should finish here and
-   move to the CTA, not loop back to the manifesto body. Bumped one beat
-   larger and tighter than the manifesto so it carries more pressure
-   instead of reading as a continuation sentence. R3 design pass. */
-.hero__closer-line {
+.hero__manifesto {
+  font-weight: 500;
   font-size: clamp(26px, 2.6vw + 0.8rem, 36px);
   line-height: 1.25;
-  margin: 12px 0 32px;
+  max-width: 28ch;
+  text-wrap: balance;
+}
+.hero__closer-line {
+  margin: 16px 0 32px;
 }
 /* Ink-absorb: the paragraph starts at text-faint and saturates to text
    over 1.1s. The h1 is the LCP element, so we animate `color` (not

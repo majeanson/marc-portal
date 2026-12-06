@@ -295,9 +295,14 @@
           "decision": "Remove the signature block; split closer into its own paragraph",
           "rationale": "Design review (2026-05-27, second pass): the .hero__sig (sage hairline + small-caps name) sat between the closer and the CTA as a visual speed bump where the eye should be accelerating toward the button. Hero only needs to do three things — name the situation, name the response, take the click. Separately, the h1 was announcing both sentences (body + closer) as one heading; splitting the closer into a sibling <p> with shared typography keeps the visual paragraph intact while letting screen readers announce them as two blocks.",
           "recommendation": "Don't add the signature back. If a name credit is wanted, place it BELOW the CTA as a small mono right-aligned line so it doesn't gate the click."
+        },
+        {
+          "decision": "The h1 says what Marc builds and the entry price; the empathy line becomes the lede",
+          "rationale": "A stranger walk on a phone (2026-12) found the first line was a mood and never said what was on offer; you only learned 'I build you a small app' by scrolling. The h1 is now 'Je te bâtis une petite app qui règle ta corvée de la semaine. À partir de 750 $.' (Tier 1, pinned to pricing.ts by pricingParity.test.ts). The chore sentence + italic closer follow as one lede paragraph, then the who line (now just who + the free do-it-yourself option), then the CTA. This supersedes the 2026-05-27 'empathy-first, not a self-introduction' call: the headline is still about the visitor's chore, but it names the offer first.",
+          "recommendation": "Keep the offer and the price in the first line. If the Tier 1 price changes, the parity test fails until the headline follows."
         }
       ],
-      "successCriteria": "- Renders body h1 + closer paragraph + CTA + capacity pill\n- Capacity readout reflects live D1 state\n- CTA label flips for logged-in / waitlist / cold states\n- Sessions link appears for logged-in visitors\n- Bilingual at full parity (FR + EN body + closer + slot pill)\n- One live fetch on mount\n- Reduced-motion: ink-absorb skipped, paragraphs presented at rest",
+      "successCriteria": "- Renders headline h1 (offer + entry price) + lede paragraph (body + closer) + who line + CTA + capacity pill\n- Capacity readout reflects live D1 state\n- CTA label flips for logged-in / waitlist / cold states\n- Sessions link appears for logged-in visitors\n- Bilingual at full parity (FR + EN body + closer + slot pill)\n- One live fetch on mount\n- Reduced-motion: ink-absorb skipped, paragraphs presented at rest",
       "knownLimitations": [
         "One fetch on mount for capacity. If /api/capacity is down, the CTA defaults to the cold-state label (open), which is the right side of the fence for a hero that should never look broken on cold-start"
       ],
@@ -5199,5 +5204,5 @@
       "lastTransitionDate": "2026-05-21"
     }
   ],
-  "generatedAt": "2026-12-01T20:15:46.129Z"
+  "generatedAt": "2026-12-06T04:24:23.484Z"
 }

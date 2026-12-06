@@ -72,14 +72,20 @@ const FR = {
     "Marc, dev québécois. Le soir et la fin de semaine, j'aide les gens à régler des problèmes du quotidien avec du code. Tout est async, sans meetings, à ton rythme.",
 
   hero: {
-    // Empathy-first opening paragraph. The closer is split out so the
+    // The h1: what Marc does and the entry price, in the first line. A
+    // stranger walk on a phone (2026-12) found the old opener (the chore
+    // paragraph below) never said what's on offer above the fold. The price
+    // is Tier 1 (TIER_TOTAL_CENTS[1] in src/lib/pricing.ts), pinned by
+    // pricingParity.test.ts. Plain space before "$": Hero renders it through
+    // frPunct() so "750 $" can't split across lines.
+    headline: 'Je te bâtis une petite app qui règle ta corvée de la semaine. À partir de 750 $.',
+    // Empathy lede under the headline. The closer is split out so the
     // component can give it italic + sage emphasis — the eye should land
-    // on "Raconte-moi ça." before reaching the CTA.
+    // on it before reaching the CTA.
     body: "Une tâche ennuyeuse qui revient chaque semaine, pas un enjeu national, mais c'est assez agaçant pour mériter mieux.",
     closer: 'Raconte-moi la tienne.',
-    // The one plain sentence a stranger needs above the fold: who, what, price.
-    // The tiers used to sit ~8 screens down.
-    who: 'Je suis Marc, dev. Je te bâtis le petit outil qui règle ça, à partir de 750 $, ou je te montre comment le faire toi-même, gratuitement.',
+    // Who, plus the free option. The build + price moved up into the h1.
+    who: 'Je suis Marc, dev. Tu aimes mieux le faire toi-même ? Je te montre comment, gratuitement.',
     cta: 'Décris ton problème →',
     ctaWaitlist: 'Rejoindre la liste d’attente →',
     ctaLoggedIn: 'Démarrer une nouvelle demande →',
@@ -1216,9 +1222,10 @@ const EN: Copy = {
     'Marc, a Québécois dev. Evenings and weekends, I help people solve everyday problems with code. Everything runs async, no meetings, at your pace.',
 
   hero: {
+    headline: 'I build small apps that take a weekly chore off your hands. From $750.',
     body: "You've got a thing that nags you every week. Not the end of the world, but stubborn enough to deserve fixing.",
     closer: 'Tell me about it.',
-    who: 'I’m Marc, a developer. I build the small tool that fixes it, from $750, or I show you how to do it yourself, for free.',
+    who: 'I’m Marc, a developer. Rather tackle it yourself? I’ll walk you through it, free.',
     cta: 'Describe your problem →',
     ctaWaitlist: 'Join the waitlist →',
     ctaLoggedIn: 'Tell me about your problem →',

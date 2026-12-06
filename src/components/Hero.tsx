@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { DICT } from '../i18n'
 import { useAuth } from '../lib/authContext'
+import { frPunct } from '../lib/frPunct'
 import { getCapacityLive } from '../lib/sessionsApi'
 
 export function Hero({ lang }: { lang: Lang }) {
@@ -58,20 +59,19 @@ export function Hero({ lang }: { lang: Lang }) {
   return (
     <section className="section hero" id="hero" aria-labelledby="hero-title">
       <div className="section__inner">
-        {/* Empathy-first manifesto. Body is the h1 (LCP + SEO anchor);
-            closer lives in a sibling <p> styled identically so the two
-            visually read as one paragraph. They were merged into one
-            h1 originally, but screen readers announce h1s as a single
-            heading and the closer disappeared into the announcement —
-            splitting fixes that without changing the rendered look. */}
+        {/* The h1 (LCP + SEO anchor) says what Marc does and the entry
+            price. It used to be the empathy paragraph, but a stranger walk
+            on a phone (2026-12) never learned what was on offer without
+            scrolling. The empathy line now follows as the lede, ending on
+            the italic closer that hands the eye to the CTA. */}
         <h1 id="hero-title" className="hero__manifesto">
-          {t.body}
+          {frPunct(t.headline)}
         </h1>
         <p className="hero__closer-line">
-          <span className="hero__closer">{t.closer}</span>
+          {t.body} <span className="hero__closer">{t.closer}</span>
         </p>
 
-        <p className="hero__who">{t.who}</p>
+        <p className="hero__who">{frPunct(t.who)}</p>
 
         <div className="hero__actions">
           <Link className="hero__cta hero__cta--primary" to={intakeHref}>

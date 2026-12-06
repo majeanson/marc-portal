@@ -66,6 +66,14 @@ describe('pricing constants ↔ i18n display parity', () => {
         expect(priceStringToDollars(t.price)).toBeGreaterThan(0)
       })
 
+      // The home h1 quotes the entry price; it has to be Tier 1's, or the
+      // first line a stranger reads promises a number the checkout won't honour.
+      it('hero headline quotes the Tier 1 entry price', () => {
+        const amount = (TIER_TOTAL_CENTS[1] / 100).toLocaleString('en-CA')
+        const expected = lang === 'fr' ? `${amount} $` : `$${amount}`
+        expect(DICT[lang].hero.headline).toContain(expected)
+      })
+
       it('Custodian Watch + Care annual prices appear in the dict copy', () => {
         // Both prices live in body strings, not in a dedicated field. A
         // substring assertion is the right granularity — if Marc rewrites

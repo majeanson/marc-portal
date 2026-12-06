@@ -10,12 +10,15 @@ import type { ReactNode } from 'react'
  * they do survive. So the source copy keeps a plain space, and at render
  * time we wrap each tight pair ("mot ?", "« mot", "mot »") in a
  * white-space:nowrap span — the punctuation can then never strand on a line
- * of its own. A string with no such pair (every English heading, most FR
+ * of its own. "750 $" gets the same treatment: FR puts the dollar sign
+ * after the amount, and a "$" alone on the next line reads like a typo
+ * (the hero headline carries the entry price). A string with no such pair (every English heading, most FR
  * ones) passes straight through unchanged.
  */
 export function frPunct(text: string): ReactNode {
-  // "word SPACE closing-punct"  |  "« SPACE word"
-  const re = /\S+ [?!;:»]|« \S+/g
+  // "word SPACE closing-punct"  |  "amount SPACE $"  |  "« SPACE word"
+  // The "$" case needs a digit before it so EN "from $750" stays untouched.
+  const re = /\S+ [?!;:»]|\S*\d \$|« \S+/g
   const out: ReactNode[] = []
   let last = 0
   let key = 0
