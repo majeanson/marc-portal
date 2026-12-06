@@ -1,36 +1,53 @@
-// Copy lint: checks every visitor-, client- and email-facing string with Vale.
+// Copy lint: checks every visitor-facing string with Vale.
 //
-// Why: most of this site's text is written with Claude, and readers spot
+// Why: most of this app's text is written with Claude, and readers spot
 // AI-sounding copy (em dashes, "not X, it's Y", "seamless", "au cœur de") in
 // a second. The rules live in .vale/styles; VOICE.md explains them.
 //
 // How: Vale lints prose files, not TypeScript, so this reads the code with
 // the TypeScript parser, writes each string as its own paragraph to
 // .copylint/copy.{fr,en}.txt, runs Vale on both, and maps every alert back
-// to its file and line. It reads:
-//   1. src/i18n.ts, the FR and EN objects (where all UI copy belongs);
-//   2. text that stays in place on purpose, in src/ and functions/:
-//      - `{ fr: …, en: … }` objects (bilingual data records, server copy),
-//      - `bi('fr…', 'en…')` calls (the site map's node labels),
-//      - `lang === 'fr' ? … : …` and `isEn ? … : …` ternaries (emails, meta),
-//      - JSX text inside components named …Fr / …En (Pia, a legal document
-//        kept as JSX so a juriste can read it straight).
+// to its file and line. In every .ts/.tsx file under DIRS it reads:
+//   - objects named FR / EN (or FR_x, x_FR, MONTHS_EN…): the dictionaries
+//     and the per-feature copy files;
+//   - `{ fr: …, en: … }` objects, `bi('fr…', 'en…')` and
+//     `pick(lang, 'fr…', 'en…')` calls;
+//   - `lang === 'fr' ? … : …` and `isEn ? … : …` ternaries;
+//   - JSX text inside components named …Fr / …En.
+// Inline code, paths, addresses and English UI labels quoted in French text
+// are masked before Vale sees them.
 //
-// Usage: node scripts/copy-lint.mjs [--only handoff,hero,functions/] [--json]
+// Usage: node scripts/copy-lint.mjs [--only cardCopy,FR.next] [--json]
 // Exits 1 on any error or warning. Suggestions are printed but never fail.
 // Vale: on PATH, or VALE_BIN=path/to/vale.
+//
+// Shared by Marc's apps: keep the copies the same, change only DIRS / SKIP.
 
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import ts from 'typescript'
+// The TypeScript 5 parser API. Repos on TypeScript 7 (native, no JS API) pin
+// it as the `typescript-api` dev dependency; the others use `typescript`.
+const ts = await import('typescript-api')
+  .then((m) => m.default)
+  .catch(() => import('typescript').then((m) => m.default))
+if (!ts?.createSourceFile) {
+  console.error('copy-lint: needs the TypeScript 5 API: npm i -D typescript-api@npm:typescript@5')
+  process.exit(2)
+}
 
-const CATALOG = 'src/i18n.ts'
-const IN_PLACE_DIRS = ['src', 'functions']
+const DIRS = ['src', 'functions', 'worker', 'shared'].filter((d) => existsSync(d))
+// Files that are not reader text (none here).
+const SKIP = /^$/
+// Keys that quote another document word for word (none here; see horizon for
+// an example): never rewritten, so never linted.
+const VERBATIM = /^$/
 const OUT = '.copylint'
 const args = process.argv.slice(2)
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null
 const asJson = args.includes('--json')
+
+const LANG_VAR = /^(?:([A-Z][A-Z0-9_]*_)?(FR|EN)(_[A-Z0-9_]+)?)$/
 
 // Template literals keep their text; ${…} becomes "N" so Vale sees a sentence.
 function textOf(node, sf) {
@@ -49,7 +66,7 @@ const notProse = (s) =>
   (/^[a-z0-9-]+( [a-z0-9-]+)*$/.test(s.trim()) && /--|__/.test(s))
 
 // Code-ish tokens aren't prose: `code`, paths, file names, addresses, and an
-// English UI label quoted inside French text (« Email me when… », Stripe's
+// English UI label quoted inside French text (« Email me when… », a vendor's
 // own button) would trip the word rules. Vale sees "X" in their place.
 const ENGLISH_LABEL = /^[A-Za-z0-9 '’.,→>-]+$/
 const mask = (s) =>
@@ -63,17 +80,17 @@ function add(lang, file, sf, node, key) {
   const raw = textOf(node, sf)
   if (raw == null) return
   const text = mask(raw.replace(/\s+/g, ' ').trim())
-  if (!text || notProse(text)) return
+  if (!text || notProse(text) || VERBATIM.test(key)) return
   const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
-  if (only && !only.some((o) => key === o || key.startsWith(o + '.') || file.startsWith(o))) return
+  if (only && !only.some((o) => key === o || key.startsWith(o + '.') || file.includes(o))) return
   entries[lang].push({ lang, file, line, key, text })
 }
 
 const isText = (n) =>
   ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)
 
-// Every string literal under `node`, skipping property names, import paths,
-// and arguments of calls that take ids or class names.
+// Every string literal under `node`, skipping property names, imports,
+// comparisons, lookups and JSX attributes that aren't read by people.
 function eachText(node, fn) {
   const visit = (n) => {
     if (isText(n)) {
@@ -81,7 +98,7 @@ function eachText(node, fn) {
       if (ts.isPropertyAssignment(p) && p.name === n) return
       if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p)) return
       if (ts.isElementAccessExpression(p)) return
-      if (ts.isBinaryExpression(p) && /^={2,3}|!={1,2}$/.test(p.operatorToken.getText())) return
+      if (ts.isBinaryExpression(p) && /^(={2,3}|!={1,2})$/.test(p.operatorToken.getText())) return
       if (ts.isJsxAttribute(p) && !/^(title|alt|aria-label|placeholder)$/.test(p.name.getText()))
         return
       fn(n)
@@ -92,82 +109,56 @@ function eachText(node, fn) {
   visit(node)
 }
 
-// --- 1. the catalog --------------------------------------------------------
-{
-  const sf = ts.createSourceFile(
-    CATALOG,
-    readFileSync(CATALOG, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const walk = (lang, node, path) => {
-    if (ts.isObjectLiteralExpression(node)) {
-      for (const p of node.properties)
-        if (ts.isPropertyAssignment(p))
-          walk(lang, p.initializer, [...path, p.name.getText(sf).replace(/['"]/g, '')])
-    } else if (ts.isArrayLiteralExpression(node)) {
-      node.elements.forEach((e, i) => walk(lang, e, [...path, String(i)]))
-    } else if (
-      ts.isAsExpression(node) ||
-      ts.isSatisfiesExpression(node) ||
-      ts.isParenthesizedExpression(node)
-    ) {
-      walk(lang, node.expression, path)
-    } else if (path.at(-1) !== 'id') {
-      // Plain strings, and the strings inside small functions (plurals, dates).
-      if (isText(node)) add(lang, CATALOG, sf, node, path.join('.'))
-      else eachText(node, (n) => add(lang, CATALOG, sf, n, path.join('.')))
-    }
+// A dictionary object, with key paths (FR.next.toResults).
+function walkDict(lang, file, sf, node, path) {
+  if (ts.isObjectLiteralExpression(node)) {
+    for (const p of node.properties)
+      if (ts.isPropertyAssignment(p))
+        walkDict(lang, file, sf, p.initializer, [...path, p.name.getText(sf).replace(/['"]/g, '')])
+  } else if (ts.isArrayLiteralExpression(node)) {
+    node.elements.forEach((e, i) => walkDict(lang, file, sf, e, [...path, String(i)]))
+  } else if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) {
+    walkDict(lang, file, sf, node.expression, path)
+  } else if (path.at(-1) !== 'id') {
+    // Plain strings, and the strings inside small functions (plurals, dates).
+    if (isText(node)) add(lang, file, sf, node, path.join('.'))
+    else eachText(node, (n) => add(lang, file, sf, n, path.join('.')))
   }
-  let found = 0
-  sf.forEachChild((n) => {
-    if (!ts.isVariableStatement(n)) return
-    for (const d of n.declarationList.declarations) {
-      const name = d.name.getText(sf)
-      if ((name === 'FR' || name === 'EN') && d.initializer) {
-        walk(name.toLowerCase(), d.initializer, [])
-        found++
-      }
-    }
-  })
-  if (found !== 2) throw new Error(`${CATALOG}: expected top-level const FR and const EN objects`)
 }
 
-// --- 2. text kept in place -------------------------------------------------
-const files = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
-    const p = join(dir, d.name)
-    if (d.isDirectory()) return d.name === 'node_modules' ? [] : files(p)
-    return /\.tsx?$/.test(d.name) && !/\.(test|spec)\.tsx?$/.test(d.name) ? [p] : []
-  })
 const langOf = (cond) => {
-  // `isEn`, `isFr`
-  if (ts.isIdentifier(cond) && /^is(En|Fr)$/.test(cond.text))
-    return cond.text.slice(2).toLowerCase()
-  // `lang === 'fr'`, `x.lang === "en"`, `'fr' === lang`
-  if (
-    !ts.isBinaryExpression(cond) ||
-    cond.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
-  )
+  if (ts.isIdentifier(cond) && /^is(En|Fr)$/.test(cond.text)) return cond.text.slice(2).toLowerCase()
+  if (!ts.isBinaryExpression(cond) || cond.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken)
     return null
   const lit = [cond.left, cond.right].find((s) => ts.isStringLiteral(s))
   const other = [cond.left, cond.right].find((s) => !ts.isStringLiteral(s))
   if (!lit || !other || !/\blang(uage)?$/i.test(other.getText())) return null
   return lit.text === 'fr' || lit.text === 'en' ? lit.text : null
 }
-for (const abs of IN_PLACE_DIRS.flatMap((d) => files(d))) {
+
+const files = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = join(dir, d.name)
+    if (d.isDirectory()) return d.name === 'node_modules' ? [] : files(p)
+    return /\.tsx?$/.test(d.name) && !/\.(test|spec|d)\.tsx?$/.test(d.name) ? [p] : []
+  })
+
+for (const abs of DIRS.flatMap((d) => files(d))) {
   const file = relative('.', abs).split(sep).join('/')
-  if (file === CATALOG) continue
+  if (SKIP.test(file)) continue
   const src = readFileSync(abs, 'utf8')
-  if (!/\bfr\b|lang|Fr\b|En\b/.test(src)) continue
-  const sf = ts.createSourceFile(
-    abs,
-    src,
-    ts.ScriptTarget.Latest,
-    true,
-    abs.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  )
+  if (!/\b(fr|FR|en|EN)\b|lang|Fr\b|En\b|_FR|_EN/.test(src)) continue
+  const kind = abs.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  const sf = ts.createSourceFile(abs, src, ts.ScriptTarget.Latest, true, kind)
   const visit = (n) => {
+    // const FR = { … } / const MONTHS_EN = [ … ]
+    if (ts.isVariableDeclaration(n) && n.initializer && ts.isIdentifier(n.name)) {
+      const m = n.name.text.match(LANG_VAR)
+      if (m) {
+        walkDict(m[2].toLowerCase(), file, sf, n.initializer, [n.name.text])
+        return
+      }
+    }
     // { fr: …, en: … }
     if (ts.isObjectLiteralExpression(n)) {
       const props = n.properties.filter(ts.isPropertyAssignment)
@@ -176,6 +167,9 @@ for (const abs of IN_PLACE_DIRS.flatMap((d) => files(d))) {
       if (fr && en) {
         eachText(fr.initializer, (t) => add('fr', file, sf, t, 'fr/en'))
         eachText(en.initializer, (t) => add('en', file, sf, t, 'fr/en'))
+        // The record's other fields can hold their own { fr, en } (a glossary
+        // word with its definition).
+        for (const p of n.properties) if (p !== fr && p !== en) ts.forEachChild(p, visit)
         return
       }
     }
@@ -183,6 +177,12 @@ for (const abs of IN_PLACE_DIRS.flatMap((d) => files(d))) {
     if (ts.isCallExpression(n) && n.expression.getText(sf) === 'bi' && n.arguments.length === 2) {
       eachText(n.arguments[0], (t) => add('fr', file, sf, t, 'bi'))
       eachText(n.arguments[1], (t) => add('en', file, sf, t, 'bi'))
+      return
+    }
+    // pick(lang, 'fr…', 'en…')
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'pick' && n.arguments.length === 3) {
+      eachText(n.arguments[1], (t) => add('fr', file, sf, t, 'pick'))
+      eachText(n.arguments[2], (t) => add('en', file, sf, t, 'pick'))
       return
     }
     // lang === 'fr' ? A : B
@@ -252,9 +252,7 @@ if (asJson) {
 } else {
   const icon = { error: '✖', warning: '▲', suggestion: '·' }
   for (const a of alerts)
-    console.log(
-      `${icon[a.level]} ${a.file}:${a.line} [${a.lang}] ${a.key}\n    ${a.rule}: ${a.message}`,
-    )
+    console.log(`${icon[a.level]} ${a.file}:${a.line} [${a.lang}] ${a.key}\n    ${a.rule}: ${a.message}`)
   const count = (l) => alerts.filter((a) => a.level === l).length
   console.log(
     `\n${checked} strings checked: ${count('error')} errors, ${count('warning')} warnings, ${count('suggestion')} suggestions`,
