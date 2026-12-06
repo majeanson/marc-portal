@@ -252,7 +252,7 @@
       "full": "/atelier/full/phone/en.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 12898,
+      "fullH": 12868,
       "cropped": true
     },
     {
@@ -558,7 +558,7 @@
       "full": "/atelier/full/phone/handoff.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 5879,
+      "fullH": 5827,
       "cropped": true
     },
     {
@@ -576,7 +576,7 @@
       "full": "/atelier/full/phone/en-handoff.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 5449,
+      "fullH": 5402,
       "cropped": true
     },
     {
@@ -594,7 +594,7 @@
       "full": "/atelier/full/phone/handoff-checklist.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 3715,
+      "fullH": 3751,
       "cropped": true
     },
     {
@@ -792,7 +792,7 @@
       "full": "/atelier/full/phone/en-map.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 2310,
+      "fullH": 2292,
       "cropped": true
     },
     {
@@ -1422,7 +1422,7 @@
       "full": "/atelier/full/narrow/handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 4177,
+      "fullH": 4185,
       "cropped": true
     },
     {
@@ -1440,7 +1440,7 @@
       "full": "/atelier/full/narrow/en-handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3937,
+      "fullH": 3884,
       "cropped": true
     },
     {
@@ -1458,7 +1458,7 @@
       "full": "/atelier/full/narrow/handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3065,
+      "fullH": 3044,
       "cropped": true
     },
     {
@@ -1476,7 +1476,7 @@
       "full": "/atelier/full/narrow/en-handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 2884,
+      "fullH": 2858,
       "cropped": true
     },
     {
@@ -2286,7 +2286,7 @@
       "full": "/atelier/full/wide/handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 4177,
+      "fullH": 4185,
       "cropped": true
     },
     {
@@ -2304,7 +2304,7 @@
       "full": "/atelier/full/wide/en-handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3937,
+      "fullH": 3884,
       "cropped": true
     },
     {
@@ -2322,7 +2322,7 @@
       "full": "/atelier/full/wide/handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3065,
+      "fullH": 3044,
       "cropped": true
     },
     {
@@ -2340,7 +2340,7 @@
       "full": "/atelier/full/wide/en-handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 2884,
+      "fullH": 2858,
       "cropped": true
     },
     {
@@ -3078,7 +3078,7 @@
       "full": "/atelier/full/dark/handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 4177,
+      "fullH": 4185,
       "cropped": true
     },
     {
@@ -3096,7 +3096,7 @@
       "full": "/atelier/full/dark/en-handoff.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3937,
+      "fullH": 3884,
       "cropped": true
     },
     {
@@ -3114,7 +3114,7 @@
       "full": "/atelier/full/dark/handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 3065,
+      "fullH": 3044,
       "cropped": true
     },
     {
@@ -3132,7 +3132,7 @@
       "full": "/atelier/full/dark/en-handoff-checklist.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 2884,
+      "fullH": 2858,
       "cropped": true
     },
     {
