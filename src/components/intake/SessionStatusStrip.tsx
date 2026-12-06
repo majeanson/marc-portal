@@ -1,27 +1,6 @@
+import { DICT } from '../../i18n'
 import type { Lang } from '../../i18n'
 import type { SessionStatus } from '../../lib/sessionsApi'
-
-const COPY = {
-  fr: {
-    label: 'Étape de la session',
-    // « Reçue », pas « Brouillon »: see lib/statusLabel.ts.
-    draft: 'Reçue',
-    triage: 'Triage',
-    active: 'En cours',
-    shipped: 'Livré',
-    rejected: 'Refusé',
-  },
-  en: {
-    label: 'Session stage',
-    draft: 'Received',
-    triage: 'Triage',
-    active: 'In progress',
-    shipped: 'Shipped',
-    // "Declined", not "Rejected": the one EN word for this state on every
-    // visitor-facing surface (the DB enum stays `rejected`).
-    rejected: 'Declined',
-  },
-} as const
 
 const FLOW: SessionStatus[] = ['draft', 'triage', 'active', 'shipped']
 
@@ -47,7 +26,7 @@ export function SessionStatusStrip({
    *  on each status change, so two in-flight PATCHes can double-send. */
   busy?: boolean
 }) {
-  const t = COPY[lang]
+  const t = DICT[lang].sessionStatusStrip
   const currentIdx = FLOW.indexOf(status)
   // When status is 'rejected', the rail is locked — show no progress.
   const railIdx = status === 'rejected' ? -1 : currentIdx

@@ -5,6 +5,7 @@
  * if either surface needs to diverge, fork at the call site, not here.
  */
 
+import { DICT } from '../../i18n'
 import type { Lang } from '../../i18n'
 
 export interface AdminTile {
@@ -22,24 +23,9 @@ export interface AdminSection {
   tiles: AdminTile[]
 }
 
-const SECTION_LABELS = {
-  fr: {
-    working: 'Surfaces de travail',
-    brand: 'Carte de marque',
-    diag: 'Diagnostics',
-    external: 'Tableaux externes',
-  },
-  en: {
-    working: 'Working surfaces',
-    brand: 'Brand check',
-    diag: 'Diagnostics',
-    external: 'External dashboards',
-  },
-} as const
-
 export function buildAdminSections(lang: Lang): AdminSection[] {
   const langPrefix = lang === 'en' ? '/en' : ''
-  const t = SECTION_LABELS[lang]
+  const t = DICT[lang].hubSections
 
   if (lang === 'en') {
     return [

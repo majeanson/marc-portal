@@ -7,6 +7,7 @@
  * and the signed-in user's role — handled by individual sub-routes.
  */
 
+import { DICT } from '../i18n'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -15,57 +16,8 @@ import { useTenant } from '../lib/tenantContext'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    titleSuffix: 'Réglages',
-    appearance: 'Apparence',
-    team: 'Équipe',
-    billing: 'Facturation',
-    fleet: 'Flotte',
-    audit: 'Journal',
-    showcase: 'Vitrine',
-    runbook: 'Runbook',
-    today: 'Aujourd’hui',
-    hub: 'Console',
-    inbox: 'Boîte de réception',
-    vouches: 'Témoignages',
-    custodians: 'Dépositaires',
-    trash: 'Corbeille',
-    backToApp: '← Retour à l’app',
-    operator: 'Opérateur',
-    owner: 'Propriétaire',
-    loading: 'Chargement…',
-    menuOpen: 'Menu ↓',
-    menuClose: 'Menu ↑',
-    menuAria: 'Ouvrir le menu admin',
-  },
-  en: {
-    titleSuffix: 'Settings',
-    appearance: 'Appearance',
-    team: 'Team',
-    billing: 'Billing',
-    fleet: 'Fleet',
-    audit: 'Audit log',
-    showcase: 'Showcase',
-    runbook: 'Runbook',
-    today: 'Today',
-    hub: 'Console',
-    inbox: 'Inbox',
-    vouches: 'Vouches',
-    custodians: 'Custodians',
-    trash: 'Trash',
-    backToApp: '← Back to app',
-    operator: 'Operator',
-    owner: 'Owner',
-    loading: 'Loading…',
-    menuOpen: 'Menu ↓',
-    menuClose: 'Menu ↑',
-    menuAria: 'Open admin menu',
-  },
-} as const
-
 export function Admin({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].admin
   const { tenant, loading: tenantLoading } = useTenant()
   const { email, loading: authLoading } = useAuth()
   const loc = useLocation()
@@ -79,7 +31,7 @@ export function Admin({ lang }: { lang: Lang }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const closeMobileNav = () => setMobileNavOpen(false)
 
-  usePageMeta({ title: `${t.titleSuffix} — ${tenant?.displayName ?? 'Marc'}`, lang })
+  usePageMeta({ title: `${t.titleSuffix} · ${tenant?.displayName ?? 'Marc'}`, lang })
 
   if (authLoading || tenantLoading) {
     return (
@@ -106,7 +58,7 @@ export function Admin({ lang }: { lang: Lang }) {
     <div className="admin">
       <aside
         className={`admin__nav${mobileNavOpen ? ' admin__nav--open' : ''}`}
-        aria-label="Admin navigation"
+        aria-label={t.navLabel}
       >
         <div className="admin__nav-bar">
           <Link to={`${langPrefix}/admin`} className="admin__brand admin__brand--link">

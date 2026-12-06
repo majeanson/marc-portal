@@ -11,6 +11,7 @@
  * visitor sees the sign-in prompt.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -22,7 +23,6 @@ import { useAuth } from '../lib/authContext'
 import { exportMyData, downloadJson, type ExportBundle } from '../lib/export'
 import { formatDate } from '../lib/format'
 import type { ProblemType } from '../lib/intakeSchemas'
-import type { SessionStatus } from '../lib/sessionsApi'
 import { attachmentUrl } from '../lib/attachmentsApi'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
@@ -46,99 +46,8 @@ function parseIntake(raw: string | null): ParsedIntake | null {
   return null
 }
 
-const COPY = {
-  fr: {
-    pageTitle: 'Mes données',
-    eyebrow: 'loi 25 · droit d’accès',
-    title: 'Ce que je détiens sur toi',
-    lead: 'Oublie le fichier brut pis le jargon : voici, en clair, toutes les données que ce portail garde à ton sujet. Tu as le droit de les voir — la Loi 25 le dit, et c’est normal.',
-    generatedFor: (email: string) => `Préparé pour ${email}`,
-    generatedAt: (iso: string) => `le ${formatDate(iso, 'fr')}`,
-    countLine: (n: number) =>
-      n === 0 ? 'Aucune session — donc presque rien.' : `${n} session${n > 1 ? 's' : ''}.`,
-    downloadJson: 'Télécharger en JSON',
-    print: 'Imprimer',
-    loading: 'Je rassemble tes données…',
-    loadError: 'Impossible de charger tes données pour l’instant.',
-    retry: 'Réessayer',
-    empty:
-      'Je ne détiens aucune session à ton nom. Le seul renseignement que je garde est ton courriel, pour te reconnaître quand tu reviens.',
-    notLoggedIn: 'Connecte-toi pour voir les données que je garde sur toi.',
-    signIn: 'Se connecter',
-    sessionHeading: (title: string) => title,
-    statusLabel: 'État',
-    createdLabel: 'Ouverte le',
-    updatedLabel: 'Dernière mise à jour',
-    napkinHeading: 'Le croquis que tu as apporté',
-    threadHeading: (n: number) =>
-      n === 0
-        ? 'Aucun message échangé.'
-        : `${n} message${n > 1 ? 's' : ''} échangé${n > 1 ? 's' : ''}`,
-    you: 'Toi',
-    marc: 'Marc',
-    attachmentsLine: (n: number) => `${n} pièce${n > 1 ? 's' : ''} jointe${n > 1 ? 's' : ''}`,
-    intakeUnavailable: 'Les détails de cette demande ne sont plus lisibles.',
-    rightsHeading: 'Tes droits',
-    rightsBody:
-      'Tu peux corriger ces renseignements en m’écrivant dans le fil d’une session. Tu peux aussi tout effacer, d’un coup, depuis ton espace — aucune question posée.',
-    erasureLink: 'Effacer tout mon compte →',
-    privacyLink: 'Lire la politique de confidentialité ↗',
-    backToMe: '← Retour à mon espace',
-    statusNames: {
-      draft: 'reçue',
-      triage: 'en triage',
-      active: 'en cours',
-      shipped: 'livré',
-      rejected: 'pas retenu',
-    } as Record<SessionStatus, string>,
-  },
-  en: {
-    pageTitle: 'My data',
-    eyebrow: 'bill 25 · right of access',
-    title: 'What I hold about you',
-    lead: 'Forget raw files and jargon: here, in plain words, is every piece of data this portal keeps about you. You have the right to see it — Bill 25 says so, and that’s how it should be.',
-    generatedFor: (email: string) => `Prepared for ${email}`,
-    generatedAt: (iso: string) => `on ${formatDate(iso, 'en')}`,
-    countLine: (n: number) =>
-      n === 0 ? 'No sessions — so almost nothing.' : `${n} session${n > 1 ? 's' : ''}.`,
-    downloadJson: 'Download as JSON',
-    print: 'Print',
-    loading: 'Gathering your data…',
-    loadError: "Couldn't load your data right now.",
-    retry: 'Retry',
-    empty:
-      'I hold no sessions in your name. The only thing I keep is your email, to recognise you when you return.',
-    notLoggedIn: 'Sign in to see the data I keep about you.',
-    signIn: 'Sign in',
-    sessionHeading: (title: string) => title,
-    statusLabel: 'Status',
-    createdLabel: 'Opened on',
-    updatedLabel: 'Last updated',
-    napkinHeading: 'The sketch you brought',
-    threadHeading: (n: number) =>
-      n === 0 ? 'No messages exchanged.' : `${n} message${n > 1 ? 's' : ''} exchanged`,
-    you: 'You',
-    marc: 'Marc',
-    attachmentsLine: (n: number) => `${n} attachment${n > 1 ? 's' : ''}`,
-    intakeUnavailable: 'The details of this request are no longer readable.',
-    rightsHeading: 'Your rights',
-    rightsBody:
-      'You can correct any of this by writing to me in a session thread. You can also erase all of it, at once, from your space — no questions asked.',
-    erasureLink: 'Erase my whole account →',
-    privacyLink: 'Read the privacy policy ↗',
-    backToMe: '← Back to my space',
-    statusNames: {
-      draft: 'received',
-      triage: 'in triage',
-      active: 'in progress',
-      shipped: 'shipped',
-      rejected: 'declined',
-    } as Record<SessionStatus, string>,
-  },
-} as const
-
 export function MyData({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].myData
   const { email, loading } = useAuth()
   const langPrefix = lang === 'en' ? '/en' : ''
   const [bundle, setBundle] = useState<ExportBundle | null>(null)

@@ -111,11 +111,11 @@ export function installmentLabel(
   community: boolean = false,
 ): string {
   const t = `Tier ${tier}`
-  const tail = community ? (lang === 'fr' ? ' — tarif communautaire' : ' — community rate') : ''
-  if (of === 1) return lang === 'fr' ? `${t} — projet${tail}` : `${t} — project${tail}`
+  const tail = community ? (lang === 'fr' ? ' · tarif communautaire' : ' · community rate') : ''
+  if (of === 1) return lang === 'fr' ? `${t} · projet${tail}` : `${t} · project${tail}`
   return lang === 'fr'
-    ? `${t} — versement ${index}/${of}${tail}`
-    : `${t} — installment ${index}/${of}${tail}`
+    ? `${t} · versement ${index}/${of}${tail}`
+    : `${t} · installment ${index}/${of}${tail}`
 }
 
 /** Line-item label for the scoping report. */

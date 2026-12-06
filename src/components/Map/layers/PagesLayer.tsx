@@ -8,6 +8,7 @@
  * same navigation, same feature colours — only the layout differs.
  */
 
+import { DICT } from '../../../i18n'
 import { useMemo } from 'react'
 import type { Lang } from '../../../i18n'
 import type { FeatureId } from '../../../lib/features'
@@ -24,19 +25,8 @@ interface Props {
   activeFeature: FeatureId | null
 }
 
-const COPY = {
-  fr: {
-    mapLabel: 'Carte des pages',
-    listLabel: 'Carte des pages (liste)',
-  },
-  en: {
-    mapLabel: 'Pages map',
-    listLabel: 'Pages map (list)',
-  },
-} as const
-
 export function PagesLayer({ data, lang, activeFeature }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].pagesLayer
   const layout = useMemo(() => layoutPages(data), [data])
 
   // Mobile card-stack data: walk the same group order the SVG uses,

@@ -28,7 +28,7 @@ import { useState } from 'react'
  *  rather than a generic "save failed" — those have very different fixes. */
 export class CommunityDiscountFrozenError extends Error {
   constructor() {
-    super('community discount frozen — a build leg is paid')
+    super('community discount frozen: a build leg is paid')
     this.name = 'CommunityDiscountFrozenError'
   }
 }

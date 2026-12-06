@@ -78,7 +78,7 @@ export function MapNodeView({ pos, lang, dim }: Props) {
             className={className}
             title={desc}
             role="img"
-            aria-label={desc ? `${label} — ${desc}` : label}
+            aria-label={desc ? `${label} · ${desc}` : label}
           >
             {inner}
           </div>

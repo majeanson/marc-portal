@@ -213,7 +213,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ env, params, request })
   const assetRows = t.assets
     .map(
       (a) =>
-        `<div style="display:flex;font-size:26px;color:#3f3c34;margin-top:14px;">— ${escapeHtml(a)}</div>`,
+        `<div style="display:flex;font-size:26px;color:#3f3c34;margin-top:14px;">${escapeHtml(a)}</div>`,
     )
     .join('')
 

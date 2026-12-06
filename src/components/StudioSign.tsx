@@ -12,29 +12,13 @@
  * it's on a waitlist.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { getCapacityLive } from '../lib/sessionsApi'
 
 type Status = 'loading' | 'open' | 'waitlist' | 'unknown'
-
-const COPY = {
-  fr: {
-    eyebrow: "L'atelier de Marc",
-    open: 'Ouvert aux projets',
-    waitlist: 'Sur liste d’attente',
-    resting: 'Québec · travail async',
-    home: "Retour en haut de l'accueil",
-  },
-  en: {
-    eyebrow: "Marc's studio",
-    open: 'Open for projects',
-    waitlist: 'Waitlist open',
-    resting: 'Québec · async',
-    home: 'Back to the top of the home page',
-  },
-} as const
 
 function CoffeeCup({ steaming }: { steaming: boolean }) {
   return (
@@ -87,7 +71,7 @@ function CoffeeCup({ steaming }: { steaming: boolean }) {
 }
 
 export function StudioSign({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].studioSign
   const [status, setStatus] = useState<Status>('loading')
 
   useEffect(() => {

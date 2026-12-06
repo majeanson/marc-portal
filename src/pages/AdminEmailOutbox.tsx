@@ -10,6 +10,7 @@
  * endpoint.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { api, ApiError } from '../lib/api'
@@ -35,64 +36,8 @@ interface RetryResult {
 
 const STUCK_AT_ATTEMPTS = 5
 
-// Operator-only surface — inline COPY per the i18n convention.
-const COPY = {
-  fr: {
-    eyebrow: 'diagnostic · courriel',
-    title: 'Outbox courriel',
-    sub: 'Envois durables qui ont échoué une fois et attendent la prochaine passe du cron quotidien. Bloqués après 5 essais — relance ici pour déboguer.',
-    loading: 'Chargement…',
-    forbidden: 'Cette page est réservée à l’opérateur.',
-    failed: 'Hmm, on n’a pas pu charger la liste.',
-    empty: 'Outbox vide. Tous les envois durables sont passés.',
-    refresh: 'Recharger',
-    refreshing: 'Mise à jour…',
-    cols: {
-      to: 'Destinataire',
-      kind: 'Modèle',
-      attempts: 'Essais',
-      lastError: 'Dernière erreur',
-      created: 'Créé',
-      action: '',
-    },
-    retry: 'Relancer',
-    retrying: 'Envoi…',
-    delivered: 'Livré ✓',
-    alreadySent: 'Déjà livré',
-    retryFailed: (err: string) => `Échec : ${err}`,
-    stuckTag: 'bloqué',
-    pendingTag: 'en attente',
-  },
-  en: {
-    eyebrow: 'diagnostic · email',
-    title: 'Email outbox',
-    sub: 'Durable sends that failed once and are waiting for the daily cron’s next sweep. Stuck after 5 attempts — retry here to debug.',
-    loading: 'Loading…',
-    forbidden: 'This page is for the operator only.',
-    failed: 'Hmm, couldn’t load the list.',
-    empty: 'Outbox is clear. Every durable send made it through.',
-    refresh: 'Reload',
-    refreshing: 'Refreshing…',
-    cols: {
-      to: 'Recipient',
-      kind: 'Template',
-      attempts: 'Attempts',
-      lastError: 'Last error',
-      created: 'Created',
-      action: '',
-    },
-    retry: 'Retry',
-    retrying: 'Sending…',
-    delivered: 'Delivered ✓',
-    alreadySent: 'Already sent',
-    retryFailed: (err: string) => `Failed: ${err}`,
-    stuckTag: 'stuck',
-    pendingTag: 'pending',
-  },
-} as const
-
 export function AdminEmailOutbox({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminEmailOutbox
   const [entries, setEntries] = useState<OutboxEntry[] | null>(null)
   const [error, setError] = useState<'forbidden' | 'other' | null>(null)
   // Separate from `entries === null` (first-load state): a reload — including

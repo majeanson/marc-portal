@@ -1,3 +1,4 @@
+import { DICT } from '../../i18n'
 import { useState } from 'react'
 import type { Lang } from '../../i18n'
 
@@ -39,31 +40,8 @@ const CHAPTERS: Chapter[] = [
   { key: 'session', poster: 'session__reply', label: { fr: 'La session', en: 'The session' } },
 ]
 
-const COPY = {
-  fr: {
-    eyebrow: 'VISITE GUIDÉE',
-    title: 'Le parcours, en mouvement',
-    sub: 'La même structure que la carte, mais jouée : de la page d’accueil à une vraie session. Choisis un chapitre ou regarde au complet.',
-    play: 'Jouer la visite',
-    back: '← Revenir à l’aperçu',
-    iframeTitle: 'Visite guidée de marc.portal',
-    posterAlt: 'Aperçu de la visite guidée',
-    chaptersLabel: 'Chapitres de la visite',
-  },
-  en: {
-    eyebrow: 'GUIDED TOUR',
-    title: 'The journey, in motion',
-    sub: 'The same structure as the map, but played out: from the home page to a real session. Pick a chapter or watch the whole thing.',
-    play: 'Play the tour',
-    back: '← Back to preview',
-    iframeTitle: 'Guided tour of marc.portal',
-    posterAlt: 'Guided tour preview',
-    chaptersLabel: 'Tour chapters',
-  },
-} as const
-
 export function WalkthroughFilm({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].walkthroughFilm
   // null = showing the poster; a SceneKey = the iframe is mounted on that scene.
   const [playing, setPlaying] = useState<SceneKey | null>(null)
   // Which chapter the poster previews (and which chip reads active) before play.

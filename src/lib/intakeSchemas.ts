@@ -50,8 +50,8 @@ const TYPE_TITLES: Record<ProblemType, { fr: string; en: string }> = {
     en: 'Coordination (team, volunteers, neighbours)',
   },
   autre: {
-    fr: 'Autre — décris-moi ça librement',
-    en: 'Other — describe it in your own words',
+    fr: 'Autre : décris-moi ça librement',
+    en: 'Other: describe it in your own words',
   },
   rescue: {
     fr: 'Réparer un truc qui existe déjà',
@@ -77,8 +77,8 @@ const TYPE_DESCRIPTIONS: Record<ProblemType, { fr: string; en: string }> = {
     en: 'If none of the other types fit. Marc reads every form himself and will reply honestly.',
   },
   rescue: {
-    fr: "Tu as déjà quelque chose qui marche mal — une app générée par une IA qui plante, ou un vieux code que plus personne ne veut toucher. Je regarde ce qu'il a, puis je le répare ou je le refais à neuf.",
-    en: "You already have something that works badly — an AI-generated app that keeps crashing, or old code nobody wants to touch anymore. I look at what's wrong, then fix it or bring it up to date.",
+    fr: "Tu as déjà quelque chose qui marche mal. Une app générée par une IA qui plante, ou un vieux code que plus personne ne veut toucher. Je regarde ce qu'il a, puis je le répare ou je le refais à neuf.",
+    en: "You already have something that works badly. An AI-generated app that keeps crashing, or old code nobody wants to touch anymore. I look at what's wrong, then fix it or bring it up to date.",
   },
 }
 
@@ -147,8 +147,8 @@ const PAPERASSE_FIELDS: FieldDef[] = [
       en: "Ex: a button that spits out the PDF invoice, or a file that's always up-to-date for the accountant, or never thinking about it on Sunday night again...",
     },
     hint: {
-      fr: "Pas besoin de techno — décris juste l'effet.",
-      en: 'No tech needed — just describe the effect.',
+      fr: "Pas besoin de techno : décris juste l'effet.",
+      en: 'No tech needed: just describe the effect.',
     },
   },
 ]
@@ -213,8 +213,8 @@ const SUIVI_FIELDS: FieldDef[] = [
       en: 'What would the ideal look like? (in one sentence)',
     },
     placeholder: {
-      fr: 'Ex : tout le monde voit la même chose en temps réel, je peux répondre « où on est rendu ? » en 5 secondes, plus jamais perdre une info...',
-      en: "Ex: everyone sees the same thing in real time, I can answer 'where are we at?' in 5 seconds, never losing info again...",
+      fr: 'Ex : tout le monde voit la même chose en temps réel, je peux répondre « où on est rendu ? » en 5 secondes, et plus aucune info ne se perd...',
+      en: "Ex: everyone sees the same thing in real time, I can answer 'where are we at?' in 5 seconds, and no info gets lost again...",
     },
   },
 ]
@@ -289,12 +289,12 @@ const AUTRE_FIELDS: FieldDef[] = [
     type: 'textarea',
     rows: 6,
     label: {
-      fr: "Décris ton problème dans tes mots — pas besoin d'être organisé",
-      en: 'Describe your problem in your own words — no need to be organized',
+      fr: "Décris ton problème dans tes mots. Pas besoin d'être organisé",
+      en: 'Describe your problem in your own words. No need to be organized',
     },
     placeholder: {
-      fr: "Ex : raconte-moi le dernier moment où ça t'a tapé sur les nerfs. Pas besoin d'être technique — dis-le comme tu le dirais à un ami au café. Ça peut être long ou court, brouillon ou clair, ça me va.",
-      en: "Ex: tell me about the last time it got on your nerves. No need to be technical — say it like you'd tell a friend at the café. Long or short, messy or clean, that's fine.",
+      fr: "Ex : raconte-moi le dernier moment où ça t'a tapé sur les nerfs. Pas besoin d'être technique. Dis-le comme tu le dirais à un ami au café. Ça peut être long ou court, brouillon ou clair, ça me va.",
+      en: "Ex: tell me about the last time it got on your nerves. No need to be technical. Say it like you'd tell a friend at the café. Long or short, messy or clean, that's fine.",
     },
   },
   {
@@ -356,7 +356,7 @@ const RESCUE_FIELDS: FieldDef[] = [
     ],
     hint: {
       fr: "Ça m'aide à savoir dans quoi je m'embarque : nettoyer une app générée par une IA et moderniser du vrai code, c'est deux jobs pas mal différentes.",
-      en: "It tells me what I'm walking into — cleaning up AI-generated output and modernizing a real codebase are two different jobs.",
+      en: "It tells me what I'm walking into. Cleaning up AI-generated output and modernizing a real codebase are two different jobs.",
     },
   },
   {
@@ -384,8 +384,8 @@ const RESCUE_FIELDS: FieldDef[] = [
       en: 'Where does it live, and how do I get in?',
     },
     placeholder: {
-      fr: "Ex : un lien vers l'app, un dépôt GitHub, un fichier exporté. Et comment entrer — un login, une invitation, un zip à m'envoyer.",
-      en: 'Ex: a link to the app, a GitHub repo, an exported file. And how to get in — a login, an invite, a zip to send me.',
+      fr: "Ex : un lien vers l'app, un dépôt GitHub, un fichier exporté. Et comment entrer. Un login, une invitation, un zip à m'envoyer.",
+      en: 'Ex: a link to the app, a GitHub repo, an exported file. And how to get in. A login, an invite, a zip to send me.',
     },
   },
   {
@@ -415,7 +415,7 @@ const RESCUE_FIELDS: FieldDef[] = [
       },
       {
         value: 'halfway',
-        label: { fr: 'À moitié — ça marche par bouts', en: 'Halfway — it works in patches' },
+        label: { fr: 'À moitié : ça marche par bouts', en: 'Halfway: it works in patches' },
       },
       {
         value: 'never',
@@ -443,8 +443,8 @@ const RESCUE_FIELDS: FieldDef[] = [
       en: "Ex: it holds up when 10 people use it, I can add my own things without breaking it, it's mine and hosted for good.",
     },
     hint: {
-      fr: "Pas besoin de techno — décris juste l'effet.",
-      en: 'No tech needed — just describe the effect.',
+      fr: "Pas besoin de techno : décris juste l'effet.",
+      en: 'No tech needed: just describe the effect.',
     },
   },
 ]

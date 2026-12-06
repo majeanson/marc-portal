@@ -157,10 +157,10 @@ const COPY = {
     },
     ok: (email: string) =>
       `<p>Tu ne recevras plus de courriels à <code>${escapeHtml(email)}</code> de la part du portail.</p>
-       <p>Tes données restent en place — si tu veux aussi les effacer, connecte-toi à <code>/me</code> et clique sur « Effacer mon compte ».</p>`,
+       <p>Tes données restent en place. Si tu veux aussi les effacer, connecte-toi à <code>/me</code> et clique sur « Effacer mon compte ».</p>`,
     invalid: `<p>Ce lien n’est plus valide. Si tu veux vraiment te désabonner, écris-moi à <code>marc@marcportal.com</code> et je m’en occupe à la main.</p>`,
     error: `<p>Le lien de désabonnement est incomplet. Réessaie depuis le bouton dans le courriel original.</p>`,
-    signoff: '— Marc, depuis Montréal',
+    signoff: 'Marc, depuis Montréal',
   },
   en: {
     title: 'Unsubscribed',
@@ -172,10 +172,10 @@ const COPY = {
     },
     ok: (email: string) =>
       `<p>You won't receive any more emails at <code>${escapeHtml(email)}</code> from the portal.</p>
-       <p>Your data stays in place — if you'd like to erase it too, sign in at <code>/en/me</code> and hit "Delete my account".</p>`,
+       <p>Your data stays in place. If you'd like to erase it too, sign in at <code>/en/me</code> and hit "Delete my account".</p>`,
     invalid: `<p>This link is no longer valid. If you really want to unsubscribe, write me at <code>marc@marcportal.com</code> and I'll handle it by hand.</p>`,
     error: `<p>The unsubscribe link is missing its parts. Try again from the button in the original email.</p>`,
-    signoff: '— Marc, from Montréal',
+    signoff: 'Marc, from Montréal',
   },
 } as const
 

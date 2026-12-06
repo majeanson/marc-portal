@@ -41,7 +41,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // turned into free transcription compute.
   const ip = clientIp(request)
   const allowed = await rateLimitCheck(env, `intake:transcribe:ip:${ip}`, 12, 3600)
-  if (!allowed) return tooManyRequests('too many transcription requests — try again later')
+  if (!allowed) return tooManyRequests('too many transcription requests, try again later')
   await rateLimitSweep(env)
 
   let form: FormData

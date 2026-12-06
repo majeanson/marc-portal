@@ -184,9 +184,11 @@ objects of `src/i18n.ts` and is read with `DICT[lang].section`; `typeof FR`
 is the compile-time parity contract. Decided 2026-12-06 so one file holds
 all copy and `npm run lint:copy` can check it (see `VOICE.md`).
 
-The older patterns (`const COPY = { fr, en }` in a component, `Bi { fr; en }`
-on data items, inline `lang === 'fr' ? … : …`) are being migrated out in
-batches; don't add new ones. Ternaries on URLs and routes are fine.
+UI text never goes in a component `COPY` object or an inline
+`lang === 'fr' ? … : …`. Three kinds of text stay in place, and the lint reads
+them there: bilingual data records (`{ fr, en }`, `bi()` on the map), server
+and email text in `functions/` (lang/`isEn` ternaries), and the PIA's JSX.
+`VOICE.md` lists them. Ternaries on URLs and routes are fine.
 
 ### Styling
 Single `src/styles.css`, design-token-driven. Day palette =

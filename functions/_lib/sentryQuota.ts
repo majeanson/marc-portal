@@ -108,7 +108,7 @@ export async function checkSentryQuota(env: Env): Promise<QuotaCheckResult> {
       `SELECT id FROM admin_alerts WHERE kind = 'sentry-quota' AND resolved_at IS NULL LIMIT 1`,
     ).first<{ id: string }>()
     if (!existing) {
-      const body = `Sentry error usage is at ${Math.round(evaluation.pct * 100)}% of the monthly quota (${evaluation.used} / ${evaluation.quota} errors, last 30 days). Investigate the top issues in Sentry — a runaway error will exhaust the quota and start dropping events. Resolve this alert once usage is back under control or the quota is raised.`
+      const body = `Sentry error usage is at ${Math.round(evaluation.pct * 100)}% of the monthly quota (${evaluation.used} / ${evaluation.quota} errors, last 30 days). Investigate the top issues in Sentry. A runaway error will exhaust the quota and start dropping events. Resolve this alert once usage is back under control or the quota is raised.`
       const id = `alrt_${randomTokenB64url(10)}`
       const now = Math.floor(Date.now() / 1000)
       await env.DB.prepare(

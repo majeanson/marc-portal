@@ -34,8 +34,8 @@ export const trackB: Track = {
       time: 'variable',
       tag: 'public',
       summary: {
-        fr: 'Atterrit sur l’accueil — bouche-à-oreille, vouches, ou recherche.',
-        en: 'Lands on the home page — word of mouth, vouches, or search.',
+        fr: 'Atterrit sur l’accueil : bouche-à-oreille, vouches, ou recherche.',
+        en: 'Lands on the home page. Word of mouth, vouches, or search.',
       },
       why: {
         fr: 'Premier contact. Si la marque, le ton ou la promesse ne tient pas, ils repartent avant l’intake.',
@@ -43,12 +43,12 @@ export const trackB: Track = {
       },
       how: {
         fr: [
-          'Home (/) — hero, projets, vouches, prix, vibe',
+          'Home (/) : hero, projets, vouches, prix, vibe',
           'Pages annexes : /vouches, /projects, /handoff, /confidentialite',
           'OG cards : ce que voient Slack, Messenger, LinkedIn quand quelqu’un partage',
         ],
         en: [
-          'Home (/) — hero, projects, vouches, pricing, vibe',
+          'Home (/): hero, projects, vouches, pricing, vibe',
           'Adjacent pages: /vouches, /projects, /handoff, /privacy',
           'OG cards: what Slack, Messenger, LinkedIn show when shared',
         ],
@@ -64,8 +64,8 @@ export const trackB: Track = {
         ],
       },
       verify: {
-        fr: 'Ouvre /admin/showcase — toutes les vignettes doivent porter ton nom, pas celui de Marc.',
-        en: 'Open /admin/showcase — every card should carry your name, not Marc’s.',
+        fr: 'Ouvre /admin/showcase : toutes les vignettes doivent porter ton nom, pas celui de Marc.',
+        en: 'Open /admin/showcase: every card should carry your name, not Marc’s.',
       },
       link: {
         href: { fr: '/', en: '/en' },
@@ -82,34 +82,34 @@ export const trackB: Track = {
         en: 'Vibe gate → typeform → account screen (email + language).',
       },
       why: {
-        fr: 'Filtre primaire et capture des réponses. Autosave à chaque touche — un onglet fermé ne perd rien.',
-        en: 'Primary filter and answer capture. Autosaves on every keystroke — closing the tab loses nothing.',
+        fr: 'Filtre primaire et capture des réponses. Autosave à chaque touche. Un onglet fermé ne perd rien.',
+        en: 'Primary filter and answer capture. Autosaves on every keystroke. Closing the tab loses nothing.',
       },
       how: {
         fr: [
-          '/intake — étapes : vibe → questions → compte → confirmation',
+          '/intake : étapes : vibe → questions → compte → confirmation',
           'Brouillon sauvé dans localStorage + côté serveur après envoi du courriel',
           'Le visiteur peut éditer ses réponses tant que la session est en draft/triage',
         ],
         en: [
-          '/intake — steps: vibe → questions → account → confirmation',
+          '/intake: steps: vibe → questions → account → confirmation',
           'Draft saved to localStorage + server-side after email is sent',
           'Visitor can edit answers while the session is in draft/triage',
         ],
       },
       gotcha: {
         fr: [
-          'Le vibe gate n’est PAS un blocage technique — il filtre par voix, pas par cocher une case.',
-          'Si l’i18n du visiteur diffère de la langue d’URL, l’email final sort dans la langue déclarée, pas l’URL.',
+          'Le vibe gate n’est PAS un blocage technique. Il filtre par voix, pas par cocher une case.',
+          'Si l’i18n du visiteur diffère de la langue d’URL, le courriel final sort dans la langue déclarée, pas l’URL.',
         ],
         en: [
-          'The vibe gate is NOT a technical block — it filters by voice, not by ticking a box.',
+          'The vibe gate is NOT a technical block. It filters by voice, not by ticking a box.',
           'If the visitor’s declared language differs from the URL language, the final email goes in the declared one.',
         ],
       },
       verify: {
-        fr: 'Soumets un intake test — vérifie que la session apparaît dans /admin/inbox sous 5 sec.',
-        en: 'Submit a test intake — verify the session appears in /admin/inbox within 5 seconds.',
+        fr: 'Soumets un intake test : vérifie que la session apparaît dans /admin/inbox sous 5 sec.',
+        en: 'Submit a test intake. Verify the session appears in /admin/inbox within 5 seconds.',
       },
     },
     {
@@ -123,27 +123,27 @@ export const trackB: Track = {
         en: 'Receives a one-time sign-in link, valid for 30 min.',
       },
       why: {
-        fr: 'Pas de mot de passe = onboarding zéro friction. Mais si Resend n’est pas vérifié pour ton domaine, le courriel n’arrive jamais — et tu n’en sauras rien.',
-        en: 'No password = zero-friction onboarding. But if Resend isn’t verified for your domain, the email never arrives — silently.',
+        fr: 'Pas de mot de passe = onboarding zéro friction. Mais si Resend n’est pas vérifié pour ton domaine, le courriel n’arrive jamais, et tu n’en sauras rien.',
+        en: 'No password = zero-friction onboarding. But if Resend isn’t verified for your domain, the email never arrives, silently.',
       },
       how: {
         fr: [
           'Resend envoie depuis noreply@<ton-domaine>',
           'Sujet : « Ton lien de connexion » / « Your sign-in link »',
-          'Bouton terracotta — le bouton EST le courriel',
+          'Bouton terracotta : le bouton EST le courriel',
           'Token expire dans 30 min (D1 : table magic_link_tokens)',
         ],
         en: [
           'Resend sends from noreply@<your-domain>',
           'Subject: “Your sign-in link” / “Ton lien de connexion”',
-          'Terracotta button — the button IS the email',
+          'Terracotta button: the button IS the email',
           'Token expires in 30 min (D1: magic_link_tokens table)',
         ],
       },
       gotcha: {
         fr: [
           'Resend tier gratuit : 100/jour, 3000/mois. Au-delà, sends silencieusement échouent.',
-          'SPF/DKIM/DMARC mal configurés = courriel en spam ou rejeté. Vérifie avec mail-tester.com.',
+          'SPF/DKIM/DMARC mal configurés = courriel classé pourriel ou rejeté. Vérifie avec mail-tester.com.',
           'Domaine non vérifié dans Resend = 403 à chaque send. Le code logue l’erreur mais l’UI montre quand même « courriel envoyé ».',
         ],
         en: [
@@ -153,8 +153,8 @@ export const trackB: Track = {
         ],
       },
       verify: {
-        fr: 'Envoie-toi un lien depuis prod — il doit arriver en moins de 30 sec, hors spam.',
-        en: 'Send yourself a link from prod — should arrive within 30 sec, not in spam.',
+        fr: 'Envoie-toi un lien depuis prod. Il doit arriver en moins de 30 sec, hors des pourriels.',
+        en: 'Send yourself a link from prod. Should arrive within 30 sec, not in spam.',
       },
       dependsOn: 'A-08',
     },
@@ -209,8 +209,8 @@ export const trackB: Track = {
         en: 'Sees the 72h countdown, can edit their intake, can post in the thread.',
       },
       why: {
-        fr: 'SLA promis publiquement. Si tu rates 72 h sans répondre, la confiance s’effrite — et il n’y a aucun système qui te le rappelle, sauf le digest quotidien si tu l’as branché.',
-        en: 'Publicly-promised SLA. If you miss 72h without replying, trust erodes — and nothing reminds you except the daily digest, if you wired it up.',
+        fr: 'SLA promis publiquement. Si tu rates 72 h sans répondre, la confiance s’effrite, et il n’y a aucun système qui te le rappelle, sauf le digest quotidien si tu l’as branché.',
+        en: 'Publicly-promised SLA. If you miss 72h without replying, trust erodes, and nothing reminds you except the daily digest, if you wired it up.',
       },
       how: {
         fr: [
@@ -226,17 +226,17 @@ export const trackB: Track = {
       },
       gotcha: {
         fr: [
-          'Le timer est cosmétique côté visiteur — la dette opérationnelle est dans ta tête, pas dans la base.',
-          'Le digest quotidien (cron) est OPTIONNEL — sans lui, tu peux oublier une session pendant des jours.',
+          'Le timer est cosmétique côté visiteur. La dette opérationnelle est dans ta tête, pas dans la base.',
+          'Le digest quotidien (cron) est OPTIONNEL. Sans lui, tu peux oublier une session pendant des jours.',
         ],
         en: [
-          'The timer is cosmetic on the visitor side — the operational debt lives in your head, not the DB.',
-          'The daily digest cron is OPTIONAL — without it, you can forget a session for days.',
+          'The timer is cosmetic on the visitor side. The operational debt lives in your head, not the DB.',
+          'The daily digest cron is OPTIONAL. Without it, you can forget a session for days.',
         ],
       },
       verify: {
-        fr: 'Ouvre /admin/inbox — chaque session en triage doit afficher son âge en haut.',
-        en: 'Open /admin/inbox — every triage session should display its age at the top.',
+        fr: 'Ouvre /admin/inbox : chaque session en triage doit afficher son âge en haut.',
+        en: 'Open /admin/inbox: every triage session should display its age at the top.',
       },
       dependsOn: 'A-10',
       link: {
@@ -273,11 +273,11 @@ export const trackB: Track = {
       },
       gotcha: {
         fr: [
-          'Niveau 3 (devis) demande un montant CAD cents — sans ça, le courriel sort sans le montant et a l’air bâclé.',
+          'Niveau 3 (devis) demande un montant CAD cents. Sans ça, le courriel sort sans le montant et a l’air bâclé.',
           'Si Resend down quand tu assignes, l’UI réussit mais le visiteur ne reçoit rien. Vérifie /admin/inbox 5 min plus tard.',
         ],
         en: [
-          'Tier 3 (quote) needs a CAD cents amount — without it the email goes without the figure and looks sloppy.',
+          'Tier 3 (quote) needs a CAD cents amount, without it the email goes without the figure and looks sloppy.',
           'If Resend is down when you assign, the UI succeeds but the visitor gets nothing. Re-check /admin/inbox 5 min later.',
         ],
       },
@@ -316,14 +316,14 @@ export const trackB: Track = {
       },
       gotcha: {
         fr: [
-          'STRIPE_WEBHOOK_SECRET diffère en test vs live — facile à confondre, signature échoue silencieusement.',
-          'Nouveau compte Stripe = rétention 7 jours avant le premier payout. Ne panique pas si le dashboard dit « pending ».',
-          'Frais ≈ 2.9 % + 30 ¢. Sur un test à 1 $, tu perds ~33 ¢ — non remboursable au refund au Canada.',
+          'STRIPE_WEBHOOK_SECRET diffère en test vs live. Facile à confondre, signature échoue silencieusement.',
+          'Nouveau compte Stripe = rétention 7 jours avant le premier payout. Ne panique pas si le tableau de bord dit « pending ».',
+          'Frais ≈ 2.9 % + 30 ¢. Sur un test à 1 $, tu perds ~33 ¢. Non remboursable au refund au Canada.',
         ],
         en: [
-          'STRIPE_WEBHOOK_SECRET differs test vs live — easy to confuse, signature fails silently.',
+          'STRIPE_WEBHOOK_SECRET differs test vs live. Easy to confuse, signature fails silently.',
           'New Stripe account = 7-day hold before the first payout. Don’t panic when the dashboard says “pending.”',
-          'Fees ≈ 2.9% + 30¢. On a $1 test you lose ~33¢ — not refundable on refund in Canada.',
+          'Fees ≈ 2.9% + 30¢. On a $1 test you lose ~33¢. Not refundable on refund in Canada.',
         ],
       },
       verify: {
@@ -350,22 +350,22 @@ export const trackB: Track = {
           'Messages dans /session/<id> côté visiteur, /admin/inbox/<id> côté opérateur',
           'Chaque message du visiteur → courriel à ADMIN_EMAILS',
           'Chaque message de l’opérateur → courriel au visiteur',
-          'Pièces jointes via R2 (binding MEDIA optionnel — sans, picker caché)',
+          'Pièces jointes via R2 (binding MEDIA optionnel, sans, picker caché)',
         ],
         en: [
           'Messages in /session/<id> for visitor, /admin/inbox/<id> for operator',
           'Each visitor message → email to ADMIN_EMAILS',
           'Each operator message → email to visitor',
-          'Attachments via R2 (MEDIA binding optional — without it, picker hidden)',
+          'Attachments via R2 (MEDIA binding optional, without it, picker hidden)',
         ],
       },
       gotcha: {
         fr: [
-          'Pas de notification temps réel — c’est du polling par courriel uniquement.',
+          'Pas de notification temps réel. C’est du polling par courriel uniquement.',
           'R2 bucket non créé = picker caché côté visiteur sans erreur affichée.',
         ],
         en: [
-          'No real-time notification — email polling only.',
+          'No real-time notification: email polling only.',
           'No R2 bucket = file picker silently hidden on the visitor side.',
         ],
       },
@@ -381,18 +381,18 @@ export const trackB: Track = {
       title: { fr: 'Livraison', en: 'Shipped notification' },
       time: 'notif',
       summary: {
-        fr: 'Statut → livrée, courriel envoyé, lien vers la checklist de handoff.',
+        fr: 'Statut → livrée, courriel envoyé, lien vers la liste de vérification du transfert.',
         en: 'Status → shipped, email sent, link to the handoff checklist.',
       },
       why: {
-        fr: 'Marque la fin du build et ouvre la décision Custodian vs « Tout à toi ». Le ton du courriel doit être chaleureux — c’est le dernier souvenir.',
-        en: 'Marks the build’s end and opens the Custodian vs “All yours” decision. Email tone matters — it’s the last memory.',
+        fr: 'Marque la fin du build et ouvre la décision Custodian vs « Tout à toi ». Le ton du courriel doit être chaleureux. C’est le dernier souvenir.',
+        en: 'Marks the build’s end and opens the Custodian vs “All yours” decision. Email tone matters. It’s the last memory.',
       },
       how: {
         fr: [
           'Opérateur passe statut → shipped dans /admin/inbox/<id>',
           'sendStatusChangeNotification → courriel « ta session est livrée »',
-          'Visiteur voit la checklist via /handoff/checklist',
+          'Le visiteur voit la liste de vérification via /handoff/checklist',
         ],
         en: [
           'Operator sets status → shipped in /admin/inbox/<id>',
@@ -403,11 +403,11 @@ export const trackB: Track = {
       gotcha: {
         fr: [
           'Si l’opérateur livre sans répondre au dernier message du visiteur, l’expérience reste louche.',
-          'Pas de mécanisme « non, ce n’est pas vraiment livré » — c’est un changement de statut binaire.',
+          'Pas de mécanisme « non, ce n’est pas vraiment livré ». C’est un changement de statut binaire.',
         ],
         en: [
           'Shipping without replying to the visitor’s last message leaves things awkward.',
-          'No “no, it’s not really shipped” mechanism — status change is binary.',
+          'No “no, it’s not really shipped” mechanism. Status change is binary.',
         ],
       },
       verify: {
@@ -432,7 +432,7 @@ export const trackB: Track = {
       how: {
         fr: [
           'Visiteur clique « Veille » ou « Entretien » → abonnement Stripe annuel récurrent',
-          '« Tout à toi » → checklist technique à cocher (5 cases) + confirmation',
+          '« Tout à toi » → liste de vérification technique à cocher (5 cases) + confirmation',
           'Si Tout à toi : opérateur transfère via /handoff/checklist',
         ],
         en: [
@@ -443,12 +443,12 @@ export const trackB: Track = {
       },
       gotcha: {
         fr: [
-          'STRIPE_CUSTODIAN_PRICE_ID test vs live diffère — swap au cutover ou rien ne s’abonne en live.',
-          'Tout à toi exige une checklist explicite (Loi 25 / honnêteté du modèle) — pas une simple case.',
+          'STRIPE_CUSTODIAN_PRICE_ID test vs live diffère. Swap au cutover ou rien ne s’abonne en live.',
+          'Tout à toi exige une liste de vérification explicite (Loi 25 / honnêteté du modèle). Pas une simple case.',
         ],
         en: [
-          'STRIPE_CUSTODIAN_PRICE_ID test vs live differs — swap at cutover or no live subscriptions happen.',
-          'All-yours requires an explicit checklist (Loi 25 / model honesty) — not a single checkbox.',
+          'STRIPE_CUSTODIAN_PRICE_ID test vs live differs. Swap at cutover or no live subscriptions happen.',
+          'All-yours requires an explicit checklist (Loi 25 / model honesty). Not a single checkbox.',
         ],
       },
       verify: {
@@ -466,8 +466,8 @@ export const trackB: Track = {
       title: { fr: 'Vouch (optionnel)', en: 'Vouch (optional)' },
       time: 'post-livraison',
       summary: {
-        fr: 'Visiteur soumet un témoignage via /vouch — file de modération côté admin.',
-        en: 'Visitor submits a testimonial via /vouch — admin moderation queue.',
+        fr: 'Visiteur soumet un témoignage via /vouch. File de modération côté admin.',
+        en: 'Visitor submits a testimonial via /vouch, admin moderation queue.',
       },
       why: {
         fr: 'Preuve sociale qui amène le visiteur suivant. C’est aussi le seul mécanisme où le contenu vient des visiteurs vers le public.',
@@ -475,24 +475,24 @@ export const trackB: Track = {
       },
       how: {
         fr: [
-          '/vouch — formulaire libre (nom, relation, corps)',
-          'Admin modère via /admin/vouches — approuve / rejette / édite',
+          '/vouch : formulaire libre (nom, relation, corps)',
+          'Admin modère via /admin/vouches : approuve / rejette / édite',
           'Approuvés s’affichent sur /vouches et home',
         ],
         en: [
-          '/vouch — free-form form (name, relationship, body)',
-          'Admin moderates via /admin/vouches — approve / reject / edit',
+          '/vouch: free-form form (name, relationship, body)',
+          'Admin moderates via /admin/vouches: approve / reject / edit',
           'Approved vouches show on /vouches and the home page',
         ],
       },
       gotcha: {
         fr: [
-          'Pas de captcha ni de rate-limit fort — la modération est ton seul filtre. À surveiller si le site décolle.',
-          'Le courriel « nouveau vouch » sort à chaque submission — peut spammer ton inbox lors d’un lancement.',
+          'Pas de captcha ni de rate-limit fort. La modération est ton seul filtre. À surveiller si le site décolle.',
+          'Le courriel « nouveau vouch » sort à chaque submission. Peut spammer ton inbox lors d’un lancement.',
         ],
         en: [
-          'No captcha or strong rate-limit — moderation is your only filter. Watch for it if the site takes off.',
-          '“New vouch” email fires on every submission — can flood your inbox during a launch.',
+          'No captcha or strong rate-limit. Moderation is your only filter. Watch for it if the site takes off.',
+          '“New vouch” email fires on every submission. Can flood your inbox during a launch.',
         ],
       },
       verify: {

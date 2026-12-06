@@ -396,7 +396,7 @@ export const onRequestPost: PagesFunction<DigestEnv> = async ({ request, env }) 
   })
   const triageBlock =
     rows.length > 0
-      ? `${rows.length} ${rows.length === 1 ? t.triageOne : t.triageMany} — ${t.triageHeading}:\n\n${triageLines.join('\n')}\n`
+      ? `${rows.length} ${rows.length === 1 ? t.triageOne : t.triageMany} · ${t.triageHeading}:\n\n${triageLines.join('\n')}\n`
       : ''
   const alertsBlock =
     alerts.length > 0
@@ -491,7 +491,7 @@ ${buildsDown
   if (alerts.length > 0) subjectParts.push(t.subjectAlerts(alerts.length))
   if (buildsDown.length > 0) subjectParts.push(t.subjectBuilds(buildsDown.length))
   if (resendSilentHours !== null) subjectParts.push(t.subjectResend)
-  const subject = `${t.subjectPrefix} — ${subjectParts.join(' · ')}`
+  const subject = `${t.subjectPrefix}: ${subjectParts.join(' · ')}`
 
   // Best-effort send. If Resend is down we still return 200 so the cron job
   // sees the call as successful and doesn't retry into a backoff loop.

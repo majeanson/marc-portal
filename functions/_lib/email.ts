@@ -86,7 +86,11 @@ export const OUTBOX_MAX_ATTEMPTS = 5
 /** Outbox kinds — one label per durable send-site. Used for triage queries
  *  ("which template failed?") and for the digest summary. Not a foreign key. */
 export type OutboxKind =
-  'tier-assigned' | 'refund-notice' | 'installment-cleared' | 'status-change' | 'withdrawal-visitor'
+  | 'tier-assigned'
+  | 'refund-notice'
+  | 'installment-cleared'
+  | 'status-change'
+  | 'withdrawal-visitor'
 
 /**
  * Internal send primitive. Every public function in this file funnels
@@ -412,23 +416,23 @@ interface RenderEmailInput {
 
 const FOOTER_COPY = {
   fr: {
-    tagline: 'Marc — un projet, fini en une fin de semaine.',
+    tagline: 'Marc : un projet, fini en une fin de semaine.',
     sentTo: 'Envoyé à',
     why: 'Tu reçois ce message parce que tu as un compte ou une session ouverte sur le portail.',
     prefs: 'Changer ma langue ou mes préférences',
     privacy: 'Confidentialité',
     location: 'depuis Montréal',
-    signoffMarc: '— Marc',
+    signoffMarc: 'Marc',
     altLinkLabel: 'Si le bouton ne fonctionne pas, copie ce lien :',
   },
   en: {
-    tagline: 'Marc — one project, shipped in a weekend.',
+    tagline: 'Marc: one project, shipped in a weekend.',
     sentTo: 'Sent to',
     why: "You're getting this because you have an account or an open session on the portal.",
     prefs: 'Change my language or preferences',
     privacy: 'Privacy',
     location: 'from Montréal',
-    signoffMarc: '— Marc',
+    signoffMarc: 'Marc',
     altLinkLabel: "If the button doesn't work, copy this link:",
   },
 } as const
@@ -577,7 +581,7 @@ function renderEmail(
   const textQuote = input.quote ? `\n\n  « ${stripHtml(input.quote)} »\n` : ''
   const textCta = input.cta ? `\n\n${input.cta.label}:\n${input.cta.href}` : ''
   const textSignoff = input.signoff === 'system' ? '' : `\n\n${fc.signoffMarc}\n${fc.location}`
-  const textFooter = `\n\n— — —\n${fc.why}\n${fc.prefs}: ${prefsUrl(origin, input.lang)}\n${fc.privacy}: ${privacyUrl(origin, input.lang)}`
+  const textFooter = `\n\n· · ·\n${fc.why}\n${fc.prefs}: ${prefsUrl(origin, input.lang)}\n${fc.privacy}: ${privacyUrl(origin, input.lang)}`
 
   const text = `${input.headline}\n\n${textParagraphs}${textQuote}${textCta}${textSignoff}${textFooter}`
 
@@ -598,8 +602,8 @@ export async function sendMagicLink(
   const headline = lang === 'fr' ? 'Ton lien de connexion' : 'Your sign-in link'
   const p1 =
     lang === 'fr'
-      ? 'Clique sur le bouton ci-dessous pour entrer dans ton espace. Aucun mot de passe — le lien fait toute la job.'
-      : 'Hit the button below to walk into your space. No password — the link does the work.'
+      ? 'Clique sur le bouton ci-dessous pour entrer dans ton espace. Aucun mot de passe. Le lien fait toute la job.'
+      : 'Hit the button below to walk into your space. No password. The link does the work.'
   const p2 =
     lang === 'fr'
       ? 'Le lien expire dans <strong>30 minutes</strong>. Si tu n’as rien demandé, ignore ce courriel et il disparaîtra de lui-même.'
@@ -671,8 +675,8 @@ export async function sendMarcMessageNotification(
   const headline = lang === 'fr' ? 'J’ai répondu à ta session' : 'I replied to your session'
   const p1 =
     lang === 'fr'
-      ? 'Voici l’essentiel — le fil complet vit sur la page de ta session.'
-      : 'Here’s the gist — the full thread lives on your session page.'
+      ? 'Voici l’essentiel : le fil complet vit sur la page de ta session.'
+      : 'Here’s the gist: the full thread lives on your session page.'
   const { html, text } = renderEmail(visitorEmail, origin, {
     lang,
     eyebrow: lang === 'fr' ? 'session · message' : 'session · message',
@@ -750,8 +754,8 @@ export async function sendIntakeEditedNotification(
       : `<strong>${escapeHtml(visitorEmail)}</strong> updated their intake answers.`
   const p2 =
     lang === 'fr'
-      ? 'Relis avant le triage — la demande s’est peut-être déplacée.'
-      : 'Give it another read before triage — the ask may have shifted.'
+      ? 'Relis avant le triage : la demande s’est peut-être déplacée.'
+      : 'Give it another read before triage. The ask may have shifted.'
   const { html, text } = renderEmail(marcEmail, origin, {
     lang,
     eyebrow: lang === 'fr' ? 'inbox · intake' : 'inbox · intake',
@@ -804,11 +808,11 @@ export async function sendWithdrawalNotification(
   const p1 =
     audience === 'admin'
       ? lang === 'fr'
-        ? `<strong>${escapeHtml(byEmail)}</strong> a retiré sa session. La ligne est en corbeille — visible dans le trash admin si tu veux la restaurer.`
+        ? `<strong>${escapeHtml(byEmail)}</strong> a retiré sa session. La ligne est en corbeille. Visible dans le trash admin si tu veux la restaurer.`
         : `<strong>${escapeHtml(byEmail)}</strong> withdrew their session. The row is soft-deleted but still visible in the admin trash.`
       : lang === 'fr'
-        ? 'J’ai retiré une de tes sessions du portail. Si c’est une erreur, écris-moi — la session existe encore en arrière-plan, je peux la remettre en ligne.'
-        : 'I withdrew one of your sessions from the portal. If that was a mistake, write back — the session still exists behind the scenes and I can put it back.'
+        ? 'J’ai retiré une de tes sessions du portail. Si c’est une erreur, écris-moi. La session existe encore en arrière-plan, je peux la remettre en ligne.'
+        : 'I withdrew one of your sessions from the portal. If that was a mistake, write back. The session still exists behind the scenes and I can put it back.'
 
   const { html, text } = renderEmail(toEmail, origin, {
     lang,
@@ -855,18 +859,18 @@ export async function sendInstallmentClearedPrompt(
   const remaining = totalOf - paidIndex
   const subject =
     lang === 'fr'
-      ? `Versement ${paidIndex}/${totalOf} reçu — prochain disponible`
-      : `Installment ${paidIndex}/${totalOf} received — next one available`
+      ? `Versement ${paidIndex}/${totalOf} reçu : prochain disponible`
+      : `Installment ${paidIndex}/${totalOf} received: next one available`
   const headline =
-    lang === 'fr' ? 'Ton versement est rentré, merci' : 'Your installment landed — thank you'
+    lang === 'fr' ? 'Ton versement est rentré, merci' : 'Your installment landed: thank you'
   const p1 =
     lang === 'fr'
       ? `Le versement ${paidIndex} de ${totalOf} est confirmé du côté de Stripe et du portail.`
       : `Installment ${paidIndex} of ${totalOf} is confirmed on Stripe and in the portal.`
   const p2 =
     lang === 'fr'
-      ? `Quand tu seras prêt à régler le ${remaining > 1 ? 'prochain versement' : 'dernier versement'}, retourne sur la page de ta session — le bouton est déjà actif et t’attend.`
-      : `When you’re ready to pay the ${remaining > 1 ? 'next installment' : 'final installment'}, head back to your session page — the button is already live and waiting.`
+      ? `Quand tu seras prêt à régler le ${remaining > 1 ? 'prochain versement' : 'dernier versement'}, retourne sur la page de ta session. Le bouton est déjà actif et t’attend.`
+      : `When you’re ready to pay the ${remaining > 1 ? 'next installment' : 'final installment'}, head back to your session page. The button is already live and waiting.`
   const { html, text } = renderEmail(visitorEmail, origin, {
     lang,
     eyebrow: lang === 'fr' ? 'paiement' : 'payment',
@@ -909,24 +913,24 @@ export async function sendTierAssignedNotification(
   let paragraphs: string[]
 
   if (tier === 0) {
-    subject = lang === 'fr' ? 'Réponse de Marc — Tier 0 (gratuit)' : 'Marc replied — Tier 0 (free)'
+    subject = lang === 'fr' ? 'Réponse de Marc : Tier 0 (gratuit)' : 'Marc replied: Tier 0 (free)'
     eyebrow = lang === 'fr' ? 'tier 0 · gratuit' : 'tier 0 · free'
     headline = lang === 'fr' ? 'Ton problème tient en Tier 0' : 'Your problem fits Tier 0'
     paragraphs =
       lang === 'fr'
         ? [
-            'C’est trop petit pour engager un dev — et c’est une bonne nouvelle. Je te redirige vers un patron prêt à utiliser ou un template.',
+            'C’est trop petit pour engager un dev, et c’est une bonne nouvelle. Je te redirige vers un patron prêt à utiliser ou un template.',
             'Les détails sont dans le fil de ta session. Lis, applique, garde le portail ouvert si tu veux que je regarde le résultat.',
           ]
         : [
-            'Too small to hire a dev for — and that’s good news. I’m pointing you at a ready-made pattern or template.',
+            'Too small to hire a dev for, and that’s good news. I’m pointing you at a ready-made pattern or template.',
             'The details are in your session thread. Read, apply, keep the portal open if you’d like me to glance at the result.',
           ]
   } else if (tier === 1) {
     subject =
       lang === 'fr'
-        ? `J’embarque — Tier 1${priceLine ? ` (${priceLine})` : ''}`
-        : `I’m in — Tier 1${priceLine ? ` (${priceLine})` : ''}`
+        ? `J’embarque : Tier 1${priceLine ? ` (${priceLine})` : ''}`
+        : `I’m in: Tier 1${priceLine ? ` (${priceLine})` : ''}`
     eyebrow = lang === 'fr' ? 'tier 1 · accepté' : 'tier 1 · accepted'
     headline =
       lang === 'fr'
@@ -936,11 +940,11 @@ export async function sendTierAssignedNotification(
       lang === 'fr'
         ? [
             'Le bouton <strong>Payer Tier 1</strong> est actif sur la page de ta session. Dès que le paiement rentre, j’ouvre la boîte à outils.',
-            'Si tu as une question avant de payer, écris-la dans le fil — je réponds là.',
+            'Si tu as une question avant de payer, écris-la dans le fil. Je réponds là.',
           ]
         : [
             'The <strong>Pay Tier 1</strong> button is live on your session page. The moment payment lands, I open the toolbox.',
-            'If you have a question before paying, drop it in the thread — that’s where I answer.',
+            'If you have a question before paying, drop it in the thread. That’s where I answer.',
           ]
   } else if (tier === 2) {
     const halfLine = priceLine
@@ -950,8 +954,8 @@ export async function sendTierAssignedNotification(
       : ''
     subject =
       lang === 'fr'
-        ? `J’embarque — Tier 2 (~1 800 $) · dépôt pour démarrer`
-        : `I’m in — Tier 2 (~$1,800) · deposit to start`
+        ? `J’embarque : Tier 2 (~1 800 $) · dépôt pour démarrer`
+        : `I’m in: Tier 2 (~$1,800) · deposit to start`
     eyebrow = lang === 'fr' ? 'tier 2 · accepté' : 'tier 2 · accepted'
     headline =
       lang === 'fr'
@@ -970,8 +974,8 @@ export async function sendTierAssignedNotification(
   } else if (tier === 3) {
     subject =
       lang === 'fr'
-        ? `J’embarque — Tier 3${priceLine ? ` (${priceLine})` : ''}`
-        : `I’m in — Tier 3${priceLine ? ` (${priceLine})` : ''}`
+        ? `J’embarque : Tier 3${priceLine ? ` (${priceLine})` : ''}`
+        : `I’m in: Tier 3${priceLine ? ` (${priceLine})` : ''}`
     eyebrow = lang === 'fr' ? 'tier 3 · accepté' : 'tier 3 · accepted'
     headline =
       lang === 'fr'
@@ -981,11 +985,11 @@ export async function sendTierAssignedNotification(
       lang === 'fr'
         ? [
             'Tier 3 se règle en versements. Le premier bouton de paiement est actif sur la page de ta session.',
-            'Si tu as une question avant de payer, écris-la dans le fil — je réponds là.',
+            'Si tu as une question avant de payer, écris-la dans le fil. Je réponds là.',
           ]
         : [
             'Tier 3 is paid in installments. The first payment button is live on your session page.',
-            'If you have a question before paying, drop it in the thread — that’s where I answer.',
+            'If you have a question before paying, drop it in the thread. That’s where I answer.',
           ]
   } else {
     // tier 4 — quoted after triage
@@ -1007,17 +1011,17 @@ export async function sendTierAssignedNotification(
         lang === 'fr'
           ? [
               'Le bouton <strong>Payer (sur devis)</strong> est maintenant actif sur ta session.',
-              'Des questions avant de régler ? Écris-les dans le fil — je réponds là, pas par courriel.',
+              'Des questions avant de régler ? Écris-les dans le fil. Je réponds là, pas par courriel.',
             ]
           : [
               'The <strong>Pay (quoted)</strong> button is now live on your session.',
-              'Questions before you settle? Drop them in the thread — I answer there, not by email.',
+              'Questions before you settle? Drop them in the thread. I answer there, not by email.',
             ]
     } else {
       subject =
         lang === 'fr'
-          ? `J’embarque — devis Tier 4${priceLine ? ` (${priceLine})` : ''}`
-          : `I’m in — Tier 4 quote${priceLine ? ` (${priceLine})` : ''}`
+          ? `J’embarque : devis Tier 4${priceLine ? ` (${priceLine})` : ''}`
+          : `I’m in: Tier 4 quote${priceLine ? ` (${priceLine})` : ''}`
       eyebrow = lang === 'fr' ? 'tier 4 · accepté' : 'tier 4 · accepted'
       headline =
         lang === 'fr'
@@ -1031,11 +1035,11 @@ export async function sendTierAssignedNotification(
         lang === 'fr'
           ? [
               'Le bouton <strong>Payer (sur devis)</strong> est actif sur ta session.',
-              'Si tu veux clarifier un détail du devis, écris dans le fil — c’est là que ça se passe.',
+              'Si tu veux clarifier un détail du devis, écris dans le fil. C’est là que ça se passe.',
             ]
           : [
               'The <strong>Pay (quoted)</strong> button is live on your session.',
-              'If a detail of the quote needs clarifying, write in the thread — that’s where it happens.',
+              'If a detail of the quote needs clarifying, write in the thread. That’s where it happens.',
             ]
     }
   }
@@ -1156,8 +1160,8 @@ export async function sendAdminAlert(
 ): Promise<SendResult> {
   const subject =
     lang === 'fr'
-      ? 'Alerte Stripe — quelque chose mérite ton attention'
-      : 'Stripe alert — something needs your eyes'
+      ? 'Alerte Stripe : quelque chose mérite ton attention'
+      : 'Stripe alert: something needs your eyes'
   const headline =
     lang === 'fr' ? 'Une alerte Stripe vient d’arriver' : 'A Stripe alert just landed'
   const p1 = escapeHtml(body)
@@ -1198,7 +1202,7 @@ export async function sendAllYoursAckNotification(
     lang === 'fr' ? 'Tout à toi : confirmation reçue' : 'All yours: confirmation received'
   const p1 =
     lang === 'fr'
-      ? `<strong>${escapeHtml(visitorEmail)}</strong> a coché la checklist des compétences et a confirmé Tout à toi.`
+      ? `<strong>${escapeHtml(visitorEmail)}</strong> a coché la liste des compétences et a confirmé Tout à toi.`
       : `<strong>${escapeHtml(visitorEmail)}</strong> ticked the skills checklist and confirmed All yours.`
   const p2 =
     lang === 'fr'
@@ -1257,11 +1261,11 @@ export async function sendRefundNotice(
       : `I issued a refund of <strong>${refundedFormatted}</strong> via Stripe. Depending on your bank, it shows up on your card in 5–10 business days.`
   const p2 = isFull
     ? lang === 'fr'
-      ? 'Le portail reflète déjà le changement — tu peux voir la nouvelle ligne sous « Mes paiements ».'
-      : 'The portal already reflects the change — you can see the updated row under "My payments".'
+      ? 'Le portail reflète déjà le changement. Tu peux voir la nouvelle ligne sous « Mes paiements ».'
+      : 'The portal already reflects the change. You can see the updated row under "My payments".'
     : lang === 'fr'
       ? `C’est un remboursement partiel : le solde de ce paiement (${formatCadCents(totalCents - refundedCents, lang)}) reste tel quel. Ta page Mes paiements montre les deux montants côte à côte.`
-      : `It's a partial refund — the remaining balance (${formatCadCents(totalCents - refundedCents, lang)}) stays as paid. Your My-payments page shows both side by side.`
+      : `It's a partial refund. The remaining balance (${formatCadCents(totalCents - refundedCents, lang)}) stays as paid. Your My-payments page shows both side by side.`
   const { html, text } = renderEmail(visitorEmail, origin, {
     lang,
     eyebrow: lang === 'fr' ? 'paiement · remboursement' : 'payment · refund',
@@ -1310,16 +1314,16 @@ export async function sendErasureReceipt(
       : `Confirmation: I've erased every piece of data tied to <strong>${escapeHtml(visitorEmail)}</strong>. That covers ${counts.sessionCount} ${sessionWord} with their messages and attachments, your intake drafts, payment history, language preference, and any pending sign-in tokens.`
   const p2 =
     lang === 'fr'
-      ? "Ce courriel est ton reçu — garde-le si tu veux une trace écrite. Loi 25 te donne ce droit et c'est exécuté."
-      : "This email is your receipt — keep it if you'd like a paper trail. Bill 25 gives you this right and it's done."
+      ? "Ce courriel est ton reçu. Garde-le si tu veux une trace écrite. Loi 25 te donne ce droit et c'est exécuté."
+      : "This email is your receipt. Keep it if you'd like a paper trail. Bill 25 gives you this right and it's done."
   const p3 =
     lang === 'fr'
       ? "Si tu reviens un jour, tu repars d'une page blanche : une nouvelle session, sans rien hérité du passé. Pas de question, pas de jugement."
       : 'If you come back one day, you start fresh: a new session with nothing carried over. No questions, no judgment.'
   const p4 =
     lang === 'fr'
-      ? "Pour toute question sur ce qui restait (logs techniques, journal d'audit côté opérateur), tu peux m'écrire à marc@marcportal.com — j'ai 30 jours pour répondre, comme l'exige la loi."
-      : 'For any question about what remained (technical logs, operator-side audit log), write to me at marc@marcportal.com — I have 30 days to reply, as the law requires.'
+      ? "Pour toute question sur ce qui restait (logs techniques, journal d'audit côté opérateur), tu peux m'écrire à marc@marcportal.com. J'ai 30 jours pour répondre, comme l'exige la loi."
+      : 'For any question about what remained (technical logs, operator-side audit log), write to me at marc@marcportal.com. I have 30 days to reply, as the law requires.'
   const { html, text } = renderEmail(visitorEmail, origin, {
     lang,
     eyebrow: lang === 'fr' ? 'loi 25 · effacement' : 'bill 25 · erasure',
@@ -1372,16 +1376,16 @@ function statusSubcopy(toStatus: string, lang: Lang): string {
   switch (toStatus) {
     case 'triage':
       return lang === 'fr'
-        ? 'Je lis et je te reviens dans les 72 heures — oui, non, ou raconte-moi plus.'
-        : "I'll read and reply within 72 hours — yes, no, or tell-me-more."
+        ? 'Je lis et je te reviens dans les 72 heures. Oui, non, ou raconte-moi plus.'
+        : "I'll read and reply within 72 hours. Yes, no, or tell-me-more."
     case 'active':
       return lang === 'fr'
         ? 'On embarque. Le fil de la session devient le poste de commande.'
         : 'We’re on. The session thread is our command post.'
     case 'shipped':
       return lang === 'fr'
-        ? 'Livrée. Va voir — si quelque chose grince, écris-le dans le fil de ta session.'
-        : 'Shipped. Go take a look — if anything creaks, drop it in your session thread.'
+        ? 'Livrée. Va voir. Si quelque chose grince, écris-le dans le fil de ta session.'
+        : 'Shipped. Go take a look. If anything creaks, drop it in your session thread.'
     case 'rejected':
       return lang === 'fr'
         ? 'Pas un fit ce coup-ci. J’ai laissé un mot dans le fil pour expliquer pourquoi.'

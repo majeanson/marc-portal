@@ -27,10 +27,8 @@ jobs:
           echo "068954ad869ebec24b8dec6ebcd1cbb1fd5f5a83e966a35baedfae8b2cdc093a  vale.tar.gz" | sha256sum -c -
           mkdir -p "$HOME/.local/bin" && tar -xzf vale.tar.gz -C "$HOME/.local/bin" vale && rm vale.tar.gz
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      # Report-only while the rest of the site is migrated in batches; the
-      # last batch removes continue-on-error and the gate goes live.
+      # Copy lint (VOICE.md): fails on any error or warning in visitor text.
       - run: npm run lint:copy
-        continue-on-error: true
       - run: npm run format:check
       - run: npm run test:run
       - run: npm run build

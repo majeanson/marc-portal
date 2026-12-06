@@ -12,6 +12,7 @@
  * map's Admin layer can render the same grouped tile structure.
  */
 
+import { DICT } from '../i18n'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -24,35 +25,8 @@ import type { FormData } from '../components/intake/TypeForm'
 import { getSchemaForType, type ProblemType } from '../lib/intakeSchemas'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    eyebrow: 'OPÉRATEUR',
-    title: 'Console',
-    sub: "Tout ce qu'il faut pour piloter la pratique. Tuiles regroupées par usage.",
-    tools: 'Outils',
-    proof: {
-      title: 'Dossier PDF',
-      hint: 'Ouvre l’aperçu d’impression avec un dossier d’exemple. Aucun intake à remplir.',
-      action: 'Tester le dossier',
-      sampleAnswer: 'Réponse d’exemple — du texte représentatif pour juger la mise en page.',
-    },
-  },
-  en: {
-    eyebrow: 'OPERATOR',
-    title: 'Console',
-    sub: 'Everything to operate the practice. Tiles grouped by use.',
-    tools: 'Tools',
-    proof: {
-      title: 'Proposal PDF',
-      hint: 'Opens the print preview with a sample brief. No intake to fill out.',
-      action: 'Run the test',
-      sampleAnswer: 'Sample answer — representative text to judge the layout.',
-    },
-  },
-} as const
-
 export function AdminHub({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminHub
   const sections = buildAdminSections(lang)
 
   usePageMeta({ title: t.title, lang })
@@ -120,7 +94,7 @@ export function AdminHub({ lang }: { lang: Lang }) {
  */
 function ProposalProof({ lang }: { lang: Lang }) {
   const [mounted, setMounted] = useState(false)
-  const copy = COPY[lang].proof
+  const copy = DICT[lang].adminHub.proof
 
   // A fully-answered sample: select/radio take their first option, the
   // rest get representative text, so the printed sheet looks real.
@@ -133,7 +107,7 @@ function ProposalProof({ lang }: { lang: Lang }) {
       } else if (field.type === 'number') {
         values[field.id] = '24'
       } else {
-        values[field.id] = COPY[lang].proof.sampleAnswer
+        values[field.id] = DICT[lang].adminHub.proof.sampleAnswer
       }
     }
     const account: Account = { email: 'apercu@exemple.ca', name: 'Sophie Tremblay' }

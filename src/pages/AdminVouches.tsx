@@ -17,6 +17,7 @@
  * created_at are immutable so they're shown read-only.
  */
 
+import { DICT } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Footer } from '../components/Footer'
@@ -82,124 +83,8 @@ interface Copy {
 
 type Section = AdminVouchSection
 
-const COPY: Record<Lang, Copy> = {
-  fr: {
-    title: 'Témoignages',
-    intro:
-      'File de modération. Soumissions ouvertes : tout part en « en attente ». Approuve pour publier sur /vouches (et sur la page de projet si attribué).',
-    backToHub: '← Console',
-    loading: 'Chargement…',
-    forbidden: 'Réservé à l’admin.',
-    refreshing: 'Mise à jour…',
-    refresh: '↻ Rafraîchir',
-    section: {
-      pending: 'En attente',
-      approved: 'Publiés',
-      rejected: 'Rejetés',
-      trash: 'Corbeille',
-    },
-    sectionEmpty: {
-      pending: 'Aucun témoignage en attente.',
-      approved: 'Rien de publié pour l’instant.',
-      rejected: 'Rien dans les rejetés.',
-      trash: 'Corbeille vide.',
-    },
-    allEmpty:
-      'Aucun témoignage reçu pour l’instant. Ils apparaîtront ici dès la première soumission.',
-    relationshipLabels: {
-      client: 'Client',
-      colleague: 'Collègue',
-      friend: 'Ami·e',
-      other: 'Autre',
-    } as Record<VouchRelationship, string>,
-    statusLabels: {
-      pending: 'en attente',
-      approved: 'publié',
-      rejected: 'rejeté',
-    } as Record<VouchStatus, string>,
-    submittedOn: 'Soumis le',
-    approvedOn: 'Publié le',
-    deletedOn: 'Supprimé le',
-    forSession: 'Sur le projet',
-    openSession: 'voir →',
-    fromLabel: 'de',
-    approve: 'Approuver',
-    reject: 'Rejeter',
-    moveBackToPending: 'Remettre en attente',
-    edit: 'Éditer',
-    cancel: 'Annuler',
-    save: 'Sauvegarder',
-    saving: 'Sauvegarde…',
-    softDelete: 'Supprimer',
-    restore: 'Restaurer',
-    fieldName: 'Nom',
-    fieldRelationship: 'Lien',
-    fieldBody: 'Texte',
-    fieldLink: 'Lien (optionnel)',
-    bodyCount: (n: number) => `${n} / ${VOUCH_LIMITS.bodyMin}–${VOUCH_LIMITS.bodyMax}`,
-    confirmDelete: 'Supprimer ce témoignage (récupérable depuis la corbeille) ?',
-    errorGeneric: 'L’opération a échoué — réessaie ?',
-  },
-  en: {
-    title: 'Vouches',
-    intro:
-      'Moderation queue. Submissions are open, so everything lands as pending. Approve to publish on /vouches (and on the linked project page when attributed).',
-    backToHub: '← Console',
-    loading: 'Loading…',
-    forbidden: 'Admin only.',
-    refreshing: 'Refreshing…',
-    refresh: '↻ Refresh',
-    section: {
-      pending: 'Pending',
-      approved: 'Published',
-      rejected: 'Rejected',
-      trash: 'Trash',
-    },
-    sectionEmpty: {
-      pending: 'No vouches awaiting moderation.',
-      approved: 'Nothing published yet.',
-      rejected: 'Nothing rejected.',
-      trash: 'Trash is empty.',
-    },
-    allEmpty: 'No vouches submitted yet. They’ll show up here on the first submission.',
-    relationshipLabels: {
-      client: 'Client',
-      colleague: 'Colleague',
-      friend: 'Friend',
-      other: 'Other',
-    } as Record<VouchRelationship, string>,
-    statusLabels: {
-      pending: 'pending',
-      approved: 'published',
-      rejected: 'rejected',
-    } as Record<VouchStatus, string>,
-    submittedOn: 'Submitted',
-    approvedOn: 'Published',
-    deletedOn: 'Deleted',
-    forSession: 'On project',
-    openSession: 'open →',
-    fromLabel: 'from',
-    approve: 'Approve',
-    reject: 'Reject',
-    moveBackToPending: 'Back to pending',
-    edit: 'Edit',
-    cancel: 'Cancel',
-    save: 'Save',
-    saving: 'Saving…',
-    softDelete: 'Delete',
-    restore: 'Restore',
-    fieldName: 'Name',
-    fieldRelationship: 'Relationship',
-    fieldBody: 'Body',
-    fieldLink: 'Link (optional)',
-    bodyCount: (n: number) => `${n} / ${VOUCH_LIMITS.bodyMin}–${VOUCH_LIMITS.bodyMax}`,
-    confirmDelete: 'Soft-delete this vouch (recoverable from trash)?',
-    errorGeneric: 'That failed — try again?',
-  },
-}
-
 export function AdminVouches({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminVouches
   const navigate = useNavigate()
   const { email, isAdmin, loading: authLoading } = useAuth()
   const [vouches, setVouches] = useState<AdminVouch[] | null>(null)

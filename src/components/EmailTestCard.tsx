@@ -10,6 +10,7 @@
  * lang. Synthetic sample data — no real session or vouch rows are touched.
  */
 
+import { DICT } from '../i18n'
 import { useState } from 'react'
 import { ApiError, api } from '../lib/api'
 import type { Lang } from '../i18n'
@@ -27,35 +28,8 @@ interface TestResponse {
 
 type Status = 'idle' | 'sending' | 'done' | 'error'
 
-const COPY = {
-  fr: {
-    title: 'Notifications courriel',
-    desc: 'Envoie un exemple de chaque type de courriel à ton inbox, comme un visiteur les recevrait. Données synthétiques, aucune session réelle touchée.',
-    langLabel: 'Langue du lot',
-    fr: 'FR',
-    en: 'EN',
-    fire: 'Envoyer le lot',
-    sending: 'Envoi en cours… (≈ 8 s)',
-    done: (n: number, recipient: string) => `${n} envoyés à ${recipient}.`,
-    fail: 'Échec. Voir la console.',
-    miss: (n: number) => `(${n} non livré${n > 1 ? 's' : ''})`,
-  },
-  en: {
-    title: 'Email notifications',
-    desc: 'Sends a sample of each email type to your inbox, just like a visitor receives them. Synthetic data, no real session touched.',
-    langLabel: 'Batch language',
-    fr: 'FR',
-    en: 'EN',
-    fire: 'Send the bundle',
-    sending: 'Sending… (~8 s)',
-    done: (n: number, recipient: string) => `${n} sent to ${recipient}.`,
-    fail: 'Failed. See the console.',
-    miss: (n: number) => `(${n} not delivered)`,
-  },
-} as const
-
 export function EmailTestCard({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].emailTestCard
   const [batchLang, setBatchLang] = useState<Lang>(lang)
   const [status, setStatus] = useState<Status>('idle')
   const [response, setResponse] = useState<TestResponse | null>(null)
@@ -144,7 +118,7 @@ export function EmailTestCard({ lang }: { lang: Lang }) {
           {response.results.map((r) => (
             <li key={r.kind}>
               <span aria-hidden="true">{r.delivered ? '✓' : '×'}</span> {r.kind}
-              {!r.delivered && ' — failed'}
+              {!r.delivered && ` · ${t.failed}`}
             </li>
           ))}
         </ul>

@@ -152,7 +152,7 @@ export function TimeTravelScrubber({
           key={current.id}
           className="time-travel__iframe"
           src={current.href}
-          title={`${current.label} — ${formatDate(current.date, lang)}`}
+          title={`${current.label} · ${formatDate(current.date, lang)}`}
           loading="lazy"
           sandbox="allow-scripts allow-same-origin"
         />
@@ -205,8 +205,8 @@ export function TimeTravelScrubber({
             className={`time-travel__notch${i === idx ? ' is-active' : ''}${i < idx ? ' is-past' : ''}`}
             onClick={() => setIdx(i)}
             aria-current={i === idx ? 'true' : undefined}
-            aria-label={`${s.label} — ${formatDate(s.date, lang)}`}
-            title={`${s.label} — ${formatDate(s.date, lang)}`}
+            aria-label={`${s.label} · ${formatDate(s.date, lang)}`}
+            title={`${s.label} · ${formatDate(s.date, lang)}`}
           />
         ))}
       </div>

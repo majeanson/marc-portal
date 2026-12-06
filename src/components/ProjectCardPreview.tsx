@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Lang } from '../i18n'
+import { DICT, type Lang } from '../i18n'
 
 // 'timeout' means "stop waiting visually, show the OG layer" — but the
 // iframe stays mounted so a slow build can still take over when it finally
@@ -221,7 +221,7 @@ export function ProjectCardPreview({
         <iframe
           className={`project-card__preview-frame${isPhone ? ' project-card__preview-frame--phone' : ''}${isLoaded ? ' is-loaded' : ''}`}
           src={buildHref}
-          title={`${title} — aperçu`}
+          title={`${title} · ${DICT[lang ?? 'fr'].projectCardPreview.previewSuffix}`}
           loading="lazy"
           sandbox="allow-scripts allow-same-origin"
           tabIndex={-1}

@@ -18,6 +18,7 @@
  * visitor never sees an admin-only page leak into the list.
  */
 
+import { DICT } from '../../i18n'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../../i18n'
 import {
@@ -41,33 +42,6 @@ interface Props {
   onClear: () => void
 }
 
-const COPY = {
-  fr: {
-    eyebrow: 'Filtre actif',
-    pages: 'Pages',
-    sections: 'Sections d’accueil',
-    faq: 'FAQ',
-    tabs: 'Dans une session',
-    tabsHint: 'Onglets — visibles dans n’importe quelle session.',
-    clear: 'Tout afficher',
-    surface: 'surface',
-    surfacePlural: 'surfaces',
-    empty: 'Aucune surface publique pour cette couleur.',
-  },
-  en: {
-    eyebrow: 'Active filter',
-    pages: 'Pages',
-    sections: 'Home sections',
-    faq: 'FAQ',
-    tabs: 'Inside a session',
-    tabsHint: 'Tabs — shown in any session.',
-    clear: 'Show all',
-    surface: 'surface',
-    surfacePlural: 'surfaces',
-    empty: 'No public surface for this colour.',
-  },
-} as const
-
 function nodeHref(node: MapNode, lang: Lang): string {
   if (!node.href) return '#'
   return typeof node.href === 'string' ? node.href : node.href[lang]
@@ -80,7 +54,7 @@ function slugsFor(map: Record<string, FeatureId | undefined>, feature: FeatureId
 }
 
 export function FeatureIndex({ feature, lang, data, onClear }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].featureIndex
   const langPrefix = lang === 'en' ? '/en' : ''
 
   const pages = data.nodes

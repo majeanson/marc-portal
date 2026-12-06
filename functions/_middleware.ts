@@ -295,27 +295,27 @@ function rewriteOgTags(
   // mismatch the FR-first contract is supposed to prevent.
   const ogText = isEn
     ? {
-        title: 'Marc — Québécois dev, async, everyday problems',
+        title: 'Marc, Québécois dev · async, everyday problems',
         description:
           'Evenings and weekends, I help people fix everyday problems with small software. Async, testable demos, no calls.',
-        twTitle: 'Marc — Québécois dev, async',
+        twTitle: 'Marc, Québécois dev · async',
         twDescription:
           'Evenings and weekends, I help people fix everyday problems with small software.',
-        imageAlt: 'marc.portal — Québécois dev. Day job. I help at night.',
+        imageAlt: 'marc.portal · Québécois dev. Day job. I help at night.',
       }
     : {
-        title: 'Marc — dev québécois, async, problèmes du quotidien',
+        title: 'Marc, dev québécois · async, problèmes du quotidien',
         description:
           "Soir et fin de semaine, j'aide les gens à régler des problèmes du quotidien avec des petits logiciels. Async, démos testables, pas de calls.",
-        twTitle: 'Marc — dev québécois, async',
+        twTitle: 'Marc, dev québécois · async',
         twDescription:
           "Soir et fin de semaine, j'aide les gens à régler des problèmes du quotidien avec des petits logiciels.",
-        imageAlt: 'marc.portal — Dev québécois. Job de jour. Le soir, j’aide.',
+        imageAlt: 'marc.portal · Dev québécois. Job de jour. Le soir, j’aide.',
       }
 
   if (shareMatch && shareTitle) {
     const name = isEn ? shareTitle.en : shareTitle.fr
-    const full = isEn ? `${name}: the project story` : `${name} — l'histoire du projet`
+    const full = isEn ? `${name}: the project story` : `${name} : l'histoire du projet`
     ogText.title = full
     ogText.twTitle = full
     ogText.description = isEn

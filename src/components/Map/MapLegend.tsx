@@ -10,6 +10,7 @@
  * presses advance both selection and focus to the next chip.
  */
 
+import { DICT } from '../../i18n'
 import { useRef } from 'react'
 import type { Lang } from '../../i18n'
 import type { LayerId, MapData } from '../../lib/map/types'
@@ -26,31 +27,6 @@ interface Props {
   setPreviewAsUser: (v: boolean) => void
 }
 
-const LAYER_LABELS = {
-  fr: {
-    vision: 'Vue d’ensemble',
-    pages: 'Pages',
-    data: 'Flux de données',
-    journeys: 'Parcours',
-    admin: 'Admin',
-    previewAsUser: 'Voir comme visiteur',
-    exitPreview: 'Quitter aperçu',
-    journey: 'Parcours :',
-    groupLabel: 'Couche de la carte',
-  },
-  en: {
-    vision: 'Big picture',
-    pages: 'Pages',
-    data: 'Data flow',
-    journeys: 'Journeys',
-    admin: 'Admin',
-    previewAsUser: 'Preview as visitor',
-    exitPreview: 'Exit preview',
-    journey: 'Journey:',
-    groupLabel: 'Map layer',
-  },
-} as const
-
 // Render order, left → right. `vision` first because it's the entry point;
 // other layers drill down from there.
 const LAYER_ORDER: LayerId[] = ['vision', 'pages', 'data', 'journeys', 'admin']
@@ -66,7 +42,7 @@ export function MapLegend({
   previewAsUser,
   setPreviewAsUser,
 }: Props) {
-  const t = LAYER_LABELS[lang]
+  const t = DICT[lang].mapLegend
   const chipRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   function handleChipKey(e: React.KeyboardEvent<HTMLButtonElement>, idx: number) {

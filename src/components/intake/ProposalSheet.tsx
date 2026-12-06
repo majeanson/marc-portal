@@ -13,31 +13,13 @@
  * paper: the site's dark theme must not bleed into a printed document.
  */
 
+import { DICT } from '../../i18n'
 import type { Lang } from '../../i18n'
 import type { Account } from './AccountStep'
 import type { FieldDef, ProblemType } from '../../lib/intakeSchemas'
 import { getSchemaForType, localized } from '../../lib/intakeSchemas'
 import type { FormData } from './TypeForm'
 import { formatDate } from '../../lib/format'
-
-const COPY = {
-  fr: {
-    docTitle: 'Dossier de projet',
-    preparedFor: 'Préparé pour',
-    projectType: 'Type de projet',
-    submitted: 'Soumis le',
-    place: 'marc.portal · Québec',
-    noAnswer: 'Pas de réponse',
-  },
-  en: {
-    docTitle: 'Project brief',
-    preparedFor: 'Prepared for',
-    projectType: 'Project type',
-    submitted: 'Submitted',
-    place: 'marc.portal · Québec',
-    noAnswer: 'No answer',
-  },
-} as const
 
 /** A stored answer rendered for reading — select/radio values resolve to
  *  their human label; everything else prints as typed. */
@@ -64,7 +46,7 @@ export function ProposalSheet({
   values: FormData
   submittedAt: string
 }) {
-  const t = COPY[lang]
+  const t = DICT[lang].proposalSheet
   const schema = getSchemaForType(type)
   const preparedFor = account.name?.trim() || account.email
   const date = formatDate(submittedAt, lang)

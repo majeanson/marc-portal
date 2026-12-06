@@ -1,3 +1,4 @@
+import { DICT } from '../i18n'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
@@ -16,55 +17,8 @@ function isSuppressionReason(v: string | null): v is MagicLinkSuppressionReason 
   return v !== null && (SUPPRESSION_REASONS as readonly string[]).includes(v)
 }
 
-const COPY = {
-  fr: {
-    title: 'Vérifie ton courriel',
-    // Guard the empty case: a direct hit or reload of /login/sent loses the
-    // ?email param, and "On a envoyé un lien à ." reads as broken. Fall back
-    // to a generic phrasing that still makes sense.
-    intro: (e: string) =>
-      e
-        ? `On a envoyé un lien à ${e}. Ouvre-le pour te connecter — il expire dans 30 minutes.`
-        : 'On a envoyé ton lien de connexion par courriel. Ouvre-le pour te connecter — il expire dans 30 minutes.',
-    reassure: 'Tu peux en redemander un à tout moment, c’est gratuit et instantané.',
-    fallback: 'Pas reçu ? Vérifie tes pourriels, ou recommence avec un autre courriel.',
-    again: 'Renvoyer un lien',
-    // Reason-specific: telling someone to "check your spam" is actively
-    // wrong when the server already knows the address won't receive mail.
-    // These replace `fallback` (not add to it) when `suppressed` is set.
-    // Deliverability info only — this never confirms or denies an account
-    // exists, and it only ever reaches whoever typed this exact address.
-    suppressedReasons: {
-      'hard-bounce':
-        'Cette adresse a déjà rejeté nos courriels (échec permanent d’acheminement). Vérifie que tu l’as bien écrite, essaie une autre adresse, ou écris-moi directement à marc@marcportal.com.',
-      unsubscribed:
-        'Tu t’es désabonné de nos courriels sur cette adresse. Utilise une autre adresse, ou écris-moi directement si tu veux qu’on remette l’envoi en marche.',
-      complaint:
-        'Cette adresse a signalé nos courriels comme indésirables, on a arrêté d’y écrire par précaution. Utilise une autre adresse, ou écris-moi directement à marc@marcportal.com.',
-    } as Record<MagicLinkSuppressionReason, string>,
-  },
-  en: {
-    title: 'Check your email',
-    intro: (e: string) =>
-      e
-        ? `A sign-in link was sent to ${e}. Open it to sign in — it expires in 30 minutes.`
-        : 'Your sign-in link is on its way by email. Open it to sign in — it expires in 30 minutes.',
-    reassure: 'You can request a new one anytime, free and instant.',
-    fallback: "Didn't get it? Check your spam folder, or try again with a different email.",
-    again: 'Send another link',
-    suppressedReasons: {
-      'hard-bounce':
-        'This address has bounced our mail before (permanent delivery failure). Double-check the spelling, try a different address, or email me directly at marc@marcportal.com.',
-      unsubscribed:
-        "You unsubscribed from our emails on this address. Use a different one, or email me directly if you'd like sending turned back on.",
-      complaint:
-        'This address flagged our emails as spam before, so we stopped sending to it as a precaution. Use a different address, or email me directly at marc@marcportal.com.',
-    } as Record<MagicLinkSuppressionReason, string>,
-  },
-} as const
-
 export function MagicLinkSent({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].magicLinkSent
   const [search] = useSearchParams()
   const email = search.get('email') ?? ''
   const suppressedParam = search.get('suppressed')

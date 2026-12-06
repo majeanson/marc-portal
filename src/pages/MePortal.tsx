@@ -1,3 +1,5 @@
+import { DICT } from '../i18n'
+import type { Copy } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -27,228 +29,6 @@ import { FirstNameCard } from '../components/FirstNameCard'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    eyebrow: 'console',
-    title: 'Mon espace',
-    sub: 'Tes demandes, tes données, ton compte. Tout au même endroit.',
-    intro: (e: string) => `Connecté en tant que ${e}.`,
-    tileSessionsTitle: 'Mes demandes',
-    tileSessionsBody: (n: number, active: number) =>
-      n === 0
-        ? 'Aucune pour l’instant.'
-        : `${n} demande${n > 1 ? 's' : ''}${active > 0 ? ` · ${active} active${active > 1 ? 's' : ''}` : ''}.`,
-    tileSessionsAction: 'Voir la liste ↓',
-    tileNewTitle: 'Nouvelle demande',
-    tileNewBody: 'Envoie-moi une demande pour un nouveau projet.',
-    tileNewAction: 'Commencer →',
-    tileDataTitle: 'Mes données',
-    tileDataBody:
-      'Loi 25 — droit d’accès. Tout ce que je détiens sur toi, en clair, sur une page — et en JSON si tu veux.',
-    tileDataAction: 'Voir mes données →',
-    tilePrivacyTitle: 'Confidentialité',
-    tilePrivacyBody: 'Politique de confidentialité, hébergement, mes droits.',
-    tilePrivacyAction: 'Lire la politique ↗',
-    tileAccountTitle: 'Mon compte',
-    tileAccountBody: 'Déconnexion ou suppression complète (Loi 25 — droit à l’effacement).',
-    tileAccountSignout: 'Se déconnecter',
-    tileAccountDelete: 'Supprimer mon compte',
-    sectionSessionsTitle: 'Demandes',
-    sectionAccountTitle: 'Compte & données',
-    none: 'Aucune demande pour l’instant.',
-    noneCta: 'Démarre une nouvelle demande.',
-    newBtn: 'Nouvelle demande',
-    loadError: 'Impossible de charger tes demandes.',
-    retry: 'Réessayer',
-    finalizing: 'Finalisation de ta demande…',
-    statusLabel: 'Statut',
-    openBtn: 'Ouvrir →',
-    logout: 'Se déconnecter',
-    loading: 'Chargement…',
-    notLoggedIn: 'Tu n’es pas connecté.',
-    signIn: 'Se connecter',
-    statsTotal: 'demande(s)',
-    statsActive: 'en cours',
-    statsTriage: 'en triage',
-    statsDraft: 'reçue',
-    statsShipped: 'livrée',
-    statsRejected: 'refusée',
-    statusNames: {
-      draft: 'reçue',
-      triage: 'en triage',
-      // « en cours », pas « active » : c'est le mot que toutes les autres
-      // surfaces client emploient pour cet état (SessionStatusStrip,
-      // galerie, MyData).
-      active: 'en cours',
-      shipped: 'livrée',
-      rejected: 'refusée',
-    } as const,
-    untitled: 'Demande sans titre',
-    searchPlaceholder: 'Filtrer par mot-clé…',
-    filterAll: 'Toutes',
-    noMatches: 'Aucune demande ne correspond.',
-    showClosed: (n: number) => `Voir les ${n} autres (livrées ou fermées)`,
-    hideClosed: 'Replier les demandes fermées',
-    slaDueLabel: 'Je te réponds',
-    slaOverdue: 'En retard',
-    deleteHeading: 'Supprimer mon compte et toutes mes données',
-    deleteBody:
-      'Loi 25 — droit à l’effacement. Cette action est immédiate et irréversible. Toutes tes demandes, messages et pièces jointes sont supprimés du serveur.',
-    deleteBtn: 'Supprimer mes données',
-    deleteConfirm: 'Confirmer la suppression',
-    deleteCancel: 'Annuler',
-    deleteConfirmDetail: (n: number) =>
-      n === 0
-        ? 'Aucune demande à effacer — il reste seulement ton courriel et tes préférences. Un courriel de confirmation t’est envoyé.'
-        : `${n} demande${n > 1 ? 's' : ''} (avec messages, pièces jointes et historique de paiement) ${n > 1 ? 'seront effacées' : 'sera effacée'}, plus tes brouillons et tes préférences. Un courriel de confirmation t’est envoyé.`,
-    deleting: 'Suppression…',
-    deleteFailed: 'La suppression a échoué — réessaie ou écris-moi.',
-    unreadBadge: 'NOUVEAU',
-    unreadLabel: 'nouvelle activité',
-    // Payment copy now lives in src/components/PaymentActions.tsx (which owns
-    // the section UI). Only the post-payment toast copy stays here because
-    // it's rendered by /me's top-level <main>, not by PaymentActions.
-    paymentJustReceived: 'Merci — paiement reçu.',
-    paymentCanceled: 'Paiement annulé. Tu peux réessayer.',
-    toastDismiss: 'Fermer',
-    helpToggle: 'Comment ça marche ?',
-    helpItems: [
-      {
-        q: 'C’est quoi une demande ?',
-        a: 'Chaque demande que tu m’envoies est sauvegardée ici. Tu peux la rouvrir, la modifier et jaser avec moi dans le fil.',
-      },
-      {
-        q: 'Que veulent dire les statuts ?',
-        a: 'Reçue = je viens de la recevoir. En triage = je la lis et je te réponds bientôt. En cours = le build avance. Livrée = terminé. Refusée = pas un bon fit, et je t’ai expliqué pourquoi.',
-      },
-      {
-        q: 'Pourquoi 72h ?',
-        a: 'Je m’engage à te répondre (oui, non, ou « raconte-moi plus ») dans les 72 heures suivant ta soumission. Tu vois le compte à rebours sur chaque demande en attente.',
-      },
-      {
-        q: 'Lien de connexion ?',
-        a: 'Pas de mot de passe. Tu reçois un lien par courriel valide 30 minutes. Clique-le pour te connecter. Tu peux en redemander un à tout moment — c’est gratuit et instantané.',
-      },
-      {
-        q: 'Modifier ou retirer une demande ?',
-        a: 'Ouvre la demande, clique « Modifier » pour ajuster tes réponses. « Retirer cette demande » la cache du portail (je reçois une notification).',
-      },
-      {
-        q: 'Mes données ?',
-        a: 'La tuile « Mes données » ouvre une page qui montre, en clair, tout ce que je détiens sur toi — avec un export JSON si tu en veux une copie.',
-      },
-    ],
-  },
-  en: {
-    eyebrow: 'console',
-    title: 'My space',
-    sub: 'Your requests, your data, your account. All in one place.',
-    intro: (e: string) => `Signed in as ${e}.`,
-    tileSessionsTitle: 'My requests',
-    tileSessionsBody: (n: number, active: number) =>
-      n === 0
-        ? 'None yet.'
-        : `${n} request${n > 1 ? 's' : ''}${active > 0 ? ` · ${active} active` : ''}.`,
-    tileSessionsAction: 'See the list ↓',
-    tileNewTitle: 'New proposal',
-    tileNewBody: 'Send me a request for a new project.',
-    tileNewAction: 'Start →',
-    tileDataTitle: 'My data',
-    tileDataBody:
-      'Bill 25 — right of access. Everything I hold about you, in plain words, on one page — and as JSON if you want it.',
-    tileDataAction: 'See my data →',
-    tilePrivacyTitle: 'Privacy',
-    tilePrivacyBody: 'Privacy policy, hosting, your rights.',
-    tilePrivacyAction: 'Read the policy ↗',
-    tileAccountTitle: 'My account',
-    tileAccountBody: 'Sign out or delete entirely (Bill 25 — right to erasure).',
-    tileAccountSignout: 'Sign out',
-    tileAccountDelete: 'Delete my account',
-    sectionSessionsTitle: 'Requests',
-    sectionAccountTitle: 'Account & data',
-    none: 'No requests yet.',
-    noneCta: 'Start a new project proposal.',
-    newBtn: 'New proposal',
-    loadError: 'Could not load your requests.',
-    retry: 'Retry',
-    finalizing: 'Finalizing your request…',
-    statusLabel: 'Status',
-    openBtn: 'Open →',
-    logout: 'Sign out',
-    loading: 'Loading…',
-    notLoggedIn: "You're not signed in.",
-    signIn: 'Sign in',
-    statsTotal: 'request(s)',
-    statsActive: 'active',
-    statsTriage: 'in triage',
-    statsDraft: 'received',
-    statsShipped: 'shipped',
-    statsRejected: 'declined',
-    statusNames: {
-      draft: 'received',
-      triage: 'in triage',
-      active: 'active',
-      shipped: 'shipped',
-      // "declined", not "rejected": the one EN word for this state on every
-      // visitor-facing surface (the DB enum stays `rejected`).
-      rejected: 'declined',
-    } as const,
-    untitled: 'Untitled request',
-    searchPlaceholder: 'Filter by keyword…',
-    filterAll: 'All',
-    noMatches: 'No requests match.',
-    showClosed: (n: number) => `Show the other ${n} (delivered or closed)`,
-    hideClosed: 'Collapse closed requests',
-    slaDueLabel: 'I reply',
-    slaOverdue: 'Overdue',
-    deleteHeading: 'Delete my account and all my data',
-    deleteBody:
-      'Bill 25 — right to erasure. This action is immediate and irreversible. All your requests, messages, and attachments are deleted from the server.',
-    deleteBtn: 'Delete my data',
-    deleteConfirm: 'Confirm deletion',
-    deleteCancel: 'Cancel',
-    deleteConfirmDetail: (n: number) =>
-      n === 0
-        ? 'No requests to erase — only your email and preferences remain. A confirmation email is on its way.'
-        : `${n} request${n > 1 ? 's' : ''} (with messages, attachments, and payment history) will be erased, plus your drafts and preferences. A confirmation email is on its way.`,
-    deleting: 'Deleting…',
-    deleteFailed: 'Deletion failed — retry or write to me.',
-    unreadBadge: 'NEW',
-    unreadLabel: 'new activity',
-    // See FR side — payment copy lives in PaymentActions; toast copy stays.
-    paymentJustReceived: 'Thanks — payment received.',
-    paymentCanceled: 'Payment canceled. You can try again.',
-    toastDismiss: 'Dismiss',
-    helpToggle: 'How this works',
-    helpItems: [
-      {
-        q: 'What is a request?',
-        a: 'Every request you send me is saved here. You can reopen it, edit it, and chat with me in the thread.',
-      },
-      {
-        q: 'What do the statuses mean?',
-        a: "Draft = just received. Triage = Marc is reading and will reply soon. Active = build in progress. Shipped = done. Declined = not a fit, Marc'll have told you why.",
-      },
-      {
-        q: 'Why 72 hours?',
-        a: "I commit to a reply (yes, no, or 'tell me more') within 72 hours of submission. You'll see the countdown on every request waiting on me.",
-      },
-      {
-        q: 'Sign-in link?',
-        a: 'No password. You get a link by email valid for 30 minutes. Click to sign in. You can request a new one anytime — it’s free and instant.',
-      },
-      {
-        q: 'Edit or withdraw a request?',
-        a: "Open it, hit Edit to adjust your answers. 'Withdraw this request' hides it from the portal (I get a heads-up).",
-      },
-      {
-        q: 'My data?',
-        a: 'The "My data" tile opens a page that shows, in plain words, everything I hold about you — with a JSON export if you want a copy.',
-      },
-    ],
-  },
-} as const
-
 interface IntakePreview {
   type: ProblemType
   submittedAt: string
@@ -268,7 +48,7 @@ function previewFromIntake(raw: string | null): IntakePreview | null {
 }
 
 export function MePortal({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].mePortal
   const navigate = useNavigate()
   const { email, loading, logout } = useAuth()
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)
@@ -804,7 +584,7 @@ function SessionCard({
   session: SessionRow
   lang: Lang
   langPrefix: string
-  copy: (typeof COPY)[Lang]
+  copy: { fr: Copy['mePortal']; en: Copy['mePortal'] }[Lang]
   justPaidPaymentId: string | null
 }) {
   const preview = previewFromIntake(session.intake_json)

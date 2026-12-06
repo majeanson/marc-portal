@@ -73,7 +73,7 @@ export function MapNodeCard({ node, lang, dim, leadBadge }: Props) {
           className={className}
           title={desc}
           role="img"
-          aria-label={desc ? `${label} — ${desc}` : label}
+          aria-label={desc ? `${label} · ${desc}` : label}
         >
           {inner}
         </div>

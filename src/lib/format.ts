@@ -128,3 +128,13 @@ function toDate(input: number | string | null | undefined): Date | null {
   }
   return null
 }
+
+// Time spent on a page, compact: "45s", "3m", "3m 12s". Same in FR and EN.
+// (Moved from Passage.tsx so the copy in i18n.ts can use it.)
+export function formatDwell(ms: number): string {
+  const s = Math.round(ms / 1000)
+  if (s < 60) return `${s}s`
+  const m = Math.floor(s / 60)
+  const rs = s % 60
+  return rs ? `${m}m ${rs}s` : `${m}m`
+}

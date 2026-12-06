@@ -82,7 +82,7 @@ interface Copy {
 
 const COPY: Record<'fr' | 'en', Copy> = {
   fr: {
-    eyebrow: 'SIDE-GIG · QUÉBEC · ASYNC',
+    eyebrow: 'SOLO · QUÉBEC · ASYNC',
     brand: 'marc.portal',
     headline: ['Dev québécois.', 'Job de jour.', 'Le soir, j’aide.'],
     shippedLabel: (n) => (n === 1 ? '1 PROJET LIVRÉ' : `${n} PROJETS LIVRÉS`),

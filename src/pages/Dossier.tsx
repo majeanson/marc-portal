@@ -24,6 +24,7 @@
  * Both are linkable from each other.
  */
 
+import { DICT } from '../i18n'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
@@ -31,7 +32,6 @@ import { PageMast } from '../components/PageMast'
 import { SectionEyebrow } from '../components/SectionEyebrow'
 import { useAuth } from '../lib/authContext'
 import { PAGE_FEATURE } from '../lib/features'
-import { PAGE_FOLIOS } from '../lib/folios'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
 
@@ -121,16 +121,16 @@ const ROWS: LedgerRow[] = [
       en: 'None. No pixel, no Google Analytics, no Meta Pixel, no Google Fonts. Fonts are self-hosted (Bill 25).',
     },
     theirs: {
-      fr: 'Le pixel Meta s’exécute sur des millions de sites tiers et envoie tes visites à Meta — même si tu n’as pas de compte. Activité hors Facebook agrégée par site.',
-      en: 'The Meta Pixel runs on millions of third-party sites and reports your visits back to Meta — even if you have no account. Off-Facebook activity is aggregated per site.',
+      fr: 'Le pixel Meta s’exécute sur des millions de sites tiers et envoie tes visites à Meta, même si tu n’as pas de compte. Activité hors Facebook agrégée par site.',
+      en: 'The Meta Pixel runs on millions of third-party sites and reports your visits back to Meta, even if you have no account. Off-Facebook activity is aggregated per site.',
     },
     source: { url: META_OFF_FB, label: { fr: 'hors-Facebook', en: 'off-Facebook' } },
   },
   {
     category: { fr: 'Attributs inférés', en: 'Inferred attributes' },
     mine: {
-      fr: 'Aucun. Je ne déduis rien sur toi — l’intelligence de mise n’est pas une fonctionnalité ici.',
-      en: 'None. I infer nothing about you — model-driven sorting isn’t a feature here.',
+      fr: 'Aucun. Je ne déduis rien sur toi. L’intelligence de mise n’est pas une fonctionnalité ici.',
+      en: 'None. I infer nothing about you. Model-driven sorting isn’t a feature here.',
     },
     theirs: {
       fr: 'Centres d’intérêt déduits (politique, religion, orientation, revenu approximatif, statut parental, intentions d’achat) à partir de l’ensemble de tes interactions.',
@@ -164,67 +164,8 @@ const ROWS: LedgerRow[] = [
   },
 ]
 
-const COPY = {
-  fr: {
-    pageTitle: 'Le carnet',
-    metaDescription:
-      'Ce que je détiens vraiment sur toi, comparé à ce que Meta (Facebook) collecte. Le contraste est le but.',
-    eyebrow: 'loi 25 · le carnet, en comparaison',
-    title: 'Le carnet',
-    folio: `№ ${PAGE_FOLIOS.dossier} — le carnet`,
-    stampLabel: 'MINIMAL',
-    stampSub: 'PAR DESIGN',
-    lead: 'Voici, côte à côte, ce que ce portail garde sur toi et ce qu’un service grand public — Meta / Facebook — collecte sur ses utilisateurs. La page ne fait pas la morale ; elle montre le contraste. Chaque ligne a sa source publique, pour que tu puisses vérifier toi-même.',
-    notLoggedIn: 'Connecte-toi pour voir ton carnet — il faut un compte pour pointer "minimal".',
-    signIn: 'Se connecter',
-    axisLabel: 'Échelle de collecte',
-    axisLeft: 'minimal',
-    axisRight: 'inconfortable',
-    youAreHere: 'tu es ici',
-    colMine: 'Ce que je détiens',
-    colTheirs: 'Ce que Meta collecte',
-    sourcePrefix: 'source : ',
-    backToMe: '← Retour à mon espace',
-    relatedHeading: 'Pour aller plus loin',
-    relatedData: 'Voir mes données en détail (Loi 25 — droit d’accès) →',
-    relatedPassage: 'Imprimer ton passage du moment (le reçu) →',
-    relatedPrivacy: 'La politique de confidentialité (le texte légal) ↗',
-    asOfPrefix: 'Comparateur révisé : ',
-    asOf: '2026-05-23',
-    backHome: "Retour à l'accueil",
-  },
-  en: {
-    pageTitle: 'The ledger',
-    metaDescription:
-      'What I actually hold about you, compared to what Meta (Facebook) collects. The contrast is the point.',
-    eyebrow: 'bill 25 · the ledger, in contrast',
-    title: 'The ledger',
-    folio: `№ ${PAGE_FOLIOS.dossier} — the ledger`,
-    stampLabel: 'MINIMAL',
-    stampSub: 'BY DESIGN',
-    lead: 'Side by side: what this portal keeps about you, and what a mainstream service — Meta / Facebook — collects about its users. The page doesn’t moralise; it shows the gap. Every row carries a public source so you can check.',
-    notLoggedIn: 'Sign in to see your ledger — landing at "minimal" requires an account.',
-    signIn: 'Sign in',
-    axisLabel: 'Collection axis',
-    axisLeft: 'minimal',
-    axisRight: 'uncomfortable',
-    youAreHere: 'you are here',
-    colMine: 'What I hold',
-    colTheirs: 'What Meta collects',
-    sourcePrefix: 'source: ',
-    backToMe: '← Back to my space',
-    relatedHeading: 'Keep reading',
-    relatedData: 'See my data in detail (Bill 25 — right of access) →',
-    relatedPassage: 'Print your current visit (the receipt) →',
-    relatedPrivacy: 'The privacy policy (the legal text) ↗',
-    asOfPrefix: 'Comparator reviewed: ',
-    asOf: '2026-05-23',
-    backHome: 'Back to home',
-  },
-} as const
-
 export function Dossier({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].dossier
   const { email, loading } = useAuth()
   const langPrefix = lang === 'en' ? '/en' : ''
   const homeHref = lang === 'fr' ? '/' : '/en'

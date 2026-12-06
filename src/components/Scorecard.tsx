@@ -17,9 +17,9 @@
  * instead of breaking.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
-import { formatDate } from '../lib/format'
 import stats from '../data/portal-stats.json'
 import lighthouse from '../data/lighthouse-history.json'
 
@@ -47,57 +47,8 @@ interface LiveStats {
 
 type Health = 'loading' | 'ok' | 'down'
 
-const COPY = {
-  fr: {
-    eyebrow: 'a2 · le bulletin du portail',
-    title: 'Le portail, noté en public',
-    lead: "Pas de captures d'écran de tableaux de bord. Les chiffres ci-dessous sont mesurés : certains figés au moment du déploiement, d'autres lus en direct à l'ouverture de cette page.",
-    tests: 'Tests automatisés',
-    testsSub: 'exécutés à chaque build',
-    perf: 'Performance',
-    perfSub: (iso: string) => `Lighthouse · ${formatDate(iso, 'fr')}`,
-    perfPending: 'première mesure à venir',
-    health: 'Service',
-    healthOk: 'opérationnel',
-    healthDown: 'dégradé',
-    healthLoading: 'vérification…',
-    healthSub: 'vérifié à la seconde',
-    response: 'Réponse à l’intake',
-    responseSub: (sla: number) => `médiane · cible ${sla} h`,
-    responsePending: 'premier dossier à venir',
-    shipped: 'Projets livrés',
-    shippedSub: 'engagements menés à terme',
-    build: 'Build déployé',
-    buildSub: (iso: string) => `déployé le ${formatDate(iso, 'fr')}`,
-    unavailable: 'indisponible',
-  },
-  en: {
-    eyebrow: 'a2 · the portal report card',
-    title: 'The portal, graded in public',
-    lead: 'No dashboard screenshots. The numbers below are measured — some frozen at deploy time, some read live when this page opens.',
-    tests: 'Automated tests',
-    testsSub: 'run on every build',
-    perf: 'Performance',
-    perfSub: (iso: string) => `Lighthouse · ${formatDate(iso, 'en')}`,
-    perfPending: 'first measurement pending',
-    health: 'Service',
-    healthOk: 'operational',
-    healthDown: 'degraded',
-    healthLoading: 'checking…',
-    healthSub: 'checked just now',
-    response: 'Intake response',
-    responseSub: (sla: number) => `median · ${sla}h target`,
-    responsePending: 'first case still to come',
-    shipped: 'Projects shipped',
-    shippedSub: 'engagements carried to completion',
-    build: 'Deployed build',
-    buildSub: (iso: string) => `deployed ${formatDate(iso, 'en')}`,
-    unavailable: 'unavailable',
-  },
-} as const
-
 export function Scorecard({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].scorecard
   const build = stats as BuildStats
 
   // Latest Lighthouse run — the history file grows append-only in CI, so the

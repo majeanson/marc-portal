@@ -25,6 +25,7 @@
  * line "c’est fait" stands alone. Same emotional weight, no flicker.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
@@ -66,45 +67,8 @@ function releaseClaimSlot(): void {
   claimSlotValue = false
 }
 
-const COPY = {
-  fr: {
-    pageTitle: 'Au revoir',
-    metaDescription: "Le compte vient d'être effacé. Toutes les données sont parties.",
-    titleRitual: "C'est fait.",
-    bodyRitual: "Tu n'es plus dans le carnet.",
-    titleDirect: 'Au revoir.',
-    bodyDirect: "Ton compte est déjà parti, ou tu n'en avais pas. Aucune trace ici.",
-    tokens: [
-      'ton courriel',
-      'tes sessions',
-      'tes messages',
-      'tes pièces jointes',
-      'tes brouillons',
-      'tes préférences',
-    ],
-    homeCta: "Retour à l'accueil",
-  },
-  en: {
-    pageTitle: 'Goodbye',
-    metaDescription: 'The account was just erased. Every piece of data is gone.',
-    titleRitual: "It's done.",
-    bodyRitual: 'You are no longer in the ledger.',
-    titleDirect: 'Goodbye.',
-    bodyDirect: 'Your account is already gone, or you never had one. No trace here.',
-    tokens: [
-      'your email',
-      'your sessions',
-      'your messages',
-      'your attachments',
-      'your drafts',
-      'your preferences',
-    ],
-    homeCta: 'Back to home',
-  },
-} as const
-
 export function AuRevoir({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].auRevoir
   const homeHref = lang === 'fr' ? '/' : '/en'
 
   // useState's lazy initializer is called multiple times by React in

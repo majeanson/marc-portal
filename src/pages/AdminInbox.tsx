@@ -1,3 +1,5 @@
+import { DICT } from '../i18n'
+import type { Copy } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -11,65 +13,6 @@ import { computeSla, formatDate, formatDateTime, formatDueDate, hoursLeft } from
 import { STATUS_LABEL } from '../lib/statusLabel'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
-
-const COPY = {
-  fr: {
-    eyebrow: 'admin',
-    title: 'Inbox admin',
-    intro: 'Toutes les sessions, toutes statuts confondus.',
-    forbidden: 'Réservé à l’admin.',
-    loading: 'Chargement…',
-    loadError: 'Impossible de charger les sessions. Réessaie.',
-    retry: 'Réessayer',
-    none: 'Aucune session.',
-    open: 'Ouvrir →',
-    refreshing: 'Mise à jour…',
-    logout: 'Se déconnecter',
-    viewTrash: 'Voir la corbeille →',
-    custodianLink: 'Tableau dépositaires →',
-    untitled: 'Session sans intake',
-    slaDueLabel: 'À répondre d’ici',
-    slaOverdue: 'En retard, dû le',
-    slaLeft: (h: number) => `reste ${h} h`,
-    countLabel: (n: number) => `${n} session${n === 1 ? '' : 's'}`,
-    needsAttentionHeading: 'À traiter',
-    filterAll: 'Toutes',
-    filterNew: 'Nouvelle, à répondre',
-    filterActiveNoTier: 'Active sans niveau',
-    filterT4NoQuote: 'Niveau 4 sans devis',
-    filterShippedNoMode: 'Livrée — mode à choisir',
-    filterCustodianPastDue: 'Dépositaire en retard',
-    noFiltered: 'Rien à traiter dans cette catégorie.',
-  },
-  en: {
-    eyebrow: 'admin',
-    title: 'Admin inbox',
-    intro: 'All sessions, every status.',
-    forbidden: 'Admin only.',
-    loading: 'Loading…',
-    loadError: 'Could not load sessions. Try again.',
-    retry: 'Retry',
-    none: 'No sessions.',
-    open: 'Open →',
-    refreshing: 'Refreshing…',
-    logout: 'Sign out',
-    viewTrash: 'View trash →',
-    custodianLink: 'Custodian dashboard →',
-    untitled: 'Session without intake',
-    slaDueLabel: 'Reply by',
-    slaOverdue: 'Overdue, was due',
-    slaLeft: (h: number) => `${h} h left`,
-    countLabel: (n: number) => `${n} session${n === 1 ? '' : 's'}`,
-    needsAttentionHeading: 'Needs attention',
-    filterAll: 'All',
-    filterNew: 'New, needs a reply',
-    filterActiveNoTier: 'Active w/o tier',
-    filterT4NoQuote: 'Tier 4 w/o quote',
-    filterShippedNoMode: 'Shipped — mode TBD',
-    filterCustodianPastDue: 'Custodian past due',
-    noFiltered: 'Nothing in this bucket.',
-  },
-} as const
 
 type AttentionFilter =
   | 'all'
@@ -162,7 +105,7 @@ function AdminCard({
   session: SessionRow
   lang: Lang
   langPrefix: string
-  copy: (typeof COPY)[Lang]
+  copy: { fr: Copy['adminInbox']; en: Copy['adminInbox'] }[Lang]
 }) {
   const preview = previewFromIntake(session.intake_json)
   const title = requestTitle(session.intake_json, lang) ?? copy.untitled
@@ -171,7 +114,7 @@ function AdminCard({
   const href = `${langPrefix}/session/${session.id}`
   return (
     <Surface as="li" className="me-portal__card">
-      <a href={href} className="me-portal__card-link" aria-label={`${session.email} — ${title}`}>
+      <a href={href} className="me-portal__card-link" aria-label={`${session.email} · ${title}`}>
         <div className="me-portal__card-main">
           <div className="me-portal__card-meta">
             <span className="mono admin-inbox__email">{session.email}</span>
@@ -204,7 +147,7 @@ function AdminCard({
 }
 
 export function AdminInbox({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminInbox
   const navigate = useNavigate()
   const { email, isAdmin, loading: authLoading, logout } = useAuth()
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)

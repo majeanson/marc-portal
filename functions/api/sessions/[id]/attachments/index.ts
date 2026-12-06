@@ -164,7 +164,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, params }
   // SUM query — cheaper than scanning R2.
   const existingBytes = await totalAttachmentBytesForSession(env.DB, id)
   if (existingBytes + file.size > MAX_ATTACHMENT_BYTES_PER_SESSION) {
-    return payloadTooLarge('session storage budget reached — delete an older file first')
+    return payloadTooLarge('session storage budget reached: delete an older file first')
   }
 
   const attachmentId = newAttachmentId()

@@ -23,17 +23,30 @@ visitor, client or email recipient will see.
 
 ## Where text lives
 
-All visitor-facing text is in `src/i18n.ts`, in the `FR` and `EN` objects
-(`typeof FR` keeps the two in step). Components read it with `DICT[lang]`.
-Don't put text in components, `COPY` objects or `lang === 'fr' ? … : …`
-ternaries: the copy lint only reads `i18n.ts`, so text anywhere else goes
-unchecked. (Migration of the older pages is in progress; see "Status".)
+UI text is in `src/i18n.ts`, in the `FR` and `EN` objects (`typeof FR`
+keeps the two in step). Components read it with `DICT[lang]`. Don't put new
+text in components or `lang === 'fr' ? … : …` ternaries.
+
+Some text stays where it is, on purpose, and the lint reads it there:
+
+- **Data records** that carry both languages next to their data:
+  `{ fr: …, en: … }` objects (`intakeSchemas.ts`, `runbook/track*.ts`,
+  `features.ts`, `patterns.ts`, `engagements.ts`) and `bi('…', '…')` on the
+  site map (`lib/map/curated.ts`).
+- **Server and email text** in `functions/`: `lang === 'fr' ? … : …` and
+  `isEn ? … : …` ternaries (`_lib/email.ts`, `_middleware.ts` meta tags).
+- **The PIA** (`pages/Pia.tsx`), a legal document kept as JSX in `…Fr` / `…En`
+  functions so a juriste can read it straight. Change its punctuation freely,
+  its meaning only with Marc.
+
+Text in any other shape (a bare string in a component, an `aria-label` in
+English only) isn't checked. Put it in `i18n.ts`.
 
 ## The copy lint
 
-`npm run lint:copy` runs [Vale](https://vale.sh) over every string in
-`src/i18n.ts` and reports the key and line of each problem. CI runs it in
-`check.yml`.
+`npm run lint:copy` runs [Vale](https://vale.sh) over every string above and
+reports the file, line and key of each problem. CI runs it in `check.yml` and
+fails the build on any error or warning.
 
 - **Install Vale 3.28.1** (same version as CI): `winget install --id
   errata-ai.Vale --version 3.28.1 --exact` then `winget pin add --id
@@ -42,8 +55,10 @@ unchecked. (Migration of the older pages is in progress; see "Status".)
 - **Levels:** errors and warnings fail; suggestions are printed and never fail
   (they're for a human to judge: "really" in "Is the price really that price?"
   is how people talk).
-- `node scripts/copy-lint.mjs --only handoff,hero` checks some keys only;
-  `--json` for tooling.
+- `node scripts/copy-lint.mjs --only handoff,hero,functions/` checks some keys
+  or folders only; `--json` for tooling.
+- Inline code, paths, addresses and English UI labels quoted in French text
+  (`« Email me when… »`) are masked before Vale sees them.
 
 ### What it flags
 
@@ -78,14 +93,15 @@ fear to dismiss it). After a lint pass, read new text once for:
 
 - **Page titles** are the page's name only: `Comment ça finit`, not
   `Comment ça finit — Marc`. Home is `№ 01 · Marc, dev québécois`.
-- **Separator** in labels and titles: `·` (`Tier 0 · Free`).
+- **Separator** in labels, titles and joined values: `·` (`Tier 0 · Free`,
+  `${label} · ${desc}`). A quote's attribution has no dash in front.
+- **Email signoff** is `Marc` on its own line, not `— Marc`.
 - **Every English revision gets a French one** that follows the same rules,
   and the other way round. If the French can't follow without changing the
   meaning, ask Marc rather than guess.
 
 ## Status
 
-- Done: Home, Handoff, page titles site-wide (dry run, 2026-12-06).
-- Next, one PR per batch: public pages → client portal (me, intake, session)
-  → admin → emails (`functions/_lib/email.ts`). When the last batch lands,
-  remove `continue-on-error` from the copy-lint step in `check.yml`.
+- 2026-12-06: the whole site, the emails and the server text pass with 0
+  errors and 0 warnings. The CI gate is on.
+- Suggestions (about 90) are left for a human read; most are fine as written.

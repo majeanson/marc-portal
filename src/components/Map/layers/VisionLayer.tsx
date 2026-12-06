@@ -15,6 +15,7 @@
  * only the layout differs. Both render; CSS picks which is visible.
  */
 
+import { DICT } from '../../../i18n'
 import type { Lang } from '../../../i18n'
 import type { FeatureId } from '../../../lib/features'
 import { FEATURES } from '../../../lib/features'
@@ -57,31 +58,12 @@ const GLYPH_SIZE: Record<VisionBubble['size'], number> = {
   lg: 46,
 }
 
-const COPY = {
-  fr: {
-    mapLabel: 'Carte d’ensemble',
-    listLabel: 'Carte d’ensemble (liste)',
-    // This hint always comes AFTER the visible text in a bubble's or card's
-    // accessible name, never instead of it. WCAG 2.5.3 (label in name) wants
-    // what's on screen inside the name, and axe 4.14 blocks on it: a card
-    // showing "01" but labelled "1. …" was enough to fail.
-    open: (featureLabel: string) =>
-      `Ouvrir « ${featureLabel} » — voir chaque page et section de cette couleur`,
-  },
-  en: {
-    mapLabel: 'Big picture map',
-    listLabel: 'Big picture map (list)',
-    open: (featureLabel: string) =>
-      `Open “${featureLabel}” — see every page and section in this colour`,
-  },
-} as const
-
 function openLabel(lang: Lang, featureLabel: string): string {
-  return COPY[lang].open(featureLabel)
+  return DICT[lang].visionLayer.open(featureLabel)
 }
 
 export function VisionLayer({ data, lang, activeFeature, onSelectFeature }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].visionLayer
   const bubbles = data.vision.slice().sort((a, b) => a.index - b.index)
 
   // Pencil-style connector arcs between consecutive bubbles. Quadratic curves
@@ -153,7 +135,7 @@ export function VisionLayer({ data, lang, activeFeature, onSelectFeature }: Prop
                 }}
                 aria-label={`${b.index}. ${label}${sub ? `, ${sub}` : ''}. ${openLabel(lang, label)}`}
               >
-                <title>{tooltip === label ? label : `${label} — ${tooltip}`}</title>
+                <title>{tooltip === label ? label : `${label} · ${tooltip}`}</title>
                 <circle className="map-vision__bubble-bg" r={r} />
                 <text
                   className="map-vision__bubble-index mono"

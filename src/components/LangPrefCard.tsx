@@ -1,54 +1,10 @@
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { getPrefs, updatePrefs, type PrefLang } from '../lib/prefsApi'
 
-/**
- * Language preference card. Controls which language the portal sends
- * notification emails in (sign-in link, status changes, vouches awaiting
- * moderation, etc.). Independent of the UI language toggle in the header —
- * that one switches the page you're looking at; this one switches the
- * language the inbox will speak to you in.
- *
- * Mounted on:
- *  - /me  (visitor account console)
- *  - /admin (operator console — affects Marc's notification emails)
- *
- * Visual: cream-paper tile matching the surrounding console. Optimistic
- * update: we set local state immediately and roll back on PATCH failure.
- */
-
-const COPY = {
-  fr: {
-    eyebrow: 'préférences',
-    title: 'Langue des courriels',
-    description:
-      'Quelle langue je devrais parler dans ton inbox ? Tu peux changer d’idée quand tu veux.',
-    fr: 'Français',
-    frHint: 'Tutoiement, 1 800 $',
-    en: 'English',
-    enHint: 'Plain “you”, $1,800',
-    loading: 'Chargement…',
-    saving: 'Enregistrement…',
-    saved: 'Préférence enregistrée.',
-    error: 'Pas pu enregistrer — réessaie.',
-  },
-  en: {
-    eyebrow: 'preferences',
-    title: 'Email language',
-    description: 'Which language should I speak in your inbox? Change your mind anytime.',
-    fr: 'Français',
-    frHint: 'Informal “tu”, 1 800 $',
-    en: 'English',
-    enHint: 'Plain “you”, $1,800',
-    loading: 'Loading…',
-    saving: 'Saving…',
-    saved: 'Preference saved.',
-    error: "Couldn't save — try again.",
-  },
-} as const
-
 export function LangPrefCard({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].langPrefCard
   const [pref, setPref] = useState<PrefLang | null>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'saving' | 'saved' | 'error'>('loading')
 

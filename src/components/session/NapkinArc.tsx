@@ -4,7 +4,7 @@
  * Once the session ships, the panel becomes a from-sketch-to-shipped
  * pairing — first scribble beside what it became.
  *
- * Copy comes from the parent's SessionPage local COPY (Pick<>'d here) so
+ * Copy comes from the parent's DICT[lang].sessionPage (Pick<>'d here) so
  * the page keeps wording authority while this file owns the layout.
  */
 

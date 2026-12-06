@@ -206,7 +206,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const baseLabel = installmentLabel(tier, nextIndex, plan.length, lang, isCommunity)
-  const label = session.showcase_title ? `${baseLabel} — ${session.showcase_title}` : baseLabel
+  const label = session.showcase_title ? `${baseLabel} · ${session.showcase_title}` : baseLabel
 
   await insertPending(env, {
     paymentId,
