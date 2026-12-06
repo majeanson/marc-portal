@@ -2149,3 +2149,28 @@ Check the `x-og-cache` response header — `r2` means the stored PNG served,
 on first success (`functions/_lib/og-cache.ts`), so one good render per
 card self-heals this; `?debug=render` surfaces a catchable render error,
 but 1102 dies before the catch.
+
+## 27. A real page answers a bare "Not found." 404
+
+**Symptoms:** a page or file that should exist returns a plain-text
+`Not found.` with status 404 and `cache-control: no-store`, instead of the
+SPA or the asset. Other pages work.
+
+**What happens:** `functions/_middleware.ts` runs `isProbePath`
+(`functions/_lib/probePaths.ts`) before the tenant lookup and 404s scanner
+probes: dotfile segments (except `/.well-known/`), `.php`/`.env`/`.yml`/...
+extensions, anything ending in `~`, `_environment`, `/wp-*`, `/cgi-bin`,
+`/webroot`, `/vendor/`, and a raw `"`/`%22`. Without it, the SPA fallback in
+`public/_redirects` answered every probe with a 200 copy of the homepage. If
+the same body comes back for an unknown host too, it's section 3, not this.
+
+**Step-by-step:**
+
+1. `curl -sI https://marcportal.com/<path>`. The `no-store` header plus the
+   `Not found.` body means the probe filter caught it.
+2. Find which rule matched in `probePaths.ts` (usually a new file whose name
+   ends in one of the listed extensions, or a new route segment that starts
+   with `.`).
+3. Narrow that rule, add the path to the "lets the real path through" table
+   in `probePaths.test.ts`, push. New router paths are already covered: the
+   test reads `src/router.tsx` directly.

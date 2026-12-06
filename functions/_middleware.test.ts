@@ -207,6 +207,38 @@ describe('middleware tenant resolution error handling', () => {
   })
 })
 
+describe('middleware scanner-probe 404', () => {
+  it('answers a probe with a terse no-store 404, before the tenant lookup', async () => {
+    vi.mocked(resolveTenant).mockClear()
+    let nextCalled = false
+    const res = await onRequest(
+      makeCtx({
+        url: 'https://x.test/webroot/index.php/_environment',
+        next: async () => {
+          nextCalled = true
+          return new Response('home', { headers: { 'content-type': 'text/plain' } })
+        },
+      }),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.text()).toBe('Not found.')
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(nextCalled).toBe(false)
+    // The point of running it early: a probe never costs a D1 query.
+    expect(resolveTenant).not.toHaveBeenCalled()
+  })
+
+  it('still serves a real page', async () => {
+    const res = await onRequest(
+      makeCtx({
+        url: 'https://x.test/en/privacy',
+        next: async () => new Response('page', { headers: { 'content-type': 'text/plain' } }),
+      }),
+    )
+    expect(res.status).toBe(200)
+  })
+})
+
 describe('middleware locale redirect', () => {
   it('keeps / on FR even when Accept-Language prefers EN (FR is the default)', async () => {
     const ctx = makeCtx({

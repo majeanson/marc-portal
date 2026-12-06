@@ -17,6 +17,7 @@
 
 import { currentEmail, requireCsrf } from './_lib/auth'
 import { isAdmin } from './_lib/env'
+import { isProbePath } from './_lib/probePaths'
 import { captureWorkerException } from './_lib/sentry'
 import { resolveTenant, type Tenant } from './_lib/tenant'
 
@@ -113,6 +114,19 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
         headers: { Location: `/en${url.search}${url.hash}` },
       })
     }
+  }
+
+  // Scanner probes (/.env, /wp-admin/…, /x.php~) would otherwise fall through
+  // to the SPA fallback and get a 200 copy of the homepage. Answer them with
+  // the same terse 404 as an unknown host, before the D1 tenant lookup so a
+  // probe costs nothing. See functions/_lib/probePaths.ts for what matches
+  // and why it's a deny-list. no-store: a cached 404 on a path we later
+  // un-match would outlive the fix.
+  if (isProbePath(url.pathname)) {
+    return new Response('Not found.', {
+      status: 404,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    })
   }
 
   // The middleware fires on every Functions invocation, including /api/*.

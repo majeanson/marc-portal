@@ -1,0 +1,122 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { isProbePath } from './probePaths'
+
+// Every route path in src/router.tsx, read from the file itself so a page
+// added later is covered without anyone remembering to update this table.
+// Relative paths are the nested /admin children, mounted under both the FR
+// and EN admin roots. `:param` segments get a realistic id.
+function routerPaths(): string[] {
+  const src = readFileSync(resolve(__dirname, '../../src/router.tsx'), 'utf8')
+  const paths = new Set<string>()
+  for (const m of src.matchAll(/path="([^"]+)"/g)) {
+    const p = m[1]
+    if (p === '*' || p === '/:lang?/admin') continue
+    const withIds = (s: string) => s.replace(/:[A-Za-z]+/g, 'abcDEF_123-xyz')
+    if (p.startsWith('/')) {
+      paths.add(withIds(p))
+    } else {
+      paths.add(withIds(`/admin/${p}`))
+      paths.add(withIds(`/en/admin/${p}`))
+    }
+  }
+  return [...paths]
+}
+
+describe('isProbePath', () => {
+  const routes = routerPaths()
+
+  it('found the router paths (guards the parser itself)', () => {
+    expect(routes).toContain('/')
+    expect(routes).toContain('/en')
+    expect(routes).toContain('/en/privacy')
+    expect(routes).toContain('/admin/runbook')
+    expect(routes).toContain('/en/admin/email-outbox')
+    expect(routes.length).toBeGreaterThan(60)
+  })
+
+  it.each(routes)('never matches the app route %s', (path) => {
+    expect(isProbePath(path)).toBe(false)
+    expect(isProbePath(`${path}/`.replace('//', '/'))).toBe(false)
+  })
+
+  it.each([
+    '/robots.txt',
+    '/sitemap.xml',
+    '/version.json',
+    '/manifest.webmanifest',
+    '/favicon.svg',
+    '/marc.jpg',
+    '/og-image.png',
+    '/og-image-en.png',
+    '/og-image.hash.json',
+    '/theme-bootstrap.js',
+    '/index.html',
+    '/en/index.html',
+    '/assets/index-B4x9_kQz.js',
+    '/assets/index-Dq3f.css',
+    '/assets/Meta-a1b2c3.js',
+    '/fonts/webfonts.css',
+    '/fonts/inter-latin-400.woff2',
+    '/api/capacity',
+    '/api/sessions/abc123',
+    '/api/auth/request-link',
+    '/api/payments/webhook',
+    '/og/home',
+    '/og/share/abcdef1234',
+    '/og/ping',
+    '/share/abcdef1234',
+    '/en/share/abcdef1234',
+    '/.well-known/security.txt',
+    '/.well-known/acme-challenge/token-abc',
+    '/some-unknown-page',
+  ])('lets the real path %s through', (path) => {
+    expect(isProbePath(path)).toBe(false)
+  })
+
+  it.each([
+    '/_environment',
+    '/webroot/index.php/_environment',
+    '/app/_environment',
+    '/phpinfo.php',
+    '/phpinfo.php~',
+    '/index.PHP',
+    '/config.js~',
+    '/.env',
+    '/.env.production',
+    '/config.env',
+    '/api/.env',
+    '/.git/config',
+    '/.aws/credentials',
+    '/.DS_Store',
+    '/wp-admin/setup-config.php',
+    '/wp-admin/',
+    '/wp-login.php',
+    '/wp-content/plugins/x/readme.txt',
+    '/wp-includes/wlwmanifest.xml',
+    '/cgi-bin/luci',
+    '/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php',
+    '/default.asp',
+    '/login.aspx',
+    '/index.jsp',
+    '/test.cgi',
+    '/backup.bak',
+    '/site.old',
+    '/dump.sql',
+    '/php.ini',
+    '/docker-compose.yml',
+    '/config.yaml',
+    '/error.log',
+    '/repo.git',
+    '/%22/assets/index-B4x9_kQz.js',
+    '/%22/assets/:id',
+    '/"/assets/x.js',
+  ])('flags the probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  it('agrees with what URL.pathname produces for a raw quote', () => {
+    expect(isProbePath(new URL('https://x.test/"/assets/x.js').pathname)).toBe(true)
+  })
+})
