@@ -117,7 +117,11 @@ function walkDict(lang, file, sf, node, path) {
         walkDict(lang, file, sf, p.initializer, [...path, p.name.getText(sf).replace(/['"]/g, '')])
   } else if (ts.isArrayLiteralExpression(node)) {
     node.elements.forEach((e, i) => walkDict(lang, file, sf, e, [...path, String(i)]))
-  } else if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node)) {
+  } else if (
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  ) {
     walkDict(lang, file, sf, node.expression, path)
   } else if (path.at(-1) !== 'id') {
     // Plain strings, and the strings inside small functions (plurals, dates).
@@ -127,8 +131,12 @@ function walkDict(lang, file, sf, node, path) {
 }
 
 const langOf = (cond) => {
-  if (ts.isIdentifier(cond) && /^is(En|Fr)$/.test(cond.text)) return cond.text.slice(2).toLowerCase()
-  if (!ts.isBinaryExpression(cond) || cond.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken)
+  if (ts.isIdentifier(cond) && /^is(En|Fr)$/.test(cond.text))
+    return cond.text.slice(2).toLowerCase()
+  if (
+    !ts.isBinaryExpression(cond) ||
+    cond.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken
+  )
     return null
   const lit = [cond.left, cond.right].find((s) => ts.isStringLiteral(s))
   const other = [cond.left, cond.right].find((s) => !ts.isStringLiteral(s))
@@ -252,7 +260,9 @@ if (asJson) {
 } else {
   const icon = { error: '✖', warning: '▲', suggestion: '·' }
   for (const a of alerts)
-    console.log(`${icon[a.level]} ${a.file}:${a.line} [${a.lang}] ${a.key}\n    ${a.rule}: ${a.message}`)
+    console.log(
+      `${icon[a.level]} ${a.file}:${a.line} [${a.lang}] ${a.key}\n    ${a.rule}: ${a.message}`,
+    )
   const count = (l) => alerts.filter((a) => a.level === l).length
   console.log(
     `\n${checked} strings checked: ${count('error')} errors, ${count('warning')} warnings, ${count('suggestion')} suggestions`,
