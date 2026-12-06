@@ -36,3 +36,4 @@ public/walkthrough/video/
 shot*
 .walk-screenshots
 scratch/
+.copylint

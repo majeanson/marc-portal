@@ -23,11 +23,11 @@ import { FeatureDot } from './FeatureDot'
  * Content pages (the PAGE_FOLIOS issues) should follow:
  *
  *   export function Foo({ lang }: { lang: Lang }) {
- *     const t = COPY[lang]              // or DICT[lang].foo — pick one per file
+ *     const t = DICT[lang].foo          // all copy lives in src/i18n.ts
  *     usePageMeta(t.pageTitle, t.metaDescription)  // title + description + og tags
  *     return (
  *       <article className="foo">      // single page-class wrapper
- *         <PageMast folio={`№ ${PAGE_FOLIOS.foo} — ${t.title}`}
+ *         <PageMast folio={`№ ${PAGE_FOLIOS.foo} · ${t.title}`}
  *                   stampLabel={t.stampLabel} stampSub={t.stampSub}>
  *           <p className="section__eyebrow">{t.eyebrow}</p>
  *           <h1 className="page-mast__title">{t.title}</h1>
@@ -39,7 +39,7 @@ import { FeatureDot } from './FeatureDot'
  *   }
  *
  * Stamp text is copy like any other string: resolve it from the page's own
- * COPY block or DICT section, never from an inline `lang === 'fr' ? …`
+ * DICT section in src/i18n.ts, never from an inline `lang === 'fr' ? …`
  * ternary at the call site (U7). PageMast itself stays lang-agnostic for
  * the stamp, so it only ever receives plain strings.
  *

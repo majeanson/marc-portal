@@ -59,8 +59,8 @@ const PAGE_PATCHES = [
     id: 'page.intake',
     label: bi('Intake', 'Intake'),
     desc: bi(
-      'Le formulaire d’admission — la porte d’entrée pour proposer un projet.',
-      'The intake form — the front door for submitting a project idea.',
+      'Le formulaire d’admission : la porte d’entrée pour proposer un projet.',
+      'The intake form: the front door for submitting a project idea.',
     ),
     group: 'group.feat-intake',
   },
@@ -83,8 +83,8 @@ const PAGE_PATCHES = [
     id: 'page.login',
     label: bi('Connexion', 'Login'),
     desc: bi(
-      'Entre ton courriel — un lien magique arrive en 30 secondes.',
-      'Enter your email — a magic link arrives in 30 seconds.',
+      'Entre ton courriel : un lien magique arrive en 30 secondes.',
+      'Enter your email: a magic link arrives in 30 seconds.',
     ),
     group: 'group.feat-conversation',
   },
@@ -101,8 +101,8 @@ const PAGE_PATCHES = [
     id: 'page.me-portal',
     label: bi('Mes sessions', 'My sessions'),
     desc: bi(
-      'Le portail visiteur — toutes tes conversations en un endroit.',
-      'Visitor portal — every conversation in one place.',
+      'Le portail visiteur : toutes tes conversations en un endroit.',
+      'Visitor portal: every conversation in one place.',
     ),
     group: 'group.feat-conversation',
   },
@@ -110,8 +110,8 @@ const PAGE_PATCHES = [
     id: 'page.session-page',
     label: bi('Session', 'Session'),
     desc: bi(
-      'Fil de conversation pour une session. Visiteur ou admin — même surface.',
-      'Conversation thread for one session. Visitor or admin — same surface.',
+      'Fil de conversation pour une session. Visiteur ou admin, même surface.',
+      'Conversation thread for one session. Visitor or admin, same surface.',
     ),
     group: 'group.feat-conversation',
     // Skeleton flags SessionPage as admin because it's also reachable via
@@ -178,8 +178,8 @@ const PAGE_PATCHES = [
     id: 'page.privacy',
     label: bi('Confidentialité', 'Privacy'),
     desc: bi(
-      'Politique de confidentialité — version visiteur de la Loi 25.',
-      'Privacy policy — visitor-facing Loi 25 statement.',
+      'Politique de confidentialité : version visiteur de la Loi 25.',
+      'Privacy policy: visitor-facing Loi 25 statement.',
     ),
     group: 'group.feat-meta',
   },
@@ -214,7 +214,7 @@ const PAGE_PATCHES = [
   },
   {
     id: 'page.handoff-checklist',
-    label: bi('Checklist handoff', 'Handoff checklist'),
+    label: bi('Liste de vérification du transfert', 'Handoff checklist'),
     desc: bi('Liste exécutable des étapes de reprise.', 'Executable checklist of takeover steps.'),
     group: 'group.feat-keys',
   },
@@ -222,8 +222,8 @@ const PAGE_PATCHES = [
     id: 'page.meta',
     label: bi('Meta', 'Meta'),
     desc: bi(
-      'Le portail documenté par lui-même — chaque fonctionnalité, son problème, ses décisions.',
-      'The portal documented by itself — every feature, its problem, its decisions.',
+      'Le portail documenté par lui-même. Chaque fonctionnalité, son problème, ses décisions.',
+      'The portal documented by itself. Every feature, its problem, its decisions.',
     ),
     group: 'group.feat-meta',
   },
@@ -240,8 +240,8 @@ const PAGE_PATCHES = [
     id: 'page.map-page',
     label: bi('Carte', 'Map'),
     desc: bi(
-      'Cette carte — un atlas du site, pages, données, parcours.',
-      'This map — an atlas of the site, pages, data, journeys.',
+      'Cette carte : un atlas du site, pages, données, parcours.',
+      'This map: an atlas of the site, pages, data, journeys.',
     ),
     group: 'group.feat-meta',
   },
@@ -252,8 +252,8 @@ const PAGE_PATCHES = [
     id: 'page.my-data',
     label: bi('Mes données', 'My data'),
     desc: bi(
-      'Le droit d’accès Loi 25 — tout ce que je garde sur toi, en clair.',
-      'The Loi 25 right of access — everything I keep on you, in plain words.',
+      'Le droit d’accès Loi 25 : tout ce que je garde sur toi, en clair.',
+      'The Loi 25 right of access: everything I keep on you, in plain words.',
     ),
     group: 'group.feat-meta',
   },
@@ -270,8 +270,8 @@ const PAGE_PATCHES = [
     id: 'page.passage',
     label: bi('Ton passage', 'Your visit'),
     desc: bi(
-      'Reçu de ta visite — témoins, stockage local, pages parcourues. Aucun envoi serveur.',
-      'Receipt of your visit — cookies, local storage, pages walked. Nothing sent server-side.',
+      'Reçu de ta visite : témoins, stockage local, pages parcourues. Aucun envoi serveur.',
+      'Receipt of your visit: cookies, local storage, pages walked. Nothing sent server-side.',
     ),
     group: 'group.feat-meta',
   },
@@ -290,8 +290,8 @@ const PAGE_PATCHES = [
     id: 'page.admin-hub',
     label: bi('Console', 'Console'),
     desc: bi(
-      'Le hub admin — index de toutes les surfaces opérateur.',
-      'Admin hub — index of every operator surface.',
+      'Le hub admin : index de toutes les surfaces opérateur.',
+      'Admin hub: index of every operator surface.',
     ),
     group: 'group.feat-operator',
   },
@@ -326,8 +326,8 @@ const PAGE_PATCHES = [
     id: 'page.admin-vouches',
     label: bi('Modération témoignages', 'Vouches moderation'),
     desc: bi(
-      'File de modération — approuver / rejeter / supprimer.',
-      'Moderation queue — approve / reject / delete.',
+      'File de modération : approuver / rejeter / supprimer.',
+      'Moderation queue: approve / reject / delete.',
     ),
     group: 'group.feat-operator',
   },
@@ -392,8 +392,8 @@ const SERVICE_NODES: MapNode[] = [
     kind: 'service',
     label: bi('Sentry', 'Sentry'),
     desc: bi(
-      'Journalisation d’erreurs. PII retirée — voir le PIA Loi 25.',
-      'Error logging. PII stripped — see the Loi 25 PIA.',
+      'Journalisation d’erreurs. PII retirée. Voir le PIA Loi 25.',
+      'Error logging. PII stripped. See the Loi 25 PIA.',
     ),
     badge: 'sentry.io',
     href: 'https://sentry.io',
@@ -788,8 +788,8 @@ const JOURNEYS: MapJourney[] = [
       {
         nodeId: 'page.me-portal',
         note: bi(
-          'Revient via le lien — voit ses sessions.',
-          'Returns via the link — sees their sessions.',
+          'Revient via le lien et voit ses sessions.',
+          'Returns via the link and sees their sessions.',
         ),
       },
       {
@@ -873,8 +873,8 @@ const VISION: VisionBubble[] = [
     feature: 'intake',
     label: bi('Apporte un projet', 'Bring a project'),
     sub: bi(
-      'Un problème du quotidien — pas besoin de cahier des charges. Je triage en 72 h.',
-      'An everyday problem — no spec sheet needed. I triage within 72 hours.',
+      'Un problème du quotidien : pas besoin de cahier des charges. Je triage en 72 h.',
+      'An everyday problem: no spec sheet needed. I triage within 72 hours.',
     ),
     size: 'lg',
     pos: { x: 24, y: 18 },
@@ -885,8 +885,8 @@ const VISION: VisionBubble[] = [
     feature: 'conversation',
     label: bi('Discussion async', 'Async conversation'),
     sub: bi(
-      'Tout par écrit, à ton rythme. Pas de meetings — un fil par projet.',
-      'All in writing, at your pace. No meetings — one thread per project.',
+      'Tout par écrit, à ton rythme. Pas de réunions. Un fil par projet.',
+      'All in writing, at your pace. No meetings. One thread per project.',
     ),
     size: 'md',
     pos: { x: 64, y: 18 },

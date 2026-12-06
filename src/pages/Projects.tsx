@@ -60,7 +60,7 @@ export function Projects({ lang }: { lang: Lang }) {
       ? t.heading
       : t.headingShipped
 
-  usePageMeta({ title: `${heading} — Marc`, lang })
+  usePageMeta({ title: heading, lang })
 
   // Hoisted so the error state's retry button re-runs the same fetch.
   const load = useCallback(() => {

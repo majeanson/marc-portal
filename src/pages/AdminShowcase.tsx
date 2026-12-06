@@ -29,7 +29,7 @@ export function AdminShowcase({ lang }: { lang: Lang }) {
   const [projects, setProjects] = useState<PublicProject[] | null>(null)
   const [error, setError] = useState(false)
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Hoisted so the error state's retry button re-runs the same fetch rather
   // than duplicating it.
@@ -98,19 +98,6 @@ export function AdminShowcase({ lang }: { lang: Lang }) {
   )
 }
 
-const HOME_COPY = {
-  fr: {
-    title: 'Page d’accueil',
-    tagline: 'Carte sociale dynamique — stats en direct depuis D1.',
-    openLabel: 'Ouvrir l’accueil',
-  },
-  en: {
-    title: 'Home page',
-    tagline: 'Dynamic social card — live stats from D1.',
-    openLabel: 'Open home',
-  },
-} as const
-
 function useMountedAt(): number {
   // Stable per-mount timestamp. Used as a cache-bust seed so re-renders
   // during the same page-load don't refetch the OG image, but a fresh
@@ -122,7 +109,7 @@ function useMountedAt(): number {
 }
 
 function HomeShowcaseCard({ lang, langPrefix }: { lang: Lang; langPrefix: string }) {
-  const c = HOME_COPY[lang]
+  const c = DICT[lang].adminShowcaseHome
   // Same cache-bust rationale as ShowcaseCard. Home OG cache is only
   // 1h on the edge but admin loads this view to verify just-published
   // changes, so we want the freshest possible byte-for-byte preview.

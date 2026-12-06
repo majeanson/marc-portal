@@ -11,42 +11,12 @@
  * The panel mounts only when isAdmin is true — the caller guards.
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { ApiError } from '../lib/api'
 import { deleteOperatorNote, getOperatorNote, putOperatorNote } from '../lib/todayApi'
 import { formatDateTime } from '../lib/format'
-
-const COPY = {
-  fr: {
-    heading: 'Notes opérateur',
-    sub: 'Ton bloc-notes pour cette session. Le visiteur ne le voit jamais. À utiliser pour les rappels, le contexte hors-fil, les remarques que tu te laisses à toi-même.',
-    placeholder: 'Ce qui t’est passé par la tête…',
-    save: 'Enregistrer',
-    saving: 'Enregistrement…',
-    saved: 'Enregistré',
-    clear: 'Vider',
-    error: 'Échec de l’enregistrement. Réessayer.',
-    loadError: 'Impossible de charger la note. Réessaie plus tard.',
-    charLeft: (n: number) => `${n} caractères restants`,
-    lastEdited: (s: string) => `Mis à jour ${s}`,
-    loading: 'Chargement…',
-  },
-  en: {
-    heading: 'Operator notes',
-    sub: 'Your scratch pad for this session. The visitor never sees it. Use it for reminders, out-of-thread context, notes-to-self.',
-    placeholder: 'Whatever you’re thinking…',
-    save: 'Save',
-    saving: 'Saving…',
-    saved: 'Saved',
-    clear: 'Clear',
-    error: 'Save failed. Try again.',
-    loadError: 'Couldn’t load the note. Try again later.',
-    charLeft: (n: number) => `${n} characters left`,
-    lastEdited: (s: string) => `Updated ${s}`,
-    loading: 'Loading…',
-  },
-} as const
 
 // Mirror the server's MAX_BODY_BYTES so the textarea hint matches what
 // will actually be accepted. The check is bytes on the server; we approximate
@@ -54,7 +24,7 @@ const COPY = {
 const MAX_CHARS = 4096
 
 export function OperatorNotesPanel({ sessionId, lang }: { sessionId: string; lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].operatorNotesPanel
   const [body, setBody] = useState('')
   const [savedBody, setSavedBody] = useState('')
   const [updatedAt, setUpdatedAt] = useState<number | null>(null)

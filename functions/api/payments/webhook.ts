@@ -225,14 +225,14 @@ async function handleCheckoutCompleted(
       const of = Number(obj.metadata?.installment_of ?? '0')
       const leg = idx > 0 && of > 0 ? `${idx}/${of}` : 'unknown'
       const amount = obj.amount_total ?? 0
-      body = `Build payment cleared — leg ${leg}, ${amount} cents${sessionTag}`
+      body = `Build payment cleared: leg ${leg}, ${amount} cents${sessionTag}`
     } else if (kind === 'scoping') {
       body = `Scoping payment cleared${sessionTag}`
     } else if (kind === 'custodian') {
       const plan = obj.metadata?.custodian_plan ?? 'unknown'
       body = `Custodian ${plan} subscription started${sessionTag}`
     } else {
-      body = `Checkout completed — kind=${kind ?? 'unknown'}${sessionTag}`
+      body = `Checkout completed: kind=${kind ?? 'unknown'}${sessionTag}`
     }
     await maybeNotifyAdmin(env, request, body)
   }
@@ -351,7 +351,7 @@ async function handleSubscriptionDeleted(
   await maybeNotifyAdmin(
     env,
     request,
-    `Custodian sub canceled (subscription ${subscriptionId}) — initiate transfer to 'Tout à toi'`,
+    `Custodian sub canceled (subscription ${subscriptionId}): initiate transfer to 'Tout à toi'`,
   )
 }
 

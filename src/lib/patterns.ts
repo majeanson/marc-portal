@@ -90,8 +90,8 @@ export const PATTERNS: SelfServicePattern[] = [
       en: 'Three neighbours lend each other tools but nobody remembers who has what.',
     },
     recipe: {
-      fr: "Notion (plan gratuit) avec une base de données : item / propriétaire / emprunté par / date de retour. Lien partagé en lecture-écriture. Tu peux aussi faire ça avec un groupe Signal et la fonction d'épingler — pas besoin d'app.",
-      en: 'Notion (free plan) with a database: item / owner / borrowed by / return date. Shared read-write link. Or use a Signal group with the pin feature — no app needed.',
+      fr: "Notion (plan gratuit) avec une base de données : item / propriétaire / emprunté par / date de retour. Lien partagé en lecture-écriture. Tu peux aussi faire ça avec un groupe Signal et la fonction d'épingler, pas besoin d'app.",
+      en: 'Notion (free plan) with a database: item / owner / borrowed by / return date. Shared read-write link. Or use a Signal group with the pin feature, no app needed.',
     },
     template: {
       label: { fr: 'Notion (gratuit)', en: 'Notion (free)' },
@@ -103,8 +103,8 @@ export const PATTERNS: SelfServicePattern[] = [
     tag: { fr: 'potluck', en: 'potluck' },
     tone: 'sage',
     title: {
-      fr: 'Cabane à sucre — qui apporte quoi',
-      en: 'Sugar shack — who brings what',
+      fr: 'Cabane à sucre : qui apporte quoi',
+      en: 'Sugar shack: who brings what',
     },
     problem: {
       fr: '25 personnes vont à la cabane à sucre familiale. Sans coordination, on arrive avec 4 tartes au sucre et zéro salade.',
@@ -124,8 +124,8 @@ export const PATTERNS: SelfServicePattern[] = [
       en: 'Shared expenses (cabin trip, road trip, vacation)',
     },
     problem: {
-      fr: "Quatre amis louent un chalet. À la fin du weekend, personne ne se souvient qui a payé l'épicerie, le bois, l'essence — et personne ne veut faire le calcul.",
-      en: 'Four friends rent a cabin. By the end of the weekend, nobody remembers who paid for groceries, firewood, gas — and nobody wants to do the math.',
+      fr: "Quatre amis louent un chalet. À la fin du weekend, personne ne se souvient qui a payé l'épicerie, le bois, l'essence, et personne ne veut faire le calcul.",
+      en: 'Four friends rent a cabin. By the end of the weekend, nobody remembers who paid for groceries, firewood, gas, and nobody wants to do the math.',
     },
     recipe: {
       fr: "Splitwise (app gratuite). Crée un groupe avec les 4 amis. Chaque fois que quelqu'un paye quelque chose, l'entrer dans l'app. À la fin, Splitwise dit « Marie doit 47 $ à Pat ». Aucune chicane, aucun calcul.",
@@ -149,8 +149,8 @@ export const PATTERNS: SelfServicePattern[] = [
       en: 'Eight families with kids aged 2 to 8. You want to swap outgrown clothes without buying anything new. Nobody remembers who has the 4T snowsuit this year.',
     },
     recipe: {
-      fr: "Un groupe Facebook privé ou un canal Signal. Format de post fixe : taille + item + dispo/cherche + photo. Premier arrivé, premier servi. Pas besoin d'app dédiée — la simplicité du fil chronologique fait la job.",
-      en: 'A private Facebook group or Signal channel. Fixed post format: size + item + offering/looking-for + photo. First-come, first-served. No dedicated app needed — a simple chronological thread does the job.',
+      fr: "Un groupe Facebook privé ou un canal Signal. Format de post fixe : taille + item + dispo/cherche + photo. Premier arrivé, premier servi. Pas besoin d'app dédiée. La simplicité du fil chronologique fait la job.",
+      en: 'A private Facebook group or Signal channel. Fixed post format: size + item + offering/looking-for + photo. First-come, first-served. No dedicated app needed. A simple chronological thread does the job.',
     },
   },
   {
@@ -208,8 +208,8 @@ export const PATTERNS: SelfServicePattern[] = [
       en: 'You volunteer for your neighborhood association. You want to send a monthly newsletter to 80 neighbors without paying for an email service.',
     },
     recipe: {
-      fr: "Brevo (anciennement Sendinblue, gratuit jusqu'à 300 envois/jour). Importe ta liste, écris ton bulletin dans l'éditeur, envoie. Tu vois qui ouvre, qui clique. Si ta liste grossit au-delà de 500 personnes, là on en reparle — c'est rendu Niveau 1.",
-      en: "Brevo (formerly Sendinblue, free up to 300 sends/day). Import your list, write the newsletter in the editor, send. See who opens, who clicks. If your list grows past 500 people, then come back — that's Tier 1.",
+      fr: "Brevo (anciennement Sendinblue, gratuit jusqu'à 300 envois/jour). Importe ta liste, écris ton bulletin dans l'éditeur, envoie. Tu vois qui ouvre, qui clique. Si ta liste grossit au-delà de 500 personnes, là on en reparle. C'est rendu Niveau 1.",
+      en: "Brevo (formerly Sendinblue, free up to 300 sends/day). Import your list, write the newsletter in the editor, send. See who opens, who clicks. If your list grows past 500 people, then come back. That's Tier 1.",
     },
     template: {
       label: { fr: 'Brevo (gratuit)', en: 'Brevo (free)' },

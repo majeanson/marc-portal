@@ -1,3 +1,4 @@
+import { DICT } from '../i18n'
 import { useState } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -9,46 +10,8 @@ import { Surface } from '../components/Surface'
 import { Field } from '../components/Field'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    title: 'Connexion au portail',
-    intro:
-      'Entre ton courriel - on t’envoie un lien de connexion à usage unique. Pas de mot de passe.',
-    emailLabel: 'Ton courriel',
-    emailPlaceholder: 'ton@courriel.com',
-    submit: 'Envoyer le lien',
-    sending: 'Envoi…',
-    transportError: 'Ça n’a pas pu s’envoyer. Vérifie ta connexion pis réessaie.',
-    reasons: {
-      'missing-token': 'Le lien était incomplet. Demande-en un nouveau.',
-      'unknown-token': 'Ce lien n’existe pas. Demande-en un nouveau.',
-      'token-used': 'Ce lien a déjà été utilisé. Demande-en un nouveau.',
-      'token-expired': 'Ce lien a expiré. Demande-en un nouveau.',
-    } as Record<string, string>,
-    alreadyLoggedIn: 'Tu es déjà connecté en tant que',
-    goToMe: 'Aller à mes sessions',
-  },
-  en: {
-    title: 'Sign in',
-    intro: "Enter your email — I'll send you a one-time sign-in link. No password.",
-    emailLabel: 'Your email',
-    emailPlaceholder: 'you@email.com',
-    submit: 'Send the link',
-    sending: 'Sending…',
-    transportError: "That didn't send. Check your connection and try again.",
-    reasons: {
-      'missing-token': 'The link was incomplete. Request a new one.',
-      'unknown-token': "That link doesn't exist. Request a new one.",
-      'token-used': 'That link was already used. Request a new one.',
-      'token-expired': 'That link has expired. Request a new one.',
-    } as Record<string, string>,
-    alreadyLoggedIn: 'You are already signed in as',
-    goToMe: 'Go to my sessions',
-  },
-} as const
-
 export function Login({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].login
   const navigate = useNavigate()
   const [search] = useSearchParams()
   const reason = search.get('reason') ?? ''
@@ -62,7 +25,7 @@ export function Login({ lang }: { lang: Lang }) {
   const [submitting, setSubmitting] = useState(false)
   const [transportError, setTransportError] = useState(false)
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

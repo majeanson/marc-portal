@@ -22,8 +22,8 @@ export const trackA: Track = {
     en: 'Dev handoff',
   },
   sub: {
-    fr: 'Tu prends les commandes d’une instance déjà en production. L’infra existe, les visiteurs existent — tu rotates, tu ne crées pas.',
-    en: 'You’re taking over a live instance. Infra exists, visitors exist — you rotate, you don’t create.',
+    fr: 'Tu prends les commandes d’une instance déjà en production. L’infra existe, les visiteurs existent. Tu rotates, tu ne crées pas.',
+    en: 'You’re taking over a live instance. Infra exists, visitors exist. You rotate, you don’t create.',
   },
   steps: [
     {
@@ -57,16 +57,16 @@ export const trackA: Track = {
       },
       gotcha: {
         fr: [
-          'Stripe : un seul humain peut être propriétaire — l’invitation team ne te rend pas owner. Au cutover final, transfert de propriété via Settings → Team and Security.',
-          'Cloudflare 2FA est OBLIGATOIRE pour rejoindre une org — sans ça, l’invitation reste pending.',
+          'Stripe : un seul humain peut être propriétaire. L’invitation team ne te rend pas owner. Au cutover final, transfert de propriété via Settings → Team and Security.',
+          'Cloudflare 2FA est OBLIGATOIRE pour rejoindre une org. Sans ça, l’invitation reste pending.',
         ],
         en: [
-          'Stripe: only one human can be Owner — a team invite doesn’t make you owner. At final cutover, transfer ownership via Settings → Team and Security.',
-          'Cloudflare 2FA is REQUIRED to join an org — without it, the invite stays pending.',
+          'Stripe: only one human can be Owner. A team invite doesn’t make you owner. At final cutover, transfer ownership via Settings → Team and Security.',
+          'Cloudflare 2FA is REQUIRED to join an org. Without it, the invite stays pending.',
         ],
       },
       verify: {
-        fr: 'Tu peux ouvrir le dashboard Pages, voir le projet marc-portal, et lister les D1 databases.',
+        fr: 'Tu peux ouvrir le tableau de bord Pages, voir le projet marc-portal, et lister les D1 databases.',
         en: 'You can open the Pages dashboard, see the marc-portal project, and list D1 databases.',
       },
     },
@@ -101,14 +101,14 @@ export const trackA: Track = {
       },
       gotcha: {
         fr: [
-          'Bun, pas npm — le bug @emnapi est documenté dans la mémoire du projet.',
-          '.dev.vars est dans .gitignore — ne le commit JAMAIS.',
-          'Sur Windows, `openssl` n’est pas natif — utilise Git Bash ou WSL.',
+          'Bun, pas npm. Le bogue @emnapi est documenté dans la mémoire du projet.',
+          '.dev.vars est dans .gitignore. Ne le commit JAMAIS.',
+          'Sur Windows, `openssl` n’est pas natif. Utilise Git Bash ou WSL.',
         ],
         en: [
-          'Bun, not npm — the @emnapi bug is documented in project memory.',
-          '.dev.vars is in .gitignore — NEVER commit it.',
-          'On Windows, `openssl` isn’t native — use Git Bash or WSL.',
+          'Bun, not npm. The @emnapi bug is documented in project memory.',
+          '.dev.vars is in .gitignore, NEVER commit it.',
+          'On Windows, `openssl` isn’t native. Use Git Bash or WSL.',
         ],
       },
       verify: {
@@ -133,7 +133,7 @@ export const trackA: Track = {
         fr: [
           '`bun run dev` (lance wrangler pages dev)',
           'Ouvre http://localhost:8788',
-          '/login → entre ton email → lien magique imprimé en console (Resend dev key)',
+          '/login → entre ton courriel → lien magique imprimé en console (Resend dev key)',
           'Clique le lien (ou copie depuis la console)',
         ],
         en: [
@@ -173,28 +173,28 @@ export const trackA: Track = {
       },
       how: {
         fr: [
-          '`ls functions/db/migrations/` — lis dans l’ordre numérique',
+          '`ls functions/db/migrations/` : lis dans l’ordre numérique',
           'Tables-clés : sessions, messages, magic_link_tokens, payments, vouches, user_prefs, audit_log',
-          'Note les CHECK constraints — elles encodent l’état autorisé (draft, triage, active, shipped, …)',
+          'Note les CHECK constraints : elles encodent l’état autorisé (draft, triage, active, shipped, …)',
           '`npx wrangler d1 execute marc-portal-db --remote --command "SELECT name FROM sqlite_master WHERE type=\'table\'"`',
         ],
         en: [
-          '`ls functions/db/migrations/` — read in numeric order',
+          '`ls functions/db/migrations/`: read in numeric order',
           'Key tables: sessions, messages, magic_link_tokens, payments, vouches, user_prefs, audit_log',
-          'Note CHECK constraints — they encode allowed state (draft, triage, active, shipped, …)',
+          'Note CHECK constraints: they encode allowed state (draft, triage, active, shipped, …)',
           '`npx wrangler d1 execute marc-portal-db --remote --command "SELECT name FROM sqlite_master WHERE type=\'table\'"`',
         ],
       },
       gotcha: {
         fr: [
-          'D1 verrouille par filename — ne JAMAIS renommer une migration déjà appliquée, sinon db:migrate:prod ré-essaie de la rejouer.',
+          'D1 verrouille par filename : ne JAMAIS renommer une migration déjà appliquée, sinon db:migrate:prod ré-essaie de la rejouer.',
           'PowerShell + wrangler --command a des soucis de quoting (voir mémoire). Utilise --file=./tmp.sql.',
-          'Pas de foreign keys strictes — l’intégrité est applicative.',
+          'Pas de foreign keys strictes, l’intégrité est applicative.',
         ],
         en: [
-          'D1 locks by filename — NEVER rename an already-applied migration, or db:migrate:prod tries to replay it.',
+          'D1 locks by filename: NEVER rename an already-applied migration, or db:migrate:prod tries to replay it.',
           'PowerShell + wrangler --command has quoting issues (see memory). Use --file=./tmp.sql.',
-          'No strict foreign keys — integrity is enforced in the app layer.',
+          'No strict foreign keys: integrity is enforced in the app layer.',
         ],
       },
       verify: {
@@ -212,34 +212,34 @@ export const trackA: Track = {
         en: 'CLAUDE.md, README.md, RUNBOOK.md, ECOSYSTEM.md, key feature.json files.',
       },
       why: {
-        fr: 'Le code te dit le « quoi ». Les docs te disent le « pourquoi » — les contraintes Loi 25, le modèle solo, les décisions architecturales gravées dans le marbre.',
-        en: 'Code tells you the “what.” Docs tell you the “why” — Loi 25 constraints, solo model, architectural decisions set in stone.',
+        fr: 'Le code te dit le « quoi ». Les docs te disent le « pourquoi » : les contraintes Loi 25, le modèle solo, les décisions architecturales gravées dans le marbre.',
+        en: 'Code tells you the “what.” Docs tell you the “why”: Loi 25 constraints, solo model, architectural decisions set in stone.',
       },
       how: {
         fr: [
-          'Lis CLAUDE.md (parent et portal) — voix du projet',
-          'README.md — démarrage rapide + topologie',
-          'RUNBOOK.md — incidents et procédures',
-          'ECOSYSTEM.md — versions actuelles',
-          'docs/loi-25-pia.md + loi-25-pia-stripe.md — conformité',
+          'Lis CLAUDE.md (parent et portal), voix du projet',
+          'README.md : démarrage rapide + topologie',
+          'RUNBOOK.md : incidents et procédures',
+          'ECOSYSTEM.md : versions actuelles',
+          'docs/loi-25-pia.md + loi-25-pia-stripe.md : conformité',
           'Quelques feat-*/feature.json (auth, payments, custodian)',
         ],
         en: [
-          'Read CLAUDE.md (parent + portal) — project voice',
-          'README.md — quickstart + topology',
-          'RUNBOOK.md — incidents and procedures',
-          'ECOSYSTEM.md — current versions',
-          'docs/loi-25-pia.md + loi-25-pia-stripe.md — compliance',
+          'Read CLAUDE.md (parent + portal), project voice',
+          'README.md: quickstart + topology',
+          'RUNBOOK.md: incidents and procedures',
+          'ECOSYSTEM.md: current versions',
+          'docs/loi-25-pia.md + loi-25-pia-stripe.md: compliance',
           'A few feat-*/feature.json (auth, payments, custodian)',
         ],
       },
       gotcha: {
         fr: [
-          'Certains feature.json sont frozen mais désactualisés — vérifie la date de freeze.',
+          'Certains feature.json sont frozen mais désactualisés. Vérifie la date de freeze.',
           'Les decisions[] dans feature.json sont la source de vérité sur les compromis.',
         ],
         en: [
-          'Some feature.json are frozen but stale — check the freeze date.',
+          'Some feature.json are frozen but stale. Check the freeze date.',
           'decisions[] in feature.json is the source of truth on tradeoffs.',
         ],
       },
@@ -279,12 +279,12 @@ export const trackA: Track = {
       },
       gotcha: {
         fr: [
-          'Si tu touches src/i18n.ts, refait `bun run typecheck` — la typeof FR garantit la parité FR/EN.',
-          'CI échoue si fix-lockfile.mjs n’est pas à jour — bug @emnapi documenté.',
+          'Si tu touches src/i18n.ts, refait `bun run typecheck`. La typeof FR garantit la parité FR/EN.',
+          'CI échoue si fix-lockfile.mjs n’est pas à jour, bogue @emnapi documenté.',
         ],
         en: [
-          'If you touch src/i18n.ts, re-run `bun run typecheck` — the typeof FR guarantees FR/EN parity.',
-          'CI fails if fix-lockfile.mjs is stale — documented @emnapi bug.',
+          'If you touch src/i18n.ts, re-run `bun run typecheck`. The typeof FR guarantees FR/EN parity.',
+          'CI fails if fix-lockfile.mjs is stale, documented @emnapi bug.',
         ],
       },
       verify: {
@@ -307,7 +307,7 @@ export const trackA: Track = {
       },
       how: {
         fr: [
-          '`npx wrangler secret put SESSION_SECRET` (nouveau hex 32) — invalide toutes les sessions actives',
+          '`npx wrangler secret put SESSION_SECRET` (nouveau hex 32). Invalide toutes les sessions actives',
           '`npx wrangler secret put RESEND_API_KEY` (généré dans ton Resend)',
           '`npx wrangler secret put STRIPE_SECRET_KEY` (sk_live_* de TON compte Stripe)',
           '`npx wrangler secret put STRIPE_WEBHOOK_SECRET` (whsec_* du webhook live)',
@@ -315,7 +315,7 @@ export const trackA: Track = {
           'Marc révoque ses anciennes clés Resend + Stripe',
         ],
         en: [
-          '`npx wrangler secret put SESSION_SECRET` (new 32 hex) — invalidates all active sessions',
+          '`npx wrangler secret put SESSION_SECRET` (new 32 hex). Invalidates all active sessions',
           '`npx wrangler secret put RESEND_API_KEY` (generated in your Resend)',
           '`npx wrangler secret put STRIPE_SECRET_KEY` (sk_live_* from YOUR Stripe)',
           '`npx wrangler secret put STRIPE_WEBHOOK_SECRET` (whsec_* from the live webhook)',
@@ -325,14 +325,14 @@ export const trackA: Track = {
       },
       gotcha: {
         fr: [
-          'Tourner SESSION_SECRET déconnecte TOUS les utilisateurs — communique le timing aux clients actifs.',
+          'Tourner SESSION_SECRET déconnecte TOUS les utilisateurs. Communique le timing aux clients actifs.',
           'Si tu changes Stripe sans changer le webhook signing secret, les paiements live ne mettent plus rien à jour.',
-          'Ne supprime pas les anciens secrets — wrangler secret delete d’abord, puis put.',
+          'Ne supprime pas les anciens secrets. Wrangler secret delete d’abord, puis put.',
         ],
         en: [
-          'Rotating SESSION_SECRET signs out EVERY user — communicate timing to active clients.',
+          'Rotating SESSION_SECRET signs out EVERY user. Communicate timing to active clients.',
           'If you change Stripe without changing the webhook signing secret, live payments stop updating anything.',
-          'Don’t blow away old secrets — wrangler secret delete first, then put.',
+          'Don’t blow away old secrets. Wrangler secret delete first, then put.',
         ],
       },
       verify: {
@@ -350,8 +350,8 @@ export const trackA: Track = {
         en: 'Add your domain in Resend, drop the 4 DNS records, update RESEND_FROM in email.ts.',
       },
       why: {
-        fr: 'Si tu n’as pas TON domaine vérifié, tu envoies depuis le domaine de Marc — soit ses sends rebondissent, soit ils sont signés sous son identité. Cassé légalement et techniquement.',
-        en: 'Without YOUR domain verified, you send from Marc’s — either his bounces fire or sends are signed under his identity. Broken legally and technically.',
+        fr: 'Si tu n’as pas TON domaine vérifié, tu envoies depuis le domaine de Marc. Soit ses sends rebondissent, soit ils sont signés sous son identité. Cassé légalement et techniquement.',
+        en: 'Without YOUR domain verified, you send from Marc’s. Either his bounces fire or sends are signed under his identity. Broken legally and technically.',
       },
       how: {
         fr: [
@@ -396,33 +396,33 @@ export const trackA: Track = {
         en: 'ADMIN_EMAILS, marc@marcportal.com references in Privacy/PIA, email signatures.',
       },
       why: {
-        fr: 'Quand un visiteur écrit à l’adresse listée sur /confidentialite, c’est toi qui dois recevoir le courriel. Sinon, tu n’es pas le DPO de fait — tu es négligent.',
-        en: 'When a visitor writes to the address on /privacy, it has to reach you. Otherwise you’re not the de-facto DPO — you’re negligent.',
+        fr: 'Quand un visiteur écrit à l’adresse listée sur /confidentialite, c’est toi qui dois recevoir le courriel. Sinon, tu n’es pas le DPO de fait. Tu es négligent.',
+        en: 'When a visitor writes to the address on /privacy, it has to reach you. Otherwise you’re not the de-facto DPO. You’re negligent.',
       },
       how: {
         fr: [
           'CF Pages → Environment variables → ADMIN_EMAILS = ton@email.com',
-          '`grep -rin "marc@marcportal" src/` — remplace par ton adresse',
-          'src/pages/Privacy.tsx + Pia.tsx — change le nom du DPO',
-          'functions/_lib/email.ts — signature « — Marc, depuis Montréal » à adapter',
+          '`grep -rin "marc@marcportal" src/` : remplace par ton adresse',
+          'src/pages/Privacy.tsx + Pia.tsx : change le nom du DPO',
+          'functions/_lib/email.ts : signature « Marc, depuis Montréal » à adapter',
         ],
         en: [
           'CF Pages → Environment variables → ADMIN_EMAILS = your@email.com',
-          '`grep -rin "marc@marcportal" src/` — replace with your address',
-          'src/pages/Privacy.tsx + Pia.tsx — change the DPO name',
-          'functions/_lib/email.ts — signature “— Marc, from Montréal” to adapt',
+          '`grep -rin "marc@marcportal" src/`: replace with your address',
+          'src/pages/Privacy.tsx + Pia.tsx: change the DPO name',
+          'functions/_lib/email.ts: signature “Marc, from Montréal” to adapt',
         ],
       },
       gotcha: {
         fr: [
-          'ADMIN_EMAILS accepte plusieurs adresses séparées par virgule — utile en transition, dangereux à long terme.',
-          'Les courriels visiteur signés « — Marc » qui partent sous ton nom sont gênants. Adapte la signature.',
-          'Les PIA / Privacy mentionnent le DPO — vérifier la conformité légale après swap.',
+          'ADMIN_EMAILS accepte plusieurs adresses séparées par virgule. Utile en transition, dangereux à long terme.',
+          'Les courriels visiteur signés « Marc » qui partent sous ton nom sont gênants. Adapte la signature.',
+          'Les PIA / Privacy mentionnent le DPO. Vérifier la conformité légale après swap.',
         ],
         en: [
-          'ADMIN_EMAILS accepts comma-separated addresses — useful during transition, dangerous long-term.',
-          'Visitor emails signed “— Marc” going out under your name are awkward. Adapt the signature.',
-          'PIA / Privacy mention the DPO — verify legal compliance after the swap.',
+          'ADMIN_EMAILS accepts comma-separated addresses: useful during transition, dangerous long-term.',
+          'Visitor emails signed “Marc” going out under your name are awkward. Adapt the signature.',
+          'PIA / Privacy mention the DPO. Verify legal compliance after the swap.',
         ],
       },
       verify: {
@@ -436,7 +436,7 @@ export const trackA: Track = {
       title: { fr: 'Monitoring branché', en: 'Monitoring wired' },
       time: '15 min',
       summary: {
-        fr: 'Alertes Sentry à ton email, cron du digest quotidien, vérifier admin alerts.',
+        fr: 'Alertes Sentry à ton courriel, cron du digest quotidien, vérifier admin alerts.',
         en: 'Sentry alerts to your email, daily digest cron, verify admin alerts.',
       },
       why: {
@@ -445,28 +445,28 @@ export const trackA: Track = {
       },
       how: {
         fr: [
-          'Sentry → Settings → Notifications → ton email',
-          'Sentry → Issues → Alert rules — au moins une « new issue → email »',
+          'Sentry → Settings → Notifications → ton courriel',
+          'Sentry → Issues → Alert rules. Au moins une règle « new issue » vers ton courriel',
           'cron-job.org (gratuit) → POST quotidien à /api/admin/digest avec header X-Digest-Token: <DIGEST_TOKEN>',
-          'Vérifier /admin (admin_alerts) — la page liste les soft-failures (Resend down, etc.)',
+          'Vérifier /admin (admin_alerts) : la page liste les soft-failures (Resend down, etc.)',
         ],
         en: [
           'Sentry → Settings → Notifications → your email',
-          'Sentry → Issues → Alert rules — at least one “new issue → email”',
+          'Sentry → Issues → Alert rules. At least one “new issue → email”',
           'cron-job.org (free) → daily POST to /api/admin/digest with header X-Digest-Token: <DIGEST_TOKEN>',
-          'Verify /admin (admin_alerts) — page lists soft-failures (Resend down, etc.)',
+          'Verify /admin (admin_alerts): page lists soft-failures (Resend down, etc.)',
         ],
       },
       gotcha: {
         fr: [
-          'Sans DIGEST_TOKEN configuré côté env, l’endpoint /api/admin/digest est inatteignable — le cron retournera 401.',
+          'Sans DIGEST_TOKEN configuré côté env, l’endpoint /api/admin/digest est inatteignable. Le cron retournera 401.',
           'Sentry tier gratuit (5k events/mois) suffit en solo mais peut sauter pendant un incident bruyant.',
-          'Le digest dépend de l’absence de loop infini — vérifie qu’il ne s’auto-déclenche pas dans une seed test.',
+          'Le digest dépend de l’absence de loop infini. Vérifie qu’il ne s’auto-déclenche pas dans une seed test.',
         ],
         en: [
-          'Without DIGEST_TOKEN set in env, /api/admin/digest is unreachable — cron returns 401.',
+          'Without DIGEST_TOKEN set in env, /api/admin/digest is unreachable, cron returns 401.',
           'Sentry free tier (5k events/month) is enough solo but can blow during a noisy incident.',
-          'The digest depends on no infinite loop — verify it doesn’t self-trigger from a test seed.',
+          'The digest depends on no infinite loop. Verify it doesn’t self-trigger from a test seed.',
         ],
       },
       verify: {

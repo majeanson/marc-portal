@@ -164,7 +164,7 @@ export const onRequestPatch: PagesFunction<Env> = async (ctx) => {
           .bind(body.status, nextHistory, now, id, 'active', id, ACTIVE_CAP)
           .run()
         if ((result.meta?.changes ?? 0) === 0) {
-          return conflict('active at capacity — ship or reject a current build first')
+          return conflict('active at capacity: ship or reject a current build first')
         }
       } else {
         await env.DB.prepare(
@@ -373,7 +373,7 @@ export const onRequestPatch: PagesFunction<Env> = async (ctx) => {
         .bind(nextFlag, now, id, id)
         .run()
       if ((result.meta?.changes ?? 0) === 0) {
-        return conflict('community discount is frozen — a build installment has already been paid')
+        return conflict('community discount is frozen: a build installment has already been paid')
       }
     }
   }

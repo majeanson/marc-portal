@@ -8,6 +8,7 @@
  *    the layer toggle still does something but the surface is gated
  */
 
+import { DICT } from '../../../i18n'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../../../i18n'
 import { buildAdminSections } from '../../../lib/admin/hubSections'
@@ -17,21 +18,8 @@ interface Props {
   isAdmin: boolean
 }
 
-const COPY = {
-  fr: {
-    locked: (sections: number, total: number) =>
-      `Console opérateur — ${sections} sections, ${total} tuiles. Cachée en vue visiteur.`,
-    signIn: 'Se connecter',
-  },
-  en: {
-    locked: (sections: number, total: number) =>
-      `Operator console — ${sections} sections, ${total} tiles. Hidden in visitor view.`,
-    signIn: 'Sign in',
-  },
-} as const
-
 export function AdminLayer({ lang, isAdmin }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminLayer
   if (!isAdmin) {
     const total = buildAdminSections(lang).reduce((n, s) => n + s.tiles.length, 0)
     const sections = buildAdminSections(lang).length

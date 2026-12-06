@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { SESSION_TAB_FEATURE, SESSION_TAB_LABEL } from '../lib/features'
 import type { SessionTabId } from '../lib/sessionTabs'
 import { useSessionTabs } from '../lib/sessionTabsContext'
+import { DICT } from '../i18n'
 import { FeatureDot } from './FeatureDot'
 
 /**
@@ -54,7 +55,7 @@ export function SessionSubHeader() {
   }
 
   return (
-    <nav className="session-subheader" aria-label="Session sections">
+    <nav className="session-subheader" aria-label={DICT[lang].sessionPage.sectionsLabel}>
       <div className="session-subheader__inner" role="tablist">
         {tabs.map((id) => {
           const isActive = id === activeTab

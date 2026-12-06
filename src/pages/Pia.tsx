@@ -1,3 +1,4 @@
+import { DICT } from '../i18n'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
@@ -7,45 +8,8 @@ import { PAGE_FEATURE } from '../lib/features'
 import { PAGE_FOLIOS } from '../lib/folios'
 import { usePageMeta } from '../lib/usePageMeta'
 
-/**
- * Public-facing Privacy Impact Assessments (PIAs) — Loi 25 art. 3.3.
- *
- * Two PIAs are maintained for marc-portal:
- *   - Sentry  (error monitoring; cross-border to US)
- *   - Stripe  (payments; Canadian processing entity)
- *
- * Privacy.tsx §6 (Sentry) and §11 (Stripe) link to anchors on this page.
- * The canonical markdown sources live at docs/loi-25-pia.md and
- * docs/loi-25-pia-stripe.md; this page mirrors them faithfully so the
- * "available on request" language in the privacy policy becomes
- * "available now, at /pia." Annual review is scheduled per each PIA.
- */
-
-const COPY = {
-  fr: {
-    pageTitle: 'EFVP — Marc',
-    title: 'Évaluations des facteurs relatifs à la vie privée',
-    intro:
-      'Loi 25 (art. 3.3) exige une évaluation des facteurs relatifs à la vie privée (EFVP) avant l’adoption de tout traitement de renseignements personnels par un tiers. Voici, en clair, les deux EFVP actuellement en vigueur pour ce portail. Audience visée : un juriste, un client en diligence raisonnable, ou la Commission d’accès à l’information sur demande.',
-    asOf: 'Dernière mise à jour : 2026-05-16.',
-    indexLabel: 'Sur cette page',
-    indexSentry: 'EFVP Sentry (monitoring d’erreurs)',
-    indexStripe: 'EFVP Stripe (paiements)',
-  },
-  en: {
-    pageTitle: 'PIAs — Marc',
-    title: 'Privacy Impact Assessments',
-    intro:
-      'Quebec Bill 25 (art. 3.3) requires a Privacy Impact Assessment (PIA) before adopting any new processing of personal information by a third party. The two currently in force for this portal are reproduced below in full. Intended audience: legal counsel, a client doing due diligence, or the Commission d’accès à l’information on request.',
-    asOf: 'Last updated: 2026-05-16.',
-    indexLabel: 'On this page',
-    indexSentry: 'Sentry PIA (error monitoring)',
-    indexStripe: 'Stripe PIA (payments)',
-  },
-} as const
-
 export function Pia({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].pia
 
   usePageMeta({ title: t.pageTitle, lang })
 
@@ -101,7 +65,7 @@ function PiaStripe({ lang }: { lang: Lang }) {
 function PiaSentryEn() {
   return (
     <section id="sentry" className="privacy__section">
-      <h2>Privacy Impact Assessment — Sentry integration</h2>
+      <h2>Privacy Impact Assessment: Sentry integration</h2>
       <blockquote>
         <strong>Statute:</strong> Loi 25 (Quebec), art. 3.3 (PIA requirement for new projects
         involving personal info) and art. 17 (cross-border transfers).
@@ -126,7 +90,7 @@ function PiaSentryEn() {
           </tr>
           <tr>
             <th>Person responsible (DPO de fait)</th>
-            <td>Marc Jeanson — marc@marcportal.com</td>
+            <td>Marc Jeanson: marc@marcportal.com</td>
           </tr>
           <tr>
             <th>Operational scope</th>
@@ -223,10 +187,10 @@ function PiaSentryEn() {
       <h4>3.2 What is explicitly excluded</h4>
       <ul>
         <li>
-          <strong>Visitor’s email</strong> — not sent for anyone other than the operator.
+          <strong>Visitor’s email</strong> : not sent for anyone other than the operator.
         </li>
         <li>
-          <strong>URL query strings</strong> — stripped before send. Magic-link tokens, share
+          <strong>URL query strings</strong> : stripped before send. Magic-link tokens, share
           capability IDs, <code>?lang=</code> would all otherwise ride along.
         </li>
         <li>
@@ -240,7 +204,7 @@ function PiaSentryEn() {
           of IP Addresses” toggle is enabled.
         </li>
         <li>
-          <strong>Request bodies</strong> — neither the SDK nor the envelope poster serializes
+          <strong>Request bodies</strong> : neither the SDK nor the envelope poster serializes
           request bodies.
         </li>
         <li>
@@ -255,7 +219,7 @@ function PiaSentryEn() {
       <h3>4. Purposes (Loi 25 art. 8)</h3>
       <p>
         Diagnose and fix software defects that affect Quebec visitors. Without error monitoring,
-        defects surface only when a visitor explicitly reports them — many won’t, and the visitor
+        defects surface only when a visitor explicitly reports them. Many won’t, and the visitor
         suffers a broken experience in silence. Error monitoring is therefore strictly necessary for
         the prestation of the service at the quality level the practice commits to.
       </p>
@@ -294,7 +258,7 @@ function PiaSentryEn() {
           <tr>
             <th>Sensitivity</th>
             <td>
-              Telemetry only. No special categories of personal info (CCQ art. 12 — health, ethnic
+              Telemetry only. No special categories of personal info (CCQ art. 12. Health, ethnic
               origin, etc.) ever touch the error pipeline.
             </td>
           </tr>
@@ -337,7 +301,7 @@ function PiaSentryEn() {
       <h4>6.2 Residual risk: share-capability IDs in URL paths</h4>
       <p>
         Routes like <code>/share/:id</code> carry a 72-bit capability token in the URL path. Loss of
-        the token to Sentry is equivalent to loss of the share URL itself — which the visitor was
+        the token to Sentry is equivalent to loss of the share URL itself. Which the visitor was
         free to send to anyone. <strong>Residual risk: negligible.</strong>
       </p>
 
@@ -426,7 +390,7 @@ function PiaSentryEn() {
 function PiaStripeEn() {
   return (
     <section id="stripe" className="privacy__section">
-      <h2>Privacy Impact Assessment — Stripe integration</h2>
+      <h2>Privacy Impact Assessment: Stripe integration</h2>
       <blockquote>
         <strong>Statute:</strong> Loi 25 (Quebec), art. 3.3 (PIA requirement for new projects
         involving personal info) and art. 17 (cross-border transfers).
@@ -451,7 +415,7 @@ function PiaStripeEn() {
           </tr>
           <tr>
             <th>Person responsible (DPO de fait)</th>
-            <td>Marc Jeanson — marc@marcportal.com</td>
+            <td>Marc Jeanson: marc@marcportal.com</td>
           </tr>
           <tr>
             <th>Operational scope</th>
@@ -475,7 +439,7 @@ function PiaStripeEn() {
         When a visitor clicks <strong>Pay</strong> on <code>/me</code> for an accepted session, the
         marc-portal server creates a Stripe Checkout session via the Stripe REST API and redirects
         the browser to Stripe’s hosted payment page. The visitor enters their card details directly
-        into Stripe’s page — <strong>card data never transits or is stored by marc-portal</strong>.
+        into Stripe’s page: <strong>card data never transits or is stored by marc-portal</strong>.
         After payment, Stripe sends a signed webhook to <code>/api/payments/webhook</code>, which
         updates the local D1 record and emits a confirmation. For the custodian-mode subscription,
         the same flow runs in <code>mode: subscription</code>, and renewals are handled entirely by
@@ -561,7 +525,7 @@ function PiaStripeEn() {
 
       <h4>3.2 What the portal collects via Stripe (but never stores)</h4>
       <p>
-        Stripe collects card data, billing address (if Stripe Tax is enabled —{' '}
+        Stripe collects card data, billing address (if Stripe Tax is enabled:{' '}
         <strong>not enabled</strong> in this project), and any tax-ID the visitor enters in the
         Stripe-hosted Customer Portal. None of these reach the marc-portal server. They live in
         Stripe’s vault under their PCI-DSS Level 1 controls.
@@ -626,7 +590,7 @@ function PiaStripeEn() {
         </tbody>
       </table>
       <p>
-        Visitor’s email is <strong>not</strong> copied from the webhook into the portal DB — it
+        Visitor’s email is <strong>not</strong> copied from the webhook into the portal DB. It
         already lives on the session row. Card details (last4, brand, exp) are present in Stripe’s
         webhook payloads but are explicitly not persisted (PCI scope avoidance).
       </p>
@@ -642,8 +606,8 @@ function PiaStripeEn() {
         </li>
         <li>
           <strong>No client identity in Sentry events.</strong> The webhook handler does not
-          re-throw (it logs + 200s), so its body — which contains visitor email from Stripe — is
-          never captured by Sentry.
+          re-throw (it logs + 200s), so its body (which contains visitor email from Stripe) is never
+          captured by Sentry.
         </li>
       </ul>
 
@@ -671,12 +635,12 @@ function PiaStripeEn() {
         </li>
         <li>
           Card networks (Visa / Mastercard / Amex) still route data internationally as a function of
-          the global payment system — but marc-portal is not the entity making that transfer; the
+          the global payment system, but marc-portal is not the entity making that transfer; the
           bank is.
         </li>
         <li>
           Stripe’s standard processing infrastructure is global (US/EU/etc.), and Stripe performs
-          intra-group transfers — including to US-based affiliates — as part of operating that
+          intra-group transfers (including to US-based affiliates) as part of operating that
           infrastructure. These intra-group transfers are governed by Stripe’s intra-group DPA,
           which we accepted at account onboarding (see §6.3).
         </li>
@@ -685,7 +649,7 @@ function PiaStripeEn() {
         <strong>Conclusion:</strong> The art. 17 risk is best characterized as{' '}
         <strong>substantially mitigated, not fully avoided</strong>. The Canadian primary processing
         entity removes the most direct cross-border transfer; the remaining residual transfers
-        (intra-Stripe US/EU replication) are governed by Stripe’s accepted DPA — the same
+        (intra-Stripe US/EU replication) are governed by Stripe’s accepted DPA. The same
         risk-allocation mechanism every Canadian merchant using Stripe relies on. The processor
         obligations under Loi 25 art. 18 continue to apply via the DPA regardless of routing.
       </p>
@@ -708,7 +672,7 @@ function PiaStripeEn() {
           small-supplier threshold and registration becomes mandatory, this PIA must be re-reviewed.
         </li>
         <li>
-          <strong>Webhook handler returns 200 + logs on failure</strong> — does not re-throw, so
+          <strong>Webhook handler returns 200 + logs on failure</strong> : does not re-throw, so
           Sentry never receives a Stripe webhook body.
         </li>
         <li>
@@ -844,7 +808,7 @@ function PiaStripeEn() {
 function PiaSentryFr() {
   return (
     <section id="sentry" className="privacy__section">
-      <h2>Évaluation des facteurs relatifs à la vie privée — intégration Sentry</h2>
+      <h2>Évaluation des facteurs relatifs à la vie privée, intégration Sentry</h2>
       <blockquote>
         <strong>Loi applicable :</strong> Loi 25 (Québec), art. 3.3 (obligation d’EFVP pour tout
         nouveau projet impliquant des renseignements personnels) et art. 17 (communications hors
@@ -870,7 +834,7 @@ function PiaSentryFr() {
           </tr>
           <tr>
             <th>Personne responsable (RPRP de fait)</th>
-            <td>Marc Jeanson — marc@marcportal.com</td>
+            <td>Marc Jeanson : marc@marcportal.com</td>
           </tr>
           <tr>
             <th>Portée opérationnelle</th>
@@ -968,11 +932,11 @@ function PiaSentryFr() {
       <h4>3.2 Ce qui est explicitement exclu</h4>
       <ul>
         <li>
-          <strong>Le courriel du visiteur</strong> — non transmis pour quiconque autre que
+          <strong>Le courriel du visiteur</strong> : non transmis pour quiconque autre que
           l’opérateur.
         </li>
         <li>
-          <strong>Les chaînes de requête d’URL</strong> — retirées avant l’envoi. Les jetons de lien
+          <strong>Les chaînes de requête d’URL</strong> : retirées avant l’envoi. Les jetons de lien
           magique, les identifiants de capacité de partage et <code>?lang=</code> y voyageraient
           autrement.
         </li>
@@ -987,7 +951,7 @@ function PiaSentryFr() {
           Prevent Storing of IP Addresses » est activée.
         </li>
         <li>
-          <strong>Les corps de requête</strong> — ni le SDK ni l’expéditeur d’enveloppe ne
+          <strong>Les corps de requête</strong> : ni le SDK ni l’expéditeur d’enveloppe ne
           sérialisent de corps de requête.
         </li>
         <li>
@@ -1002,10 +966,10 @@ function PiaSentryFr() {
       <h3>4. Finalités (Loi 25 art. 8)</h3>
       <p>
         Diagnostiquer et corriger les défauts logiciels qui affectent les visiteurs québécois. Sans
-        surveillance d’erreurs, un défaut n’apparaît que lorsqu’un visiteur le signale explicitement
-        — beaucoup ne le feront pas, et le visiteur subit en silence une expérience défectueuse. La
-        surveillance d’erreurs est donc strictement nécessaire à la prestation du service au niveau
-        de qualité auquel la pratique s’engage.
+        surveillance d’erreurs, un défaut n’apparaît que lorsqu’un visiteur le signale
+        explicitement. Beaucoup ne le feront pas, et le visiteur subit en silence une expérience
+        défectueuse. La surveillance d’erreurs est donc strictement nécessaire à la prestation du
+        service au niveau de qualité auquel la pratique s’engage.
       </p>
 
       <h3>5. Évaluation du transfert hors Québec (Loi 25 art. 17)</h3>
@@ -1046,7 +1010,7 @@ function PiaSentryFr() {
             <th>Sensibilité</th>
             <td>
               Télémétrie uniquement. Aucune catégorie particulière de renseignements personnels (CCQ
-              art. 12 — santé, origine ethnique, etc.) ne touche au pipeline d’erreurs.
+              art. 12. Santé, origine ethnique, etc.) ne touche au pipeline d’erreurs.
             </td>
           </tr>
           <tr>
@@ -1067,7 +1031,7 @@ function PiaSentryFr() {
       <ul>
         <li>
           DSN codé en dur dans <code>src/lib/sentry.ts</code> et{' '}
-          <code>functions/_lib/sentry.ts</code> — réduit la surface d’attaque liée aux variables
+          <code>functions/_lib/sentry.ts</code> : réduit la surface d’attaque liée aux variables
           d’environnement.
         </li>
         <li>
@@ -1091,7 +1055,7 @@ function PiaSentryFr() {
       <p>
         Les routes comme <code>/share/:id</code> portent un jeton de capacité de 72 bits dans le
         chemin de l’URL. La perte du jeton vers Sentry équivaut à la perte de l’URL de partage
-        elle-même — que le visiteur était libre d’envoyer à qui il voulait.{' '}
+        elle-même. Que le visiteur était libre d’envoyer à qui il voulait.{' '}
         <strong>Risque résiduel : négligeable.</strong>
       </p>
 
@@ -1184,7 +1148,7 @@ function PiaSentryFr() {
 function PiaStripeFr() {
   return (
     <section id="stripe" className="privacy__section">
-      <h2>Évaluation des facteurs relatifs à la vie privée — intégration Stripe</h2>
+      <h2>Évaluation des facteurs relatifs à la vie privée, intégration Stripe</h2>
       <blockquote>
         <strong>Loi applicable :</strong> Loi 25 (Québec), art. 3.3 (obligation d’EFVP pour tout
         nouveau projet impliquant des renseignements personnels) et art. 17 (communications hors
@@ -1211,7 +1175,7 @@ function PiaStripeFr() {
           </tr>
           <tr>
             <th>Personne responsable (RPRP de fait)</th>
-            <td>Marc Jeanson — marc@marcportal.com</td>
+            <td>Marc Jeanson : marc@marcportal.com</td>
           </tr>
           <tr>
             <th>Portée opérationnelle</th>
@@ -1235,7 +1199,7 @@ function PiaStripeFr() {
         Lorsqu’un visiteur clique sur <strong>Payer</strong> sur <code>/me</code> pour une session
         acceptée, le serveur marc-portal crée une session Stripe Checkout via l’API REST Stripe et
         redirige le navigateur vers la page de paiement hébergée par Stripe. Le visiteur saisit ses
-        renseignements de carte directement dans la page Stripe —{' '}
+        renseignements de carte directement dans la page Stripe :{' '}
         <strong>aucune donnée de carte ne transite ni n’est stockée par marc-portal</strong>. Après
         le paiement, Stripe envoie un webhook signé à <code>/api/payments/webhook</code>, qui met à
         jour l’entrée D1 locale et émet une confirmation. Pour l’abonnement en mode dépositaire, le
@@ -1322,7 +1286,7 @@ function PiaStripeFr() {
 
       <h4>3.2 Ce que le portail collecte via Stripe (mais ne stocke jamais)</h4>
       <p>
-        Stripe collecte les données de carte, l’adresse de facturation (si Stripe Tax est activé —{' '}
+        Stripe collecte les données de carte, l’adresse de facturation (si Stripe Tax est activé :{' '}
         <strong>non activé</strong> dans ce projet), et tout numéro fiscal saisi par le visiteur
         dans le Customer Portal hébergé par Stripe. Rien de tout cela n’atteint le serveur
         marc-portal. Ces éléments vivent dans le coffre Stripe, sous leurs contrôles PCI-DSS de
@@ -1389,7 +1353,7 @@ function PiaStripeFr() {
       </table>
       <p>
         Le courriel du visiteur n’est <strong>pas</strong> copié depuis le webhook vers la base du
-        portail — il vit déjà sur la rangée de session. Les détails de carte (last4, marque, exp.)
+        portail. Il vit déjà sur la rangée de session. Les détails de carte (last4, marque, exp.)
         sont présents dans les charges utiles webhook de Stripe, mais explicitement non persistés
         (évitement du périmètre PCI).
       </p>
@@ -1405,8 +1369,8 @@ function PiaStripeFr() {
         </li>
         <li>
           <strong>Aucune identité de client dans les événements Sentry.</strong> Le gestionnaire de
-          webhook ne lève pas d’exception (il consigne + répond 200), donc son corps — qui contient
-          le courriel du visiteur en provenance de Stripe — n’est jamais capté par Sentry.
+          webhook ne lève pas d’exception (il consigne + répond 200), donc son corps (qui contient
+          le courriel du visiteur en provenance de Stripe) n’est jamais capté par Sentry.
         </li>
       </ul>
 
@@ -1436,12 +1400,12 @@ function PiaStripeFr() {
         </li>
         <li>
           Les réseaux de cartes (Visa / Mastercard / Amex) acheminent toujours les données à
-          l’international, par construction du système de paiement mondial — mais marc-portal n’est
+          l’international, par construction du système de paiement mondial, mais marc-portal n’est
           pas l’entité qui effectue ce transfert ; c’est la banque.
         </li>
         <li>
           L’infrastructure standard de traitement de Stripe est mondiale (É.-U./UE/etc.) et Stripe
-          effectue des transferts intragroupes — y compris vers ses affiliés états-uniens — dans le
+          effectue des transferts intragroupes (y compris vers ses affiliés états-uniens) dans le
           cadre de l’exploitation de cette infrastructure. Ces transferts intragroupes sont encadrés
           par le DPA intragroupe de Stripe, accepté lors de l’ouverture du compte (voir §6.3).
         </li>
@@ -1451,7 +1415,7 @@ function PiaStripeFr() {
         <strong>substantiellement atténué, sans être totalement évité</strong>. L’entité de
         traitement principale canadienne supprime le transfert transfrontalier le plus direct ; les
         transferts résiduels (réplication intra-Stripe É.-U./UE) sont encadrés par le DPA accepté
-        avec Stripe — le même mécanisme d’allocation de risque sur lequel s’appuie chaque marchand
+        avec Stripe. Le même mécanisme d’allocation de risque sur lequel s’appuie chaque marchand
         canadien utilisant Stripe. Les obligations du processeur prévues à la Loi 25 art. 18
         continuent de s’appliquer via le DPA, peu importe l’acheminement.
       </p>
@@ -1476,7 +1440,7 @@ function PiaStripeFr() {
           obligatoire, cette EFVP devra être révisée.
         </li>
         <li>
-          <strong>Le gestionnaire de webhook répond 200 et consigne en cas d’échec</strong> — il ne
+          <strong>Le gestionnaire de webhook répond 200 et consigne en cas d’échec</strong> : il ne
           lève pas d’exception, donc Sentry ne reçoit jamais un corps de webhook Stripe.
         </li>
         <li>

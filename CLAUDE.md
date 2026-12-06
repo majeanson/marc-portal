@@ -177,21 +177,18 @@ and predictable redirects. Don't try to collapse it.
 - **Cold path lazy:** everything else (operator surfaces, demos,
   authenticated pages). Adding a new public marketing page? Lazy by default.
 
-### i18n — three patterns, pick by rule
+### i18n: all visitor text in `src/i18n.ts`
 
-Documented in detail at the top of `src/i18n.ts`. TL;DR:
+Every string a visitor, client or admin reads goes in the `FR` and `EN`
+objects of `src/i18n.ts` and is read with `DICT[lang].section`; `typeof FR`
+is the compile-time parity contract. Decided 2026-12-06 so one file holds
+all copy and `npm run lint:copy` can check it (see `VOICE.md`).
 
-1. **`DICT[lang].section`** (in `src/i18n.ts`) — for shared chrome and the
-   long marketing copy. `typeof FR` is the compile-time parity contract.
-2. **Inline `const COPY = { fr, en } as const`** at the top of one
-   component — for operator-only surfaces (Privacy, Pia, Handoff, Map,
-   AdminHub, AdminRunbook). Avoids bulking up `i18n.ts` with strings
-   nothing else uses.
-3. **`Bi { fr; en }` on data items** — for lists of bilingual records
-   (`trackA.ts`, `trackB.ts`, map nodes/groups).
-
-**Anti-patterns:** inline ternaries (`{lang === 'fr' ? '…' : '…'}`),
-mixing patterns in one file.
+UI text never goes in a component `COPY` object or an inline
+`lang === 'fr' ? … : …`. Three kinds of text stay in place, and the lint reads
+them there: bilingual data records (`{ fr, en }`, `bi()` on the map), server
+and email text in `functions/` (lang/`isEn` ternaries), and the PIA's JSX.
+`VOICE.md` lists them. Ternaries on URLs and routes are fine.
 
 ### Styling
 Single `src/styles.css`, design-token-driven. Day palette =
@@ -287,7 +284,9 @@ working. New optional bindings should:
 ## House voice — copy
 
 This site sells a *human* solo Québécois dev. Copy that pattern-matches
-ChatGPT undercuts the pitch directly. Two layers to internalize: the FR
+ChatGPT undercuts the pitch directly. The mechanical rules below are
+enforced by `npm run lint:copy` (Vale, CI); `VOICE.md` has the rule list
+and what a lint can't catch. Two layers to internalize: the FR
 register, and the anti-AI tells (which apply to both languages).
 
 ### FR is Québécois, not France
@@ -332,11 +331,9 @@ visual treatments.
 
 **Banned by default — needs an explicit reason if you reach for one:**
 
-- **Em-dash density.** One " — " in a paragraph is fine. Setting off a
-  clause this way in every UI string is the tell. Prefer periods, colons,
-  subordination, parentheses, conjunctions. Commit
-  `style(copy): replace em-dashes with lighter punctuation in i18n` is the
-  precedent.
+- **Em dashes: none** in visitor text or emails (decided 2026-12-06,
+  enforced by the lint). Use a period, colon, comma or parentheses. An
+  unspaced en dash in a range (`1–4`) is fine; code comments are exempt.
 - **Negation-anaphora.** "Pas un X. Pas un Y. Un Z." / "Not X. Not Y. A Z."
   reads as a chatbot crescendo. Dissolve into one real sentence with
   texture.

@@ -1,17 +1,18 @@
+import { DICT } from '../../i18n'
+import type { Copy } from '../../i18n'
 import type { Lang } from '../../i18n'
 import type { SessionTier } from '../../lib/sessionsApi'
 import { formatCadCents } from '../../lib/format'
 import { TIER_TOTAL_CENTS } from '../../lib/pricing'
 
-const COPY = {
-  fr: { label: 'Tier de la session', free: 'gratuit', quoted: 'sur devis', clear: 'Aucun' },
-  en: { label: 'Session tier', free: 'free', quoted: 'quoted', clear: 'None' },
-} as const
-
 /** "T2 · 1 800 $" — the tier price comes from the canonical ladder
  *  (lib/pricing) through the shared formatter, so the strip can't drift from
  *  the public pricing or its number formatting. T0 is free, T4 is quoted. */
-function tierLabel(n: SessionTier, lang: Lang, t: (typeof COPY)[Lang]): string {
+function tierLabel(
+  n: SessionTier,
+  lang: Lang,
+  t: { fr: Copy['sessionTierStrip']; en: Copy['sessionTierStrip'] }[Lang],
+): string {
   if (n === 1 || n === 2 || n === 3) return `T${n} · ${formatCadCents(TIER_TOTAL_CENTS[n], lang)}`
   if (n === 4) return `T4 · ${t.quoted}`
   return `T0 · ${t.free}`
@@ -44,7 +45,7 @@ export function SessionTierStrip({
    *  PATCHes back to back. */
   busy?: boolean
 }) {
-  const t = COPY[lang]
+  const t = DICT[lang].sessionTierStrip
   return (
     <ol className="intake__progress session-strip" aria-label={t.label} role="group">
       {TIERS.map((n) => {

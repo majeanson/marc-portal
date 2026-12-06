@@ -21,6 +21,7 @@
  * browser's print dialog.
  */
 
+import { DICT } from '../i18n'
 import { useMemo } from 'react'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
@@ -28,114 +29,8 @@ import { Footer } from '../components/Footer'
 import { PageMast } from '../components/PageMast'
 import { SectionEyebrow } from '../components/SectionEyebrow'
 import { PAGE_FEATURE } from '../lib/features'
-import { PAGE_FOLIOS } from '../lib/folios'
 import { readVisits, type VisitEntry } from '../lib/visitTracker'
 import { usePageMeta } from '../lib/usePageMeta'
-
-const COPY = {
-  fr: {
-    pageTitle: 'Ton passage — Marc',
-    metaDescription:
-      'Reçu de ton passage sur marcportal — ce que les cookies, le stockage local et les pages parcourues révèlent de ta visite. Aucun envoi serveur.',
-    eyebrow: 'loi 25 · ton passage en papier',
-    title: 'Ton passage',
-    folio: `№ ${PAGE_FOLIOS.passage} — ton passage`,
-    stampLabel: 'REÇU',
-    stampSub: 'AUCUN MONTANT DÛ',
-    lead: 'Un reçu, comme au resto : voici ce que ton onglet sait de ta visite, en clair. Tu peux l’imprimer, le sauvegarder, ou simplement le lire et fermer l’onglet. Rien ici n’est envoyé à un serveur — tout est lu dans ton navigateur.',
-    printCta: 'Imprimer le reçu',
-    receiptHeader: 'Café Marc-Portal · Notre-Dame-de-Grâce, Québec',
-    receiptDate: (d: string) => `Date : ${d}`,
-    receiptVisit: (n: number) => `Passages dans cet onglet : ${n}`,
-    cookiesHeading: 'Cookies servis à table',
-    cookiesEmpty: 'Aucun cookie servi pour le moment — tu n’as pas encore demandé l’addition.',
-    cookieDescriptions: {
-      mp_session: 'Te reconnaît quand tu reviens (signé, HttpOnly, 7 jours).',
-      mp_csrf: 'Anti-falsification de formulaire (lisible par le site, par session).',
-      mp_lang: 'Ta langue préférée (30 jours).',
-      mp_en_nudge_dismissed:
-        'Reliquat de l’ancienne bannière anglaise (retirée en octobre 2026). Plus rien ne le lit.',
-    } as Record<string, string>,
-    cookieGeneric: 'Cookie d’usage interne au portail.',
-    localStorageHeading: 'Mémo gardé dans ton navigateur',
-    localStorageEmpty: 'Aucune note locale — ton navigateur ne garde rien de ce portail.',
-    visitsHeading: 'Pages parcourues (dans cet onglet)',
-    visitsEmpty:
-      'Aucune page enregistrée — soit tu viens d’arriver, soit ton navigateur bloque le stockage de session.',
-    visitsDwell: (ms: number) => formatDwellFr(ms),
-    visitsActive: 'page courante',
-    apisHeading: 'Demandes en cuisine (API)',
-    apisBody:
-      'Le portail appelle quelques routes publiques au chargement : /api/capacity (combien je peux prendre), /api/public/projects (la galerie), /api/public/vouches (les témoignages), /api/tenant (qui héberge cette page). Aucune analytique. Aucun pixel. Aucun suivi tiers.',
-    thirdHeading: 'Tiers parties sollicitées',
-    thirdBody:
-      'Par défaut, aucune. Le journal d’erreurs Sentry s’active uniquement si quelque chose se brise pendant ta visite — et même là, ton courriel ou tes messages ne sont pas envoyés. Plus de détails dans la',
-    thirdLink: 'fiche PIA',
-    totalLine: 'Total : 0,00 $ · Merci de ton passage.',
-    backHome: '← Retour à l’accueil',
-    relatedHeading: 'Pour aller plus loin',
-    relatedDossier: 'Ce que je détiens vraiment sur toi (le carnet) →',
-    relatedPrivacy: 'La politique de confidentialité (la version légale) ↗',
-    relatedPia: 'Comment je protège tes données (la fiche PIA) ↗',
-  },
-  en: {
-    pageTitle: 'Your visit — Marc',
-    metaDescription:
-      'A receipt of your visit to marcportal — what cookies, local storage, and the pages you walked through say about it. Nothing leaves your browser.',
-    eyebrow: 'bill 25 · your visit on paper',
-    title: 'Your visit',
-    folio: `№ ${PAGE_FOLIOS.passage} — your visit`,
-    stampLabel: 'RECEIPT',
-    stampSub: 'NOTHING DUE',
-    lead: "A receipt, the way a café gives you one: here's what your tab knows about this visit, in plain words. Print it, save it, or just read it and close the tab. Nothing on this page is sent to a server — every detail is read from your own browser.",
-    printCta: 'Print the receipt',
-    receiptHeader: 'Café Marc-Portal · Notre-Dame-de-Grâce, Québec',
-    receiptDate: (d: string) => `Date: ${d}`,
-    receiptVisit: (n: number) => `Hops in this tab: ${n}`,
-    cookiesHeading: 'Cookies served at the table',
-    cookiesEmpty: 'No cookie served yet — you haven’t asked for the bill.',
-    cookieDescriptions: {
-      mp_session: 'Recognises you on return (signed, HttpOnly, 7 days).',
-      mp_csrf: 'Form-forgery guard (site-readable, per session).',
-      mp_lang: 'Your preferred language (30 days).',
-      mp_en_nudge_dismissed:
-        'Leftover from the old English banner (retired October 2026). Nothing reads it anymore.',
-    } as Record<string, string>,
-    cookieGeneric: 'Portal-internal cookie.',
-    localStorageHeading: 'Notes kept in your browser',
-    localStorageEmpty: 'No local notes — your browser is keeping nothing from this portal.',
-    visitsHeading: 'Pages walked through (in this tab)',
-    visitsEmpty:
-      'No pages recorded yet — either you just arrived, or your browser blocks session storage.',
-    visitsDwell: (ms: number) => formatDwellEn(ms),
-    visitsActive: 'current page',
-    apisHeading: 'Orders sent to the kitchen (APIs)',
-    apisBody:
-      'The portal calls a handful of public routes on load: /api/capacity (how much I can take), /api/public/projects (the gallery), /api/public/vouches (the testimonials), /api/tenant (who hosts this page). No analytics. No pixel. No third-party tracking.',
-    thirdHeading: 'Third parties contacted',
-    thirdBody:
-      'By default, none. The Sentry error log only fires if something breaks during your visit — and even then, your email and messages aren’t sent. More in the',
-    thirdLink: 'PIA record',
-    totalLine: 'Total: $0.00 · Thanks for stopping by.',
-    backHome: '← Back to the home',
-    relatedHeading: 'Keep reading',
-    relatedDossier: 'What I actually hold about you (the ledger) →',
-    relatedPrivacy: 'The privacy policy (legal version) ↗',
-    relatedPia: 'How I protect your data (PIA record) ↗',
-  },
-} as const
-
-function formatDwellFr(ms: number): string {
-  const s = Math.round(ms / 1000)
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  const rs = s % 60
-  return rs ? `${m}m ${rs}s` : `${m}m`
-}
-
-function formatDwellEn(ms: number): string {
-  return formatDwellFr(ms) // same format works in both
-}
 
 interface MpCookie {
   name: string
@@ -204,7 +99,7 @@ function formatReceiptDate(lang: Lang, d: Date): string {
 }
 
 export function Passage({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].passage
   const langPrefix = lang === 'en' ? '/en' : ''
   const piaHref = lang === 'fr' ? '/pia' : '/en/pia'
   const privacyHref = lang === 'fr' ? '/confidentialite' : '/en/privacy'

@@ -25,7 +25,7 @@ export function RouteError() {
   const isNotFound = isRouteErrorResponse(err) && err.status === 404
   const t = DICT[lang][isNotFound ? 'notFound' : 'errorBoundary']
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     if (isNotFound) return

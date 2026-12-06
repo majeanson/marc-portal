@@ -39,19 +39,19 @@ const TREMBLAY_LANDSCAPING: Engagement = {
   client: 'Tremblay Paysagement (composite)',
   primaryLang: 'fr',
   title: {
-    fr: 'Tremblay Paysagement — suivi des 40 clients sans Excel cassé',
-    en: 'Tremblay Landscaping — 40-client tracking without the broken Excel',
+    fr: 'Tremblay Paysagement : suivi des 40 clients sans Excel cassé',
+    en: 'Tremblay Landscaping: 40-client tracking without the broken Excel',
   },
   problem: {
-    fr: 'Marie suit 40 clients avec un Excel partagé entre son conjoint et elle. Trois fois par mois, elle oublie de facturer un déneigement et perd ~$3000/an. Elle ne veut pas une nouvelle app — elle veut que la prochaine visite chez Lavoie déclenche automatiquement la facture.',
-    en: "Marie tracks 40 clients in an Excel shared between her and her partner. Three times a month she forgets to invoice a snow-clearing job and loses ~$3000/yr. She doesn't want another app — she wants the next visit at Lavoie's place to auto-trigger an invoice.",
+    fr: 'Marie suit 40 clients avec un Excel partagé entre son conjoint et elle. Trois fois par mois, elle oublie de facturer un déneigement et perd ~$3000/an. Elle ne veut pas une nouvelle app. Elle veut que la prochaine visite chez Lavoie déclenche automatiquement la facture.',
+    en: "Marie tracks 40 clients in an Excel shared between her and her partner. Three times a month she forgets to invoice a snow-clearing job and loses ~$3000/yr. She doesn't want another app. She wants the next visit at Lavoie's place to auto-trigger an invoice.",
   },
   tier: 'Tier 2',
   startedDate: '2026-04-22',
   livePreviewUrl: null,
   livePreviewNote: {
-    fr: "Aperçu déployable au jour 5 — Marie peut poker l'outil avant qu'il soit fini.",
-    en: 'Deployable preview at day 5 — Marie can poke the tool before it ships.',
+    fr: "Aperçu déployable au jour 5. Marie peut poker l'outil avant qu'il soit fini.",
+    en: 'Deployable preview at day 5. Marie can poke the tool before it ships.',
   },
   stages: [
     { stage: 'triage', date: '2026-04-22', completed: true },
@@ -97,8 +97,8 @@ const TREMBLAY_LANDSCAPING: Engagement = {
       type: 'update',
       author: 'client',
       body: {
-        fr: "Go. Et merci de pas vouloir me vendre un portail client — j'aurais dit non de toute façon.",
-        en: 'Go. And thanks for not trying to sell me a client portal — I would have said no anyway.',
+        fr: "Go. Et merci de pas vouloir me vendre un portail client. J'aurais dit non de toute façon.",
+        en: 'Go. And thanks for not trying to sell me a client portal. I would have said no anyway.',
       },
     },
     {
@@ -117,8 +117,8 @@ const TREMBLAY_LANDSCAPING: Engagement = {
       type: 'question',
       author: 'marc',
       body: {
-        fr: "Question pour le déclencheur — quand tu dis 'visite faite', c'est toi qui coches dans une liste, ou ton conjoint aussi peut le faire? J'avais supposé toi seulement.",
-        en: "Question on the trigger — when you say 'visit done,' is it you who checks it off, or can your partner too? I assumed only you.",
+        fr: "Question pour le déclencheur : quand tu dis 'visite faite', c'est toi qui coches dans une liste, ou ton conjoint aussi peut le faire? J'avais supposé toi seulement.",
+        en: "Question on the trigger: when you say 'visit done,' is it you who checks it off, or can your partner too? I assumed only you.",
       },
     },
     {
@@ -137,8 +137,8 @@ const TREMBLAY_LANDSCAPING: Engagement = {
       type: 'decision',
       author: 'marc',
       body: {
-        fr: "Compris — j'ajoute deux comptes (toi + ton conjoint) avec accès partagé. Aucun coût additionnel, c'était dans le scope original.",
-        en: 'Understood — adding two accounts (you + partner) with shared access. No additional cost, that was within original scope.',
+        fr: "Compris : j'ajoute deux comptes (toi + ton conjoint) avec accès partagé. Aucun coût additionnel, c'était dans le scope original.",
+        en: 'Understood: adding two accounts (you + partner) with shared access. No additional cost, that was within original scope.',
       },
     },
   ],

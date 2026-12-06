@@ -123,22 +123,22 @@ describe('buildInstallmentPlan — community ON', () => {
 
 describe('installmentLabel', () => {
   it('Tier 1 single-leg, FR + EN, default (no community)', () => {
-    expect(installmentLabel(1, 1, 1, 'fr')).toBe('Tier 1 — projet')
-    expect(installmentLabel(1, 1, 1, 'en')).toBe('Tier 1 — project')
+    expect(installmentLabel(1, 1, 1, 'fr')).toBe('Tier 1 · projet')
+    expect(installmentLabel(1, 1, 1, 'en')).toBe('Tier 1 · project')
   })
 
   it('Tier 2 multi-leg, FR + EN', () => {
-    expect(installmentLabel(2, 1, 2, 'fr')).toBe('Tier 2 — versement 1/2')
-    expect(installmentLabel(2, 2, 2, 'en')).toBe('Tier 2 — installment 2/2')
+    expect(installmentLabel(2, 1, 2, 'fr')).toBe('Tier 2 · versement 1/2')
+    expect(installmentLabel(2, 2, 2, 'en')).toBe('Tier 2 · installment 2/2')
   })
 
   it('community suffix appends in both languages', () => {
     expect(installmentLabel(2, 1, 2, 'fr', true)).toBe(
-      'Tier 2 — versement 1/2 — tarif communautaire',
+      'Tier 2 · versement 1/2 · tarif communautaire',
     )
-    expect(installmentLabel(2, 2, 2, 'en', true)).toBe('Tier 2 — installment 2/2 — community rate')
-    expect(installmentLabel(1, 1, 1, 'fr', true)).toBe('Tier 1 — projet — tarif communautaire')
-    expect(installmentLabel(1, 1, 1, 'en', true)).toBe('Tier 1 — project — community rate')
+    expect(installmentLabel(2, 2, 2, 'en', true)).toBe('Tier 2 · installment 2/2 · community rate')
+    expect(installmentLabel(1, 1, 1, 'fr', true)).toBe('Tier 1 · projet · tarif communautaire')
+    expect(installmentLabel(1, 1, 1, 'en', true)).toBe('Tier 1 · project · community rate')
   })
 })
 

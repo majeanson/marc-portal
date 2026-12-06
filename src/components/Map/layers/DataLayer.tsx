@@ -10,6 +10,7 @@
  * by ordering (Pages above Endpoints above Tables above Services).
  */
 
+import { DICT } from '../../../i18n'
 import { useMemo } from 'react'
 import type { Lang } from '../../../i18n'
 import type { MapData, MapNode } from '../../../lib/map/types'
@@ -23,19 +24,8 @@ interface Props {
   lang: Lang
 }
 
-const COPY = {
-  fr: {
-    mapLabel: 'Flux de données',
-    listLabel: 'Flux de données (liste)',
-  },
-  en: {
-    mapLabel: 'Data flow map',
-    listLabel: 'Data flow map (list)',
-  },
-} as const
-
 export function DataLayer({ data, lang }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].dataLayer
   const layout = useMemo(() => layoutData(data), [data])
 
   // Mobile card-stack data: walk the four data-layer column groups in

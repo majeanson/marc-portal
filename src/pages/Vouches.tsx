@@ -24,7 +24,7 @@ export function Vouches({ lang }: { lang: Lang }) {
   const [vouches, setVouches] = useState<PublicVouch[] | null>(null)
   const [error, setError] = useState(false)
 
-  usePageMeta({ title: `${t.pageTitle} — Marc`, lang })
+  usePageMeta({ title: t.pageTitle, lang })
 
   // Hoisted so the error state's retry button re-runs the same fetch.
   const load = useCallback(() => {

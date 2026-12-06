@@ -40,7 +40,7 @@ export function Pricing({ lang }: { lang: Lang }) {
           <h2 className="section__display">{t.title}</h2>
           <p className="section__lead">{t.body}</p>
           <p className="tier__asof mono">
-            {HOME_FOLIOS.pricing} — {t.asOf}
+            {HOME_FOLIOS.pricing} · {t.asOf}
           </p>
         </header>
         <ol className="tiers tiers--menu">

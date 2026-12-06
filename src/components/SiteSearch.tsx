@@ -15,6 +15,7 @@
  * it. Closed by default — it adds nothing to the page at rest.
  */
 
+import { DICT } from '../i18n'
 import {
   useCallback,
   useEffect,
@@ -29,49 +30,6 @@ import type { Lang } from '../i18n'
 import { useAuth } from '../lib/authContext'
 import { runSearch, type SearchResult } from '../lib/search/search'
 import type { NodeKind } from '../lib/map/types'
-
-const COPY = {
-  fr: {
-    triggerLabel: 'Rechercher dans le site',
-    placeholder: 'Cherche une page, une section, un service…',
-    dialogLabel: 'Recherche',
-    suggested: 'Pour commencer',
-    matches: 'Résultats',
-    onMap: 'sur la carte ↗',
-    close: 'fermer',
-    hint: '↑↓ naviguer · ↵ ouvrir · ⌘↵ voir sur la carte · échap fermer',
-    empty: (q: string) => `Rien trouvé pour « ${q} ».`,
-    kinds: {
-      page: 'page',
-      section: 'section',
-      service: 'service',
-      endpoint: 'API',
-      table: 'donnée',
-      binding: 'config',
-      'admin-tile': 'admin',
-    } as Record<NodeKind, string>,
-  },
-  en: {
-    triggerLabel: 'Search the site',
-    placeholder: 'Find a page, a section, a service…',
-    dialogLabel: 'Search',
-    suggested: 'Start here',
-    matches: 'Results',
-    onMap: 'on the map ↗',
-    close: 'close',
-    hint: '↑↓ move · ↵ open · ⌘↵ see on the map · esc close',
-    empty: (q: string) => `Nothing found for “${q}”.`,
-    kinds: {
-      page: 'page',
-      section: 'section',
-      service: 'service',
-      endpoint: 'API',
-      table: 'data',
-      binding: 'config',
-      'admin-tile': 'admin',
-    } as Record<NodeKind, string>,
-  },
-} as const
 
 /** Which atlas layer best shows a node of this kind. */
 function mapLayerFor(kind: NodeKind): string {
@@ -111,7 +69,7 @@ function SearchGlyph() {
 }
 
 export function SiteSearch({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].siteSearch
   const { isAdmin } = useAuth()
   const navigate = useNavigate()
 

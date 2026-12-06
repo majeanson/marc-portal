@@ -16,6 +16,7 @@
  * No runtime API call — the manifest is static at deploy time.
  */
 
+import { DICT } from '../i18n'
 import { useState } from 'react'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
@@ -25,7 +26,6 @@ import { PageMast } from '../components/PageMast'
 import { Scorecard } from '../components/Scorecard'
 import manifest from '../data/lac-features.json'
 import { formatDate } from '../lib/format'
-import { PAGE_FOLIOS } from '../lib/folios'
 import { usePageMeta } from '../lib/usePageMeta'
 
 interface Decision {
@@ -66,87 +66,6 @@ interface Manifest {
   generatedAt: string
 }
 
-const COPY = {
-  fr: {
-    pageTitle: 'Sous le capot — Marc',
-    folio: `№ ${PAGE_FOLIOS.meta} — sous le capot`,
-    stampLabel: 'MÉTA',
-    stampSub: 'SOUS · LE · CAPOT',
-    metaDescription:
-      'Le portail marc.portal documenté par lui-même : chaque fonctionnalité, son problème, ses décisions.',
-    backHome: "← Retour à l'accueil",
-    eyebrow: 'méta · le portail, raconté par lui-même',
-    title: 'Sous le capot',
-    lead: "Ce portail se documente lui-même. Chaque fonctionnalité ci-dessous est décrite à partir de ce que le code fait vraiment, et la description est rangée juste à côté de ce code. C'est ce qui me permet de te dire « oui c'est solide » sans avoir à le prouver à chaque fois.",
-    leadSecond:
-      "Clique une carte pour l'ouvrir : le problème, comment c'est bâti, les décisions prises, les limites connues. La date à droite est la dernière transition d'état — vert sous 90 jours, jaune entre 90 et 180, ambre au-delà.",
-    countLabel: (n: number) => `${n} fonctionnalité${n === 1 ? '' : 's'}`,
-    asOf: (iso: string) => `Manifeste généré le ${formatDate(iso, 'fr')}.`,
-    decisionsLabel: (n: number) => `${n} décision${n === 1 ? '' : 's'}`,
-    toggleLabel: 'détails',
-    sectionProblem: 'Le problème',
-    sectionAnalysis: "Comment c'est bâti",
-    sectionDecisions: 'Décisions prises',
-    decisionWhy: 'Pourquoi',
-    decisionReco: 'Ce qu’on en retient',
-    decisionAlt: 'Autres pistes considérées',
-    sectionCriteria: 'Critères de réussite',
-    sectionLimits: 'Limites connues',
-    sectionHistory: 'Historique des états',
-    inCode: 'Dans le code',
-    liveLabel: 'voir en direct →',
-    freshFresh: 'frais',
-    freshWarm: 'tiède',
-    freshStale: 'à revoir',
-    journeyCta: 'Voir le parcours complet (les 12 étapes) →',
-    statusLabels: {
-      active: 'actif',
-      draft: 'brouillon',
-      frozen: 'figé',
-      rejected: 'rejeté',
-    } as Record<string, string>,
-  },
-  en: {
-    pageTitle: 'Under the hood — Marc',
-    folio: `№ ${PAGE_FOLIOS.meta} — under the hood`,
-    stampLabel: 'META',
-    stampSub: 'UNDER · THE · HOOD',
-    metaDescription:
-      'The marc.portal site documented in its own format: every feature, its problem, its decisions.',
-    backHome: '← Back home',
-    eyebrow: 'meta · the portal, in its own words',
-    title: 'Under the hood',
-    lead: 'This portal documents itself. Each feature below is described from what the code actually does, and the description is kept right next to that code. That\'s what lets me say "yes it\'s solid" without having to prove it from scratch each time.',
-    leadSecond:
-      "Click a card to open it: the problem, how it's built, the decisions taken, the known limitations. The date on the right is the last status transition — green within 90 days, yellow between 90 and 180, amber beyond.",
-    countLabel: (n: number) => `${n} feature${n === 1 ? '' : 's'}`,
-    asOf: (iso: string) => `Manifest generated on ${formatDate(iso, 'en')}.`,
-    decisionsLabel: (n: number) => `${n} decision${n === 1 ? '' : 's'}`,
-    toggleLabel: 'details',
-    sectionProblem: 'The problem',
-    sectionAnalysis: "How it's built",
-    sectionDecisions: 'Decisions taken',
-    decisionWhy: 'Why',
-    decisionReco: 'What we keep from it',
-    decisionAlt: 'Other options considered',
-    sectionCriteria: 'Success criteria',
-    sectionLimits: 'Known limitations',
-    sectionHistory: 'Status history',
-    inCode: 'In the code',
-    liveLabel: 'see it live →',
-    freshFresh: 'fresh',
-    freshWarm: 'warm',
-    freshStale: 'stale',
-    journeyCta: 'See the full journey (all 12 steps) →',
-    statusLabels: {
-      active: 'active',
-      draft: 'draft',
-      frozen: 'frozen',
-      rejected: 'rejected',
-    } as Record<string, string>,
-  },
-} as const
-
 const NINETY_DAYS_MS = 90 * 24 * 3600 * 1000
 const ONE_EIGHTY_DAYS_MS = 180 * 24 * 3600 * 1000
 const PROBLEM_SNIPPET = 240 // chars shown collapsed; full text shows on expand
@@ -178,7 +97,7 @@ function criteriaLines(raw: string): string[] {
 }
 
 export function Meta({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].meta
   const m = manifest as Manifest
 
   usePageMeta({ title: t.pageTitle, description: t.metaDescription, lang })

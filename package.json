@@ -18,6 +18,7 @@
     "typecheck": "node --max-old-space-size=8192 node_modules/typescript/bin/tsc -b --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:copy": "node scripts/copy-lint.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lac-lint": "lac lint || echo 'skipping lac-lint (lac CLI not installed globally)'",

@@ -6,6 +6,8 @@
  * client-side. No new endpoint needed.
  */
 
+import { DICT } from '../i18n'
+import type { Copy } from '../i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -18,67 +20,6 @@ import { formatDate, formatCadCents } from '../lib/format'
 import { CUSTODIAN_CENTS } from '../lib/pricing'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
-
-const COPY = {
-  fr: {
-    eyebrow: 'admin',
-    title: 'Dépositaires',
-    intro:
-      'Tous les abonnements « Je m’en occupe », groupés par état. La logique de bascule (renouvellement, échec carte, annulation) est gérée par Stripe — ce tableau lit l’état mis à jour par les webhooks. La dernière section liste les visiteurs qui ont explicitement coché « Tout à toi » à la livraison (opt-out du dépositaire).',
-    loading: 'Chargement…',
-    loadError: 'Impossible de charger les dépositaires. Réessaie.',
-    retry: 'Réessayer',
-    forbidden: 'Réservé à l’admin.',
-    backToInbox: '← Retour à l’inbox',
-    sectionActive: 'Actifs',
-    sectionPastDue: 'Paiement en retard',
-    sectionEnded: 'Abonnement terminé',
-    sectionAllYours: '« Tout à toi » confirmé',
-    sectionEmpty: 'Aucun.',
-    countLabel: (n: number) => `${n} session${n === 1 ? '' : 's'}`,
-    mrrLabel: 'MRR équivalent',
-    mrrNote: (w: number, c: number) => `(${w} Watch · ${c} Care ÷ 12)`,
-    untitled: 'Session sans intake',
-    open: 'Ouvrir →',
-    ackedOnLabel: 'confirmé le',
-    statusLabels: {
-      active: 'actif',
-      past_due: 'en retard',
-      canceled: 'annulé',
-      switched_to_tout_a_toi: 'basculé Tout à toi',
-      all_yours_acked: 'opt-out confirmé',
-    } as const,
-  },
-  en: {
-    eyebrow: 'admin',
-    title: 'Custodians',
-    intro:
-      'Every "I handle it" subscription, grouped by state. The transition logic (renewal, card failure, cancellation) lives in Stripe — this board reads the state the webhooks keep updated. The last section lists visitors who explicitly ticked "All yours" at delivery (custodian opt-out).',
-    loading: 'Loading…',
-    loadError: 'Could not load custodians. Try again.',
-    retry: 'Retry',
-    forbidden: 'Admin only.',
-    backToInbox: '← Back to inbox',
-    sectionActive: 'Active',
-    sectionPastDue: 'Payment past due',
-    sectionEnded: 'Subscription ended',
-    sectionAllYours: '"All yours" confirmed',
-    sectionEmpty: 'None.',
-    countLabel: (n: number) => `${n} session${n === 1 ? '' : 's'}`,
-    mrrLabel: 'MRR equivalent',
-    mrrNote: (w: number, c: number) => `(${w} Watch · ${c} Care ÷ 12)`,
-    untitled: 'Session without intake',
-    open: 'Open →',
-    ackedOnLabel: 'confirmed on',
-    statusLabels: {
-      active: 'active',
-      past_due: 'past due',
-      canceled: 'canceled',
-      switched_to_tout_a_toi: 'switched to All yours',
-      all_yours_acked: 'opt-out confirmed',
-    } as const,
-  },
-} as const
 
 interface IntakePreview {
   type: ProblemType
@@ -102,7 +43,7 @@ function previewFromIntake(raw: string | null): IntakePreview | null {
 }
 
 export function AdminCustodians({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminCustodians
   const navigate = useNavigate()
   const { email, isAdmin, loading: authLoading } = useAuth()
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)
@@ -111,7 +52,7 @@ export function AdminCustodians({ lang }: { lang: Lang }) {
   const [loadError, setLoadError] = useState(false)
   const langPrefix = lang === 'en' ? '/en' : ''
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   const reload = useCallback(async () => {
     try {
@@ -306,7 +247,7 @@ function Bucket({
   rows: SessionRow[]
   lang: Lang
   langPrefix: string
-  copy: (typeof COPY)[Lang]
+  copy: { fr: Copy['adminCustodians']; en: Copy['adminCustodians'] }[Lang]
   tone: 'urgent' | 'ok' | 'muted'
   /** 'custodian' (default) reads the custodian_status field for the pill;
    *  'all_yours_acked' shows the ack timestamp and the "opt-out confirmed"
@@ -348,7 +289,7 @@ function CustodianRow({
   session: SessionRow
   lang: Lang
   langPrefix: string
-  copy: (typeof COPY)[Lang]
+  copy: { fr: Copy['adminCustodians']; en: Copy['adminCustodians'] }[Lang]
   variant: 'custodian' | 'all_yours_acked'
 }) {
   const preview = previewFromIntake(session.intake_json)

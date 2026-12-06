@@ -23,6 +23,7 @@
  * whole corpus into one image (see e2e/routes.ts).
  */
 
+import { DICT } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -31,7 +32,7 @@ import { Footer } from '../components/Footer'
 import { PageMast } from '../components/PageMast'
 import { FeatureContinue } from '../components/FeatureContinue'
 import { FeatureGlyph } from '../lib/featureGlyphs'
-import { FEATURE_IDS, FEATURES, type FeatureId } from '../lib/features'
+import { FEATURE_IDS, FEATURES } from '../lib/features'
 import { PAGE_FOLIOS } from '../lib/folios'
 import galleryData from '../data/atelier-gallery.json'
 import { usePageMeta } from '../lib/usePageMeta'
@@ -99,122 +100,8 @@ const CORE_TOKENS: { token: string; role: { fr: string; en: string } }[] = [
 
 const ALL_TOKENS = [...CORE_TOKENS.map((t) => t.token), ...FEATURE_IDS.map((id) => `--feat-${id}`)]
 
-const COPY = {
-  fr: {
-    pageTitle: "L'atelier — Marc",
-    stampSub: 'DESIGN · SYSTÈME',
-    metaDescription:
-      "L'atelier : le système visuel du portail marc.portal, et chaque écran du site vérifié automatiquement à chaque commit.",
-    backHome: "← Retour à l'accueil",
-    eyebrow: "méta · l'établi, montré tel quel",
-    title: "L'atelier",
-    lead: "Un site se juge à deux choses : le soin du dessin, et la rigueur qui le tient en place. Cette page montre les deux, à découvert. D'abord le langage visuel, les pièces dont le portail est fait. Ensuite la galerie : chaque écran du site, capturé et vérifié automatiquement à chaque changement de code.",
-    lead2:
-      "Rien d'inventé pour la vitrine : ce sont les vrais glyphes, les vrais jetons de couleur, les vraies captures de test. L'atelier, porte ouverte.",
-    langTitle: 'Le langage visuel',
-    langLead:
-      'Sept fonctionnalités, sept couleurs, sept pictogrammes. La couleur dit à un visiteur qui revient « ça appartient au groupe tarif » ; le glyphe le dit à un visiteur qui arrive pour la première fois. Clique un glyphe pour suivre sa couleur sur la carte du site.',
-    glyphsHeading: 'Les glyphes',
-    glyphFilterAria: (label: string) => `Filtrer la carte du site sur « ${label} »`,
-    paletteHeading: 'Le papier et l’encre',
-    paletteNote:
-      'Onze jetons portent tout le chrome du site. Les valeurs ci-dessous sont lues en direct — bascule le thème et elles suivent.',
-    typoHeading: 'La typographie',
-    typo: [
-      { role: 'L’affichage', token: '--display', sample: 'Libre Franklin' },
-      { role: 'Le texte', token: '--sans', sample: 'Source Serif 4' },
-      { role: 'Le mono', token: '--mono', sample: 'JetBrains Mono' },
-    ],
-    galleryTitle: 'La galerie',
-    galleryLead:
-      "Chaque écran public du site, à chaque format, dans les deux thèmes. Ces images ne sont pas des maquettes : ce sont les captures de référence des tests visuels. Si un pixel bouge sans qu'on l'ait voulu, l'intégration continue le bloque avant la mise en ligne.",
-    statCaptures: 'captures',
-    statScreens: 'écrans publics',
-    statFormats: 'formats',
-    filterLabel: 'Filtrer par format',
-    countLabel: (n: number, vp: string) => `${n} écran${n === 1 ? '' : 's'} · ${vp}`,
-    maskLegend:
-      'Les bandes magenta sont voulues : le test masque le contenu qui change à chaque exécution — un hash de build, une horloge — pour ne comparer que ce qui doit rester stable.',
-    croppedHint: 'haut de page — clique pour la voir entière',
-    fullHint: 'clique pour agrandir',
-    variantLabel: { empty: 'état vide', error: 'état d’erreur' } as Record<string, string>,
-    lightboxClose: 'Fermer',
-    lightboxPrev: 'Écran précédent',
-    lightboxNext: 'Écran suivant',
-    lightboxViewports: 'Voir à un autre format',
-    lightboxOpen: 'Ouvrir cette page →',
-    lightboxHeight: (px: number) => `page complète · ${px.toLocaleString('fr-CA')} px de haut`,
-    galleryEmpty:
-      'La galerie est vide — lance une compilation (npm run build) pour générer les vignettes.',
-    glyphs: {
-      intake: 'Un dossier — ce que tu apportes.',
-      conversation: "Une bulle — l'échange asynchrone.",
-      iterative: 'Un œil — tu vois chaque build.',
-      pricing: "Un dollar — la couleur qui parle d'argent.",
-      keys: "Une clé — le code t'appartient.",
-      shipped: 'Un crochet — livré, terminé.',
-      meta: 'Un engrenage — les coulisses.',
-    } as Record<FeatureId, string>,
-  },
-  en: {
-    pageTitle: 'The workshop — Marc',
-    stampSub: 'DESIGN · SYSTEM',
-    metaDescription:
-      'The workshop: the visual system behind marc.portal, and every screen of the site verified automatically on every commit.',
-    backHome: '← Back home',
-    eyebrow: 'meta · the workbench, shown as-is',
-    title: 'The workshop',
-    lead: 'A site is judged on two things: the care in the drawing, and the rigor that holds it in place. This page shows both, out in the open. First the visual language, the parts the portal is made of. Then the gallery: every screen of the site, captured and checked automatically on every code change.',
-    lead2:
-      'Nothing staged for the showroom: these are the real glyphs, the real colour tokens, the real test captures. The workshop, door open.',
-    langTitle: 'The visual language',
-    langLead:
-      'Seven features, seven colours, seven pictograms. Colour tells a returning visitor "this belongs to the pricing cluster"; the glyph tells a first-time visitor which cluster it is. Click a glyph to follow its colour onto the site map.',
-    glyphsHeading: 'The glyphs',
-    glyphFilterAria: (label: string) => `Filter the site map to "${label}"`,
-    paletteHeading: 'Paper and ink',
-    paletteNote:
-      'Eleven tokens carry the whole site chrome. The values below are read live — flip the theme and they follow.',
-    typoHeading: 'The typography',
-    typo: [
-      { role: 'Display', token: '--display', sample: 'Libre Franklin' },
-      { role: 'Body', token: '--sans', sample: 'Source Serif 4' },
-      { role: 'Mono', token: '--mono', sample: 'JetBrains Mono' },
-    ],
-    galleryTitle: 'The gallery',
-    galleryLead:
-      "Every public screen of the site, at every size, in both themes. These images aren't mockups: they're the reference captures of the visual-regression tests. If a pixel moves without intent, continuous integration blocks it before it ships.",
-    statCaptures: 'captures',
-    statScreens: 'public screens',
-    statFormats: 'formats',
-    filterLabel: 'Filter by size',
-    countLabel: (n: number, vp: string) => `${n} screen${n === 1 ? '' : 's'} · ${vp}`,
-    maskLegend:
-      'The magenta bands are intentional: the test masks content that changes on every run — a build hash, a clock — so it only compares what should stay stable.',
-    croppedHint: 'page top — click to see the whole thing',
-    fullHint: 'click to enlarge',
-    variantLabel: { empty: 'empty state', error: 'error state' } as Record<string, string>,
-    lightboxClose: 'Close',
-    lightboxPrev: 'Previous screen',
-    lightboxNext: 'Next screen',
-    lightboxViewports: 'See at another size',
-    lightboxOpen: 'Open this page →',
-    lightboxHeight: (px: number) => `full page · ${px.toLocaleString('en-CA')} px tall`,
-    galleryEmpty: 'The gallery is empty — run a build (npm run build) to generate the thumbnails.',
-    glyphs: {
-      intake: 'A folder — what you arrive with.',
-      conversation: 'A speech bubble — the async back-and-forth.',
-      iterative: 'An eye — you see every build.',
-      pricing: 'A dollar sign — the colour that talks money.',
-      keys: 'A key — you own the code.',
-      shipped: 'A check mark — shipped, done.',
-      meta: 'A gear — the backstage layer.',
-    } as Record<FeatureId, string>,
-  },
-} as const
-
 export function Atelier({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].atelier
 
   usePageMeta({ title: t.pageTitle, description: t.metaDescription, lang })
 
@@ -338,7 +225,7 @@ export function Atelier({ lang }: { lang: Lang }) {
         <article className="section">
           <div className="section__inner privacy atelier-page">
             <PageMast
-              folio={`№ ${PAGE_FOLIOS.atelier} — ${t.title.toLowerCase()}`}
+              folio={`№ ${PAGE_FOLIOS.atelier} · ${t.title.toLowerCase()}`}
               stampLabel="ATELIER"
               stampSub={t.stampSub}
               feature="meta"
@@ -482,7 +369,7 @@ export function Atelier({ lang }: { lang: Lang }) {
                           <img
                             className="atelier-shot__img"
                             src={shot.thumb}
-                            alt={`${shot.label[lang]} — ${activeViewport?.label[lang] ?? vp}`}
+                            alt={`${shot.label[lang]} · ${activeViewport?.label[lang] ?? vp}`}
                             loading="lazy"
                             decoding="async"
                             width={shot.thumbW}

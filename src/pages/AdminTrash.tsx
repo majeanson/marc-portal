@@ -1,3 +1,4 @@
+import { DICT } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -9,63 +10,8 @@ import { formatDateTime } from '../lib/format'
 import { Surface } from '../components/Surface'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    title: 'Corbeille',
-    intro:
-      'Sessions retirées (par le visiteur ou par l’admin). Restaurer les remet avec le statut qu’elles avaient avant le retrait.',
-    forbidden: 'Réservé à l’admin.',
-    loading: 'Chargement…',
-    loadError: 'Impossible de charger la corbeille. Réessaie.',
-    retry: 'Réessayer',
-    none: 'Aucune session retirée.',
-    headerEmail: 'Visiteur',
-    headerStatus: 'Statut',
-    headerWithdrawn: 'Retirée le',
-    headerActions: '',
-    restore: 'Restaurer',
-    restoring: 'Restauration…',
-    restoreError: 'La restauration a pas passé. Réessaie.',
-    backToInbox: '← Inbox',
-    refreshing: 'Mise à jour…',
-    statusLabels: {
-      draft: 'Brouillon',
-      triage: 'Triage',
-      active: 'En cours',
-      shipped: 'Livré',
-      rejected: 'Refusé',
-    },
-  },
-  en: {
-    title: 'Trash',
-    intro:
-      'Withdrawn sessions (by visitor or by admin). Restoring brings them back with the status they had before withdrawal.',
-    forbidden: 'Admin only.',
-    loading: 'Loading…',
-    loadError: 'Could not load the trash. Try again.',
-    retry: 'Retry',
-    none: 'No withdrawn sessions.',
-    headerEmail: 'Visitor',
-    headerStatus: 'Status',
-    headerWithdrawn: 'Withdrawn',
-    headerActions: '',
-    restore: 'Restore',
-    restoring: 'Restoring…',
-    restoreError: "The restore didn't go through. Try again.",
-    backToInbox: '← Inbox',
-    refreshing: 'Refreshing…',
-    statusLabels: {
-      draft: 'Draft',
-      triage: 'Triage',
-      active: 'In progress',
-      shipped: 'Shipped',
-      rejected: 'Rejected',
-    },
-  },
-} as const
-
 export function AdminTrash({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminTrash
   const navigate = useNavigate()
   const { email, isAdmin, loading: authLoading } = useAuth()
   const [sessions, setSessions] = useState<SessionRow[] | null>(null)
@@ -95,7 +41,7 @@ export function AdminTrash({ lang }: { lang: Lang }) {
     }
   }, [])
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     if (authLoading) return

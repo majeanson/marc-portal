@@ -91,21 +91,6 @@ interface ParsedIntake {
   voiceNapkin?: VoiceNapkin
 }
 
-/** One-tap triage replies, written in the visitor's language (the language
- *  they filled the form in), first person, no filler. */
-const QUICK_REPLY: Record<Lang, Record<'yes' | 'no' | 'more', string>> = {
-  fr: {
-    yes: 'Oui, ça m’intéresse. Je classe ta demande et je t’écris ici le prix et la suite dans les prochains jours.',
-    no: 'Merci de m’avoir écrit. Cette fois c’est non: ce n’est pas un projet que je peux bien faire. Je te laisse quelques pistes ici pour avancer autrement.',
-    more: 'Merci, c’est une belle piste. Il me manque quelques détails avant de te dire oui ou non. Réponds ici avec ce qui te vient, même en vrac.',
-  },
-  en: {
-    yes: 'Yes, this is interesting to me. I’ll size your request and write the price and next steps here in the next few days.',
-    no: 'Thanks for writing. This time it’s a no: it’s not a project I can do well. I’ll leave a few pointers here so you can move forward another way.',
-    more: 'Thanks, this is a good lead. I’m missing a few details before I can say yes or no. Reply here with whatever comes to mind, even if it’s messy.',
-  },
-}
-
 function tryParseIntake(raw: string | null): ParsedIntake | null {
   if (!raw) return null
   try {
@@ -174,260 +159,8 @@ function tryParseIntake(raw: string | null): ParsedIntake | null {
   return null
 }
 
-const COPY = {
-  fr: {
-    title: 'Session',
-    eyebrow: 'Session',
-    loading: 'Chargement…',
-    notFound: 'Session introuvable.',
-    forbidden: 'Tu n’as pas accès à cette session.',
-    threadHeading: 'Discussion',
-    firstMsg: 'Ta demande',
-    firstMsgAdmin: 'Sa demande',
-    noneAdmin: 'Aucun message pour l’instant.',
-    arcPinnedHeading: 'Le croquis de départ',
-    arcShippedHeading: 'Du croquis au livré',
-    arcSketchLabel: 'Le croquis',
-    arcShippedLabel: 'Le livré',
-    arcViewLive: 'Voir en ligne ↗',
-    arcShippedFallback: 'Projet livré',
-    certificateHeading: 'Le certificat de passation',
-    certificateBody:
-      'Une page signée — le projet, la date, et tout ce qui t’a été remis. À télécharger et à garder.',
-    certificateDownload: 'Télécharger le certificat ↓',
-    declineHeading: 'Pas retenu — mais pas un cul-de-sac',
-    declineLead:
-      'Ce projet n’est pas un fit pour moi cette fois. Ça n’enlève rien à l’idée — juste, ce n’est pas moi qui devrais la bâtir.',
-    declineNoteFrom: 'Le mot de Marc',
-    declinePointersHeading: 'Où aller à partir d’ici',
-    declinePointerTier0:
-      'Les outils gratuits du Tier 0 règlent souvent les plus petits besoins, sans personne au milieu.',
-    declinePointerTier0Link: 'Voir le Tier 0 →',
-    declinePointerIntake:
-      'Si l’idée évolue ou grossit, la porte reste ouverte — une nouvelle demande, quand tu veux.',
-    declinePointerIntakeLink: 'Nouvelle demande →',
-    declineNoteEditorLabel: 'Note de refus — le « non » généreux, visible par le visiteur',
-    declineNoteEditorPlaceholder:
-      'Ce que tu ferais à sa place : quel patron Tier 0, quel gabarit, qui d’autre aller voir…',
-    declineNoteEmpty:
-      'Aucune note pour l’instant — le visiteur ne voit que les repères ci-dessous.',
-    declineNoteSave: 'Enregistrer la note',
-    declineNoteSaving: 'Enregistrement…',
-    declineNoteError: 'L’enregistrement de la note a pas passé. Réessaie.',
-    none: 'Je te réponds en 72 h. Laisse-moi un mot ici dès que tu en as un.',
-    placeholder: 'Écris un message…',
-    sending: 'Envoi…',
-    send: 'Envoyer',
-    sendError: 'L’envoi a pas passé. Ton message est encore là, réessaie.',
-    you: 'Toi',
-    marc: 'Marc',
-    visitor: 'Visiteur',
-    statusLabel: 'Statut',
-    changeStatus: 'Changer le statut',
-    statusHint: 'Clique une étape pour changer le statut de la session.',
-    operatorPricingHeading: 'Niveau et tarification',
-    tierHint:
-      'Niveau de la session. C’est lui qui détermine le bouton « Payer » côté visiteur (Niveau 0 = gratuit, pas de bouton). Le « Niveau » plus bas, dans la fiche galerie, n’étiquette que la carte publique et ne change aucun prix.',
-    tier4AmountLabel: 'Montant Tier 4 (CAD)',
-    tier4AmountHint:
-      'Saisis le montant convenu en dollars canadiens. Le bouton « Payer (sur devis) » apparaît côté visiteur quand cette valeur est définie. Laisse vide pour cacher le bouton (pas de devis encore).',
-    tier4AmountPlaceholder: 'ex. 9000',
-    tier4AmountSave: 'Enregistrer',
-    tier4AmountClear: 'Effacer',
-    tier4AmountInvalid: 'Entre un montant entre 100 et 100 000 $.',
-    tier3SplitLabel: 'Versements Tier 3',
-    tier3SplitHint:
-      'Choisis le découpage des versements pour ce projet Tier 3 : 50/50 (deux versements) ou 40/40/20 (trois versements). Par défaut : 50/50.',
-    tier3Split5050: '50 / 50',
-    tier3Split404020: '40 / 40 / 20',
-    communityDiscountLabel: 'Tarif communautaire',
-    communityDiscountOn: 'oui · −20 %',
-    communityDiscountOff: 'non',
-    communityDiscountHint:
-      'Rabais de 20 % sur les versements de build (Tier 1-4). N’affecte ni le rapport de cadrage ni le mode dépositaire. Se fige dès qu’un versement est payé — bascule avant d’encaisser.',
-    communityDiscountFrozen:
-      'Figé : un versement a déjà été payé. Pour changer, il faut rembourser le ou les versements d’abord.',
-    communityDiscountError: 'Échec — réseau ou serveur. Réessaie dans une seconde.',
-    statusConfirmReject: (id: string) =>
-      `Marquer la session ${id} comme refusée ? Le visiteur le verra. Continue ?`,
-    statusConfirmShip: (id: string) =>
-      `Marquer la session ${id} comme livrée ? Cette transition signale que c’est fini.`,
-    statusConfirmReopenShipped: (id: string) =>
-      `Rouvrir la session ${id} (déjà livrée) ? Le visiteur sera notifié.`,
-    statusConfirmReopenRejected: (id: string) =>
-      `Réactiver la session ${id} (refusée) ? Le visiteur sera notifié.`,
-    intakeHeading: 'Intake',
-    noIntake: 'Aucun contenu d’intake — la session a été démarrée vide.',
-    backToInbox: '← Retour à la liste',
-    backToMe: '← Retour à mes sessions',
-    refreshing: 'Mise à jour…',
-    editIntake: 'Modifier',
-    doneEditing: 'Terminer',
-    saving: 'Enregistrement…',
-    saveError: 'Échec de l’enregistrement — réessaie.',
-    editHint: 'Clique un champ pour le modifier, puis clique ailleurs pour enregistrer.',
-    staleConflict:
-      'Cette session a été modifiée ailleurs. Elle a été rechargée — ré-applique ton changement.',
-    capacityBlocked:
-      'Déjà deux projets actifs — livre ou refuse l’un des deux avant d’en promouvoir un troisième.',
-    requiredEmptyConfirm: 'Ce champ est requis. Le vider quand même ?',
-    typeChangeWarn: 'Changer le type peut rendre tes autres réponses invalides. Continuer ?',
-    withdrawCta: 'Retirer cette session',
-    withdrawConfirm:
-      'Retirer cette session du portail ? Cette action ne peut pas être annulée par toi-même.',
-    withdrawError: 'Le retrait a pas passé. Réessaie.',
-    withdrawn: 'Session retirée.',
-    timelineHeading: 'Activité',
-    timelineCreated: (d: string) => `Demande envoyée le ${d}`,
-    timelineStatus: (from: string, to: string, by: string, d: string) =>
-      `${from} → ${to} · par ${by} · ${d}`,
-    timelineEmpty: 'Aucun changement de statut pour l’instant.',
-    slaPrefix: 'Je te réponds',
-    slaOverdue: 'En retard',
-    slaDueAdmin: 'À répondre d’ici',
-    slaOverdueAdmin: 'En retard, dû le',
-    slaLeftAdmin: (h: number) => `reste ${h} h`,
-    quickHeading: 'Réponse rapide',
-    quickHint:
-      'Poste le message type dans le fil et change le statut. Le visiteur reçoit un courriel.',
-    quickYes: 'Oui',
-    quickNo: 'Non',
-    quickMore: 'Raconte-moi plus',
-    quickError: 'Le message type a pas passé. Le statut a peut-être changé: vérifie le fil.',
-    attachLabel: 'Joindre un fichier',
-    attaching: 'Téléversement…',
-    attachError: 'Téléversement échoué',
-    attachRemove: 'Retirer',
-    attachOpen: 'Ouvrir',
-    attachMax: 'Max 5 fichiers, 10 Mo chacun',
-  },
-  en: {
-    title: 'Session',
-    eyebrow: 'Session',
-    loading: 'Loading…',
-    notFound: 'Session not found.',
-    forbidden: "You don't have access to this session.",
-    threadHeading: 'Thread',
-    firstMsg: 'Your request',
-    firstMsgAdmin: 'Their request',
-    noneAdmin: 'No messages yet.',
-    arcPinnedHeading: 'The starting sketch',
-    arcShippedHeading: 'From sketch to shipped',
-    arcSketchLabel: 'The sketch',
-    arcShippedLabel: 'Shipped',
-    arcViewLive: 'See it live ↗',
-    arcShippedFallback: 'Project shipped',
-    certificateHeading: 'The handoff certificate',
-    certificateBody:
-      'A signed page — the project, the date, and everything handed to you. Download it and keep it.',
-    certificateDownload: 'Download the certificate ↓',
-    declineHeading: 'Declined — but not a dead end',
-    declineLead:
-      'This one isn’t a fit for me this time. That takes nothing away from the idea — it just shouldn’t be me building it.',
-    declineNoteFrom: 'A note from Marc',
-    declinePointersHeading: 'Where to go from here',
-    declinePointerTier0:
-      'The free Tier 0 tools often settle the smaller needs, with no one in the middle.',
-    declinePointerTier0Link: 'See Tier 0 →',
-    declinePointerIntake:
-      'If the idea grows or shifts, the door stays open — a new request, whenever you like.',
-    declinePointerIntakeLink: 'New request →',
-    declineNoteEditorLabel: 'Decline note — the generous "no", visible to the visitor',
-    declineNoteEditorPlaceholder:
-      'What you’d do in their place: which Tier 0 pattern, which template, who else to see…',
-    declineNoteEmpty: 'No note yet — the visitor sees only the pointers below.',
-    declineNoteSave: 'Save the note',
-    declineNoteSaving: 'Saving…',
-    declineNoteError: "The note didn't save. Try again.",
-    none: 'I reply within 72 h. Drop me a note here whenever you have one.',
-    placeholder: 'Write a message…',
-    sending: 'Sending…',
-    send: 'Send',
-    sendError: "The send didn't go through. Your message is still here, try again.",
-    you: 'You',
-    marc: 'Marc',
-    visitor: 'Visitor',
-    statusLabel: 'Status',
-    changeStatus: 'Change status',
-    statusHint: 'Click a stage to change the session status.',
-    operatorPricingHeading: 'Tier & pricing',
-    tierHint:
-      'Session tier. This one drives the visitor-side "Pay" button (Tier 0 = free, no button). The "Tier" further down, in the gallery card, only labels the public card and changes no price.',
-    tier4AmountLabel: 'Tier 4 amount (CAD)',
-    tier4AmountHint:
-      'Enter the agreed-upon dollar amount. The visitor\'s "Pay (quoted)" button appears once this is set. Leave blank to hide the button (no quote yet).',
-    tier4AmountPlaceholder: 'e.g. 9000',
-    tier4AmountSave: 'Save',
-    tier4AmountClear: 'Clear',
-    tier4AmountInvalid: 'Enter an amount between $100 and $100,000.',
-    tier3SplitLabel: 'Tier 3 installments',
-    tier3SplitHint:
-      'Pick the installment split for this Tier 3 project: 50/50 (two payments) or 40/40/20 (three payments). Default: 50/50.',
-    tier3Split5050: '50 / 50',
-    tier3Split404020: '40 / 40 / 20',
-    communityDiscountLabel: 'Community rate',
-    communityDiscountOn: 'yes · −20%',
-    communityDiscountOff: 'no',
-    communityDiscountHint:
-      'Knock 20% off the build installments (Tier 1-4). Does NOT apply to the scoping report or custodian mode. Freezes the moment an installment is paid — flip before charging.',
-    communityDiscountFrozen:
-      'Frozen — an installment has already been paid. To change it, refund the paid installment(s) first.',
-    communityDiscountError: 'Save failed — network or server. Try again in a second.',
-    statusConfirmReject: (id: string) =>
-      `Mark session ${id} as rejected? The visitor will see this. Continue?`,
-    statusConfirmShip: (id: string) =>
-      `Mark session ${id} as shipped? This signals the work is done.`,
-    statusConfirmReopenShipped: (id: string) =>
-      `Reopen session ${id} (already shipped)? The visitor will be notified.`,
-    statusConfirmReopenRejected: (id: string) =>
-      `Reactivate session ${id} (rejected)? The visitor will be notified.`,
-    intakeHeading: 'Intake',
-    noIntake: 'No intake content — session was started empty.',
-    backToInbox: '← Back to inbox',
-    backToMe: '← Back to my sessions',
-    refreshing: 'Refreshing…',
-    editIntake: 'Edit',
-    doneEditing: 'Done',
-    saving: 'Saving…',
-    saveError: 'Save failed — try again.',
-    editHint: 'Click any field to edit, then click outside to save.',
-    staleConflict:
-      'This session was changed somewhere else. It’s been reloaded — re-apply your change.',
-    capacityBlocked: 'Already two active builds — ship or reject one before promoting a third.',
-    requiredEmptyConfirm: 'This field is required. Clear it anyway?',
-    typeChangeWarn: 'Changing the type may invalidate your other answers. Continue?',
-    withdrawCta: 'Withdraw this session',
-    withdrawConfirm: "Withdraw this session from the portal? You can't undo this yourself.",
-    withdrawError: "The withdraw didn't go through. Try again.",
-    withdrawn: 'Session withdrawn.',
-    timelineHeading: 'Activity',
-    timelineCreated: (d: string) => `Request submitted on ${d}`,
-    timelineStatus: (from: string, to: string, by: string, d: string) =>
-      `${from} → ${to} · by ${by} · ${d}`,
-    timelineEmpty: 'No status changes yet.',
-    slaPrefix: 'I reply',
-    slaOverdue: 'Overdue',
-    slaDueAdmin: 'Reply by',
-    slaOverdueAdmin: 'Overdue, was due',
-    slaLeftAdmin: (h: number) => `${h} h left`,
-    quickHeading: 'Quick reply',
-    quickHint:
-      'Posts the templated message to the thread and changes the status. The visitor gets an email.',
-    quickYes: 'Yes',
-    quickNo: 'No',
-    quickMore: 'Tell me more',
-    quickError: "The templated message didn't post. The status may have changed: check the thread.",
-    attachLabel: 'Attach file',
-    attaching: 'Uploading…',
-    attachError: 'Upload failed',
-    attachRemove: 'Remove',
-    attachOpen: 'Open',
-    attachMax: 'Max 5 files, 10 MB each',
-  },
-} as const
-
 export function SessionPage({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].sessionPage
   const tMedia = DICT[lang].media
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -570,7 +303,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
   }, [id, navigate, langPrefix])
 
   usePageMeta({
-    title: `${requestTitle(session?.intake_json ?? null, lang) ?? t.title} — Marc`,
+    title: requestTitle(session?.intake_json ?? null, lang) ?? t.title,
     lang,
   })
 
@@ -842,7 +575,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
     setSending(true)
     setSendError(null)
     try {
-      await postMessage(id, QUICK_REPLY[visitorLang][kind], [])
+      await postMessage(id, DICT[visitorLang].sessionQuickReply[kind], [])
       await refresh()
     } catch {
       setSendError(t.quickError)
@@ -1717,7 +1450,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
                         className="input field__input thread__input"
                       />
                       {pendingAttachments.length > 0 && (
-                        <ul className="thread__attach-pending" aria-label="pending attachments">
+                        <ul className="thread__attach-pending" aria-label={t.pendingAttachments}>
                           {pendingAttachments.map((a) => {
                             const chipLabel =
                               a.kind === 'voice'

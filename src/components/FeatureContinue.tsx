@@ -18,6 +18,7 @@
  * the destination and the colour. No per-page curation of "what's next".
  */
 
+import { DICT } from '../i18n'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import {
@@ -39,31 +40,10 @@ interface Props {
   lang: Lang
 }
 
-const COPY = {
-  fr: {
-    tourEyebrow: 'Continue le tour',
-    tourHint:
-      'Le site fait une boucle : six fonctionnalités, chacune reliée par sa couleur. Suis la pastille pour passer à la suivante.',
-    metaEyebrow: 'Les coulisses',
-    metaHint:
-      'Les pages qui montrent comment le site est bâti et comment tes données sont protégées. Continue, ou reviens à la carte quand tu veux.',
-    backHome: 'Retour à l’accueil',
-  },
-  en: {
-    tourEyebrow: 'Continue the tour',
-    tourHint:
-      'The site loops: six features, each linked by colour. Follow the dot to reach the next one.',
-    metaEyebrow: 'Behind the scenes',
-    metaHint:
-      'The pages that show how the site is built and how your data is protected. Keep going, or head back to the map any time.',
-    backHome: 'Back to home',
-  },
-} as const
-
 export function FeatureContinue({ page, lang }: Props) {
   const feature = PAGE_FEATURE[page]
   if (!feature) return null
-  const t = COPY[lang]
+  const t = DICT[lang].featureContinue
   const langPrefix = lang === 'en' ? '/en' : ''
 
   // Back-to-home exit — lands on the home section that matches THIS page's

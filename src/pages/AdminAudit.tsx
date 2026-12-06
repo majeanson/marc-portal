@@ -6,6 +6,7 @@
  * /api/admin/audit (operator-gated).
  */
 
+import { DICT } from '../i18n'
 import { useCallback, useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { api, ApiError } from '../lib/api'
@@ -22,37 +23,6 @@ interface AuditEntry {
   payload: unknown
 }
 
-const COPY = {
-  fr: {
-    eyebrow: 'journal',
-    title: 'Journal des actions',
-    sub: 'Historique de chaque action d’opérateur — pour ta mémoire et pour la sécurité.',
-    error: 'Hmm, on n’a pas pu charger le journal.',
-    retry: 'Réessayer',
-    forbidden: 'Cette page est réservée à l’opérateur.',
-    empty: 'Aucune action enregistrée — c’est neuf.',
-    cols: { when: 'Quand', actor: 'Acteur', tenant: 'Client', action: 'Action' },
-    filter: { actor: 'Filtrer par acteur', action: 'Filtrer par action', clear: 'Effacer' },
-    matchCount: (shown: number, total: number) =>
-      shown === total ? `${total} entrée(s)` : `${shown} / ${total} entrée(s)`,
-    noMatch: 'Aucune entrée ne correspond aux filtres.',
-  },
-  en: {
-    eyebrow: 'audit log',
-    title: 'Action history',
-    sub: 'Reverse-chronological log of every operator action — for your memory and security.',
-    error: 'Hmm, couldn’t load the log.',
-    retry: 'Try again',
-    forbidden: 'This page is for the operator only.',
-    empty: 'No actions recorded yet — fresh slate.',
-    cols: { when: 'When', actor: 'Actor', tenant: 'Buyer', action: 'Action' },
-    filter: { actor: 'Filter by actor', action: 'Filter by action', clear: 'Clear' },
-    matchCount: (shown: number, total: number) =>
-      shown === total ? `${total} entries` : `${shown} / ${total} entries`,
-    noMatch: 'No entries match the filters.',
-  },
-} as const
-
 function summarizePayload(p: unknown): string {
   if (p === null || p === undefined) return ''
   if (typeof p === 'string') return p
@@ -64,7 +34,7 @@ function summarizePayload(p: unknown): string {
 }
 
 export function AdminAudit({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminAudit
   const [entries, setEntries] = useState<AuditEntry[] | null>(null)
   const [error, setError] = useState<'forbidden' | 'other' | null>(null)
   // Client-side filters. Audit log is small (one row per operator action),
@@ -73,7 +43,7 @@ export function AdminAudit({ lang }: { lang: Lang }) {
   const [actorFilter, setActorFilter] = useState('')
   const [actionFilter, setActionFilter] = useState('')
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   // Hoisted so the retry button (on a transient failure) can re-run the
   // exact same fetch instead of duplicating it. No cancelled-flag here: this

@@ -62,7 +62,7 @@ export function Vouch({ lang }: { lang: Lang }) {
   const clearFieldError = (key: keyof FieldErrors) =>
     setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev))
 
-  usePageMeta({ title: `${ts.pageTitle} — Marc`, lang })
+  usePageMeta({ title: ts.pageTitle, lang })
 
   // Mirror server-side validation so visitors see errors inline. Returns
   // `null` if everything is clean, otherwise the populated error map.

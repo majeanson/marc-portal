@@ -13,6 +13,7 @@
  * model still reads as "1 → 2 → 3" but vertically.
  */
 
+import { DICT } from '../../../i18n'
 import { useMemo } from 'react'
 import type { Lang } from '../../../i18n'
 import type { Bi, MapData, MapNode } from '../../../lib/map/types'
@@ -26,21 +27,8 @@ interface Props {
   journeyId?: string
 }
 
-// Fallback names for when no journey is selected (the visitor filter can
-// leave the journey list empty).
-const COPY = {
-  fr: {
-    mapLabel: 'Parcours',
-    stepsLabel: 'Étapes du parcours',
-  },
-  en: {
-    mapLabel: 'Journey map',
-    stepsLabel: 'Journey steps',
-  },
-} as const
-
 export function JourneysLayer({ data, lang, journeyId }: Props) {
-  const t = COPY[lang]
+  const t = DICT[lang].journeysLayer
   const pages = useMemo(() => layoutPages(data), [data])
   const journey = data.journeys.find((j) => j.id === journeyId) ?? data.journeys[0]
   const overlay = useMemo(() => (journey ? layoutJourney(pages, journey) : null), [pages, journey])

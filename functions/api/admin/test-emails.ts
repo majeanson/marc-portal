@@ -86,8 +86,8 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
       : 'Marc shipped my redesign in a weekend, exactly as promised.'
   const alertBody =
     lang === 'fr'
-      ? 'Abonnement Custodian Care annulé pour sophie@exemple.ca — webhook customer.subscription.deleted reçu.'
-      : 'Custodian Care subscription canceled for sophie@example.ca — received customer.subscription.deleted webhook.'
+      ? 'Abonnement Custodian Care annulé pour sophie@exemple.ca, webhook customer.subscription.deleted reçu.'
+      : 'Custodian Care subscription canceled for sophie@example.ca, received customer.subscription.deleted webhook.'
 
   const tasks: Array<{ kind: string; run: () => Promise<{ ok: boolean }> }> = [
     { kind: 'magic-link', run: () => sendMagicLink(env, email, magicLinkUrl, lang) },

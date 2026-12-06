@@ -1,54 +1,13 @@
+import { DICT } from '../i18n'
 import { useEffect, useState } from 'react'
 import type { Lang } from '../i18n'
 import { getPrefs, updateFirstName } from '../lib/prefsApi'
 import { Btn } from './Btn'
 
-/**
- * First-name card on /me. Optional field — visitors who don't set one
- * still receive emails (greeting falls back to "Bonjour" / "Hi"). Saved
- * on Enter or on blur; cleared by submitting an empty value.
- *
- * Visual match: same outer chrome as LangPrefCard so the two prefs read
- * as a stacked panel.
- */
-
-const COPY = {
-  fr: {
-    eyebrow: 'préférences',
-    title: 'Comment je devrais t’appeler',
-    description:
-      'Ton prénom (ou l’équivalent). Je l’utilise dans les courriels. Optionnel — tu peux laisser vide.',
-    label: 'Prénom',
-    placeholder: 'ex. Marc',
-    loading: 'Chargement…',
-    save: 'Enregistrer',
-    saving: 'Enregistrement…',
-    saved: 'Enregistré.',
-    cleared: 'Effacé.',
-    error: 'Pas pu enregistrer — réessaie.',
-    tooLong: '80 caractères max.',
-  },
-  en: {
-    eyebrow: 'preferences',
-    title: 'What should I call you',
-    description:
-      'Your first name (or whatever you go by). I use it in emails. Optional — leave it blank.',
-    label: 'First name',
-    placeholder: 'e.g. Marc',
-    loading: 'Loading…',
-    save: 'Save',
-    saving: 'Saving…',
-    saved: 'Saved.',
-    cleared: 'Cleared.',
-    error: "Couldn't save — try again.",
-    tooLong: '80 characters max.',
-  },
-} as const
-
 type State = 'loading' | 'idle' | 'saving' | 'saved' | 'cleared' | 'error' | 'tooLong'
 
 export function FirstNameCard({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].firstNameCard
   const [value, setValue] = useState('')
   const [saved, setSaved] = useState('')
   const [state, setState] = useState<State>('loading')

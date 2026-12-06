@@ -16,6 +16,8 @@
  * around it.
  */
 
+import { DICT } from '../i18n'
+import type { Copy } from '../i18n'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -33,180 +35,7 @@ import {
 import { formatCadCents, formatDateTime, formatRelativeWindow } from '../lib/format'
 import { usePageMeta } from '../lib/usePageMeta'
 
-// The handful of counts the screen-reader summary reads out after a
-// tab-visible refresh. See the live region in AdminToday's header.
-type LiveCounts = {
-  active: number
-  triage: number
-  unanswered: number
-  overdue: number
-  sla: number
-}
-
-// Operator-only surface — inline COPY block per the i18n convention.
-// FR is Québécois register (not France), matching the rest of the admin
-// surfaces (see CLAUDE.md "House voice — copy").
-const COPY = {
-  fr: {
-    eyebrow: 'console',
-    title: 'Aujourd’hui',
-    sub: 'Tout ce qui demande ton attention, en une page. Capacité, sessions vivantes, paiements en retard, messages en attente, santé du système, dépositaires.',
-    loading: 'Chargement…',
-    failed: 'Impossible de charger le tableau. Recharger ?',
-    refresh: 'Recharger',
-    refreshed: (s: string) => `Mis à jour ${s}`,
-    liveSummary: (c: LiveCounts) =>
-      `Tableau à jour. Actifs : ${c.active}. Triage : ${c.triage}. Sans réponse : ${c.unanswered}. Paiements en retard : ${c.overdue}. SLA dépassé : ${c.sla}.`,
-
-    capacityHeading: 'Capacité',
-    capacityActive: 'Actif',
-    capacityOf: 'sur',
-    capacityTriage: 'Triage',
-    capacityNote:
-      'Plafond : 2 builds actifs. Le triage n’a pas de plafond. Le serveur refuse toute promotion vers « actif » qui dépasserait deux.',
-
-    sessionsHeading: 'Sessions vivantes',
-    sessionsEmpty: 'Aucune session vivante. Pas de feu, profite.',
-    open: 'Ouvrir →',
-    waitingFor: 'Visiteur en attente',
-    lastReply: 'Dernier mot',
-    paid: 'payée',
-    pending: 'à payer',
-    failed_: 'échouée',
-    notePrefix: 'Note',
-
-    overdueHeading: 'Paiements en retard',
-    overdueIntro:
-      'Tranche de construction non payée depuis plus de 7 jours. Un mot rapide au visiteur règle souvent la chose.',
-    overdueEmpty: 'Aucun retard.',
-
-    slaHeading: 'SLA dépassé',
-    slaIntro:
-      'Brouillon ou triage de plus de 72 h. C’est la promesse faite dans la copie de l’intake.',
-    slaEmpty: 'Tout est dans les temps.',
-
-    unansweredHeading: 'Messages sans réponse',
-    unansweredIntro: 'Le visiteur a écrit, tu n’as pas encore répondu.',
-    unansweredEmpty: 'Boîte vide.',
-
-    healthHeading: 'Santé du système',
-    healthOutbox: 'Outbox',
-    healthOutboxPending: 'en attente',
-    healthOutboxStuck: 'bloquées',
-    healthEmail: 'Courriel (7 j)',
-    healthBounces: 'bounces',
-    healthComplaints: 'plaintes',
-    healthAlerts: 'Alertes opérateur ouvertes',
-    healthAllGood: 'Rien à signaler.',
-    digestStaleHeading: 'Cron quotidien — silencieux',
-    digestStaleNever:
-      'Le digest quotidien n’a jamais signalé son passage. Vérifie cron-job.org : le job est-il toujours actif ?',
-    digestStaleAgo: (s: string) =>
-      `Le digest quotidien n’a pas signalé son passage depuis ${s}. Cron-job.org est probablement en panne ou désactivé.`,
-
-    custodianHeading: 'Dépositaires',
-    custodianPastDueHeading: 'Paiement en retard',
-    custodianRecentHeading: 'Basculés récemment vers « tout à toi »',
-    custodianPastDueEmpty: 'Aucun.',
-    custodianRecentEmpty: 'Aucun depuis 30 j.',
-
-    severity: {
-      urgent: 'urgent',
-      warn: 'attention',
-      info: 'à savoir',
-      muted: 'ok',
-    } as const,
-    statusLabel: {
-      draft: 'brouillon',
-      triage: 'triage',
-      active: 'actif',
-      shipped: 'livré',
-      rejected: 'refusé',
-    } as const,
-    days: (n: number) => `${n} j`,
-    hours: (n: number) => `${n} h`,
-  },
-  en: {
-    eyebrow: 'console',
-    title: 'Today',
-    sub: 'Everything waiting on you, in one view. Capacity, live sessions, overdue payments, unanswered messages, system health, custodians.',
-    loading: 'Loading…',
-    failed: 'Could not load the dashboard. Try again?',
-    refresh: 'Reload',
-    refreshed: (s: string) => `Updated ${s}`,
-    liveSummary: (c: LiveCounts) =>
-      `Dashboard updated. Active: ${c.active}. Triage: ${c.triage}. Unanswered: ${c.unanswered}. Overdue payments: ${c.overdue}. SLA breached: ${c.sla}.`,
-
-    capacityHeading: 'Capacity',
-    capacityActive: 'Active',
-    capacityOf: 'of',
-    capacityTriage: 'Triage',
-    capacityNote:
-      'Cap: 2 active builds. Triage is uncapped. The server rejects any promotion to active that would push past two.',
-
-    sessionsHeading: 'Live sessions',
-    sessionsEmpty: 'No live sessions. Quiet day.',
-    open: 'Open →',
-    waitingFor: 'Visitor waiting',
-    lastReply: 'Last reply',
-    paid: 'paid',
-    pending: 'to pay',
-    failed_: 'failed',
-    notePrefix: 'Note',
-
-    overdueHeading: 'Overdue payments',
-    overdueIntro:
-      'Build installment unpaid for over 7 days. A quick note to the visitor usually sorts it.',
-    overdueEmpty: 'None overdue.',
-
-    slaHeading: 'SLA breached',
-    slaIntro: 'Draft or triage older than 72 h — the promise made in the intake copy.',
-    slaEmpty: 'Everything within SLA.',
-
-    unansweredHeading: 'Unanswered messages',
-    unansweredIntro: 'The visitor wrote, you haven’t replied yet.',
-    unansweredEmpty: 'Inbox is clear.',
-
-    healthHeading: 'System health',
-    healthOutbox: 'Outbox',
-    healthOutboxPending: 'pending',
-    healthOutboxStuck: 'stuck',
-    healthEmail: 'Email (7 d)',
-    healthBounces: 'bounces',
-    healthComplaints: 'complaints',
-    healthAlerts: 'Open operator alerts',
-    healthAllGood: 'All quiet.',
-    digestStaleHeading: 'Daily cron — silent',
-    digestStaleNever:
-      'The daily digest has never reported a run. Check cron-job.org — is the job still active?',
-    digestStaleAgo: (s: string) =>
-      `The daily digest hasn't reported a run for ${s}. Cron-job.org is probably down or disabled.`,
-
-    custodianHeading: 'Custodians',
-    custodianPastDueHeading: 'Past due',
-    custodianRecentHeading: 'Recently switched to "all yours"',
-    custodianPastDueEmpty: 'None.',
-    custodianRecentEmpty: 'None in last 30 d.',
-
-    severity: {
-      urgent: 'urgent',
-      warn: 'heads-up',
-      info: 'fyi',
-      muted: 'ok',
-    } as const,
-    statusLabel: {
-      draft: 'draft',
-      triage: 'triage',
-      active: 'active',
-      shipped: 'shipped',
-      rejected: 'declined',
-    } as const,
-    days: (n: number) => `${n} d`,
-    hours: (n: number) => `${n} h`,
-  },
-} as const
-
-type CopyT = (typeof COPY)[Lang]
+type CopyT = { fr: Copy['adminToday']; en: Copy['adminToday'] }[Lang]
 
 function formatAge(seconds: number, t: CopyT): string {
   if (seconds < 0) seconds = 0
@@ -216,7 +45,7 @@ function formatAge(seconds: number, t: CopyT): string {
 }
 
 export function AdminToday({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminToday
   const langPrefix = lang === 'en' ? '/en' : ''
   const [data, setData] = useState<TodayResponse | null>(null)
   const [error, setError] = useState(false)
@@ -235,7 +64,7 @@ export function AdminToday({ lang }: { lang: Lang }) {
     }
   }
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   useEffect(() => {
     let cancelled = false
@@ -386,7 +215,7 @@ function CapacityCell({
       <div className="admin-today__cap-figure">
         {n}
         {cap !== null && (
-          <span className="admin-today__cap-cap" aria-label={COPY[lang].capacityOf}>
+          <span className="admin-today__cap-cap" aria-label={DICT[lang].adminToday.capacityOf}>
             /{cap}
           </span>
         )}

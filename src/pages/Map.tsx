@@ -12,6 +12,7 @@
  * project's Loi 25 posture (see docs/loi-25-pia.md).
  */
 
+import { DICT } from '../i18n'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Lang } from '../i18n'
@@ -30,29 +31,6 @@ import { MapLegend } from '../components/Map/MapLegend'
 import { FeatureIndex } from '../components/Map/FeatureIndex'
 import { WalkthroughFilm } from '../components/Map/WalkthroughFilm'
 import { usePageMeta } from '../lib/usePageMeta'
-
-const COPY = {
-  fr: {
-    eyebrow: 'CARTE',
-    title: 'Le site, vu d’en haut',
-    sub: 'Pages, données, parcours, console admin — quatre lentilles sur la même structure. Bascule entre elles, ou aperçu visiteur si tu es opérateur.',
-    crumb: 'Carte',
-    previewBanner:
-      'Aperçu visiteur — tu vois ce que voit un visiteur non connecté. Clique « Quitter aperçu » pour revenir.',
-    journeyOn: 'Parcours :',
-    scrollHint: '← glisser pour voir →',
-  },
-  en: {
-    eyebrow: 'MAP',
-    title: 'The site, from above',
-    sub: 'Pages, data, journeys, admin console — four lenses on the same structure. Toggle between them, or preview as visitor if you’re the operator.',
-    crumb: 'Map',
-    previewBanner:
-      'Previewing as visitor — you’re seeing what a signed-out visitor sees. Click “Exit preview” to return.',
-    journeyOn: 'Journey:',
-    scrollHint: '← scroll to pan →',
-  },
-} as const
 
 const VALID_LAYERS = new Set<LayerId>(['vision', 'pages', 'data', 'admin', 'journeys'])
 
@@ -132,8 +110,8 @@ export function Map({ lang }: { lang: Lang }) {
     [setParams],
   )
 
-  const t = COPY[lang]
-  usePageMeta({ title: `${t.crumb} — Marc`, lang })
+  const t = DICT[lang].map
+  usePageMeta({ title: t.crumb, lang })
 
   // Search hand-off: /carte?node=<id> (set by a site-search result's "on the
   // map" link) scrolls the atlas to that node's card and pulses it, so a

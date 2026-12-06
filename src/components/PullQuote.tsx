@@ -14,7 +14,7 @@ export function PullQuote({ lang }: { lang: Lang }) {
         “
       </span>
       <blockquote className="pull-quote__body">{t.body}</blockquote>
-      <cite className="pull-quote__attribution mono">— {t.attribution}</cite>
+      <cite className="pull-quote__attribution mono">{t.attribution}</cite>
     </aside>
   )
 }

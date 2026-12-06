@@ -10,32 +10,16 @@
  * wipes every check in one shot.
  */
 
+import { DICT } from '../i18n'
 import type { Lang } from '../i18n'
 import { RunbookParallel } from '../components/RunbookParallel'
 import { clearAllProgress } from '../lib/runbook/useProgress'
 import { usePageMeta } from '../lib/usePageMeta'
 
-const COPY = {
-  fr: {
-    eyebrow: 'runbook',
-    title: 'Runbook opérateur',
-    sub: 'Deux pistes parallèles : un nouveau dev qui reprend le portail (A), et un visiteur qui traverse l’app sous sa direction (B). Coche en A → débloque B. Rangée rouge = bris silencieux à venir.',
-    reset: 'Réinitialiser ma progression',
-    resetConfirm: 'Effacer tous les cochés ?',
-  },
-  en: {
-    eyebrow: 'runbook',
-    title: 'Operator runbook',
-    sub: 'Two parallel tracks: a new dev taking over the portal (A), and a visitor walking through under them (B). Check off in A → unblock B. Red row = silent breakage waiting to happen.',
-    reset: 'Reset my progress',
-    resetConfirm: 'Erase every check?',
-  },
-} as const
-
 export function AdminRunbook({ lang }: { lang: Lang }) {
-  const t = COPY[lang]
+  const t = DICT[lang].adminRunbook
 
-  usePageMeta({ title: `${t.title} — Marc`, lang })
+  usePageMeta({ title: t.title, lang })
 
   function onReset() {
     if (!window.confirm(t.resetConfirm)) return
