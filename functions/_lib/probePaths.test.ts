@@ -116,6 +116,34 @@ describe('isProbePath', () => {
     expect(isProbePath(path)).toBe(true)
   })
 
+  // The variants Cloudflare still logged as page views after the exact-.php
+  // filter shipped, plus the rest of the family scanners rotate through.
+  it.each([
+    '/gecko.phpa',
+    '/alfa-rex2.php7',
+    '/x.php5',
+    '/x.phtml',
+    '/x.phar',
+    '/x.php.bak',
+    '/x.PHP7',
+  ])('flags the PHP-variant probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  it.each([
+    '/',
+    '/projects',
+    '/en/question',
+    '/tier-0',
+    '/.well-known/security.txt',
+    '/assets/index-abc123.js',
+    '/bk',
+    '/bc',
+    '/main',
+  ])('keeps %s out of the PHP-family match', (path) => {
+    expect(isProbePath(path)).toBe(false)
+  })
+
   it('agrees with what URL.pathname produces for a raw quote', () => {
     expect(isProbePath(new URL('https://x.test/"/assets/x.js').pathname)).toBe(true)
   })

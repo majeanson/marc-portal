@@ -19,9 +19,8 @@
 
 // Server-side script, backup and config extensions. Nothing in public/ or the
 // Vite build output uses any of these; the app only ships .html/.js/.css/
-// fonts/images/.json/.xml/.txt/.webmanifest.
+// fonts/images/.json/.xml/.txt/.webmanifest. PHP is matched separately below.
 const PROBE_EXTENSIONS: readonly string[] = [
-  '.php',
   '.asp',
   '.aspx',
   '.jsp',
@@ -36,6 +35,15 @@ const PROBE_EXTENSIONS: readonly string[] = [
   '.log',
   '.git',
 ]
+
+// The PHP family as one pattern, not a list. Scanners rotate extension
+// variants to slip past exact lists: after the first filter shipped with an
+// exact `.php`, Cloudflare still counted /gecko.phpa and /alfa-rex2.php7 as
+// page views. Apache/nginx setups map .php3/.php5/.php7/.phps/.phtml/.phar
+// to the interpreter, so webshell droppers try all of them. We never ship
+// any, so the whole family is safe to refuse. Anchored to the end of a
+// segment: `/x.php.bak` is already caught by `.bak`.
+const PHP_FAMILY = /\.(php[0-9a-z]*|phtml|phar)$/
 
 // WordPress, cgi, CakePHP/Symfony webroot, Composer vendor dir. None of
 // these is a route here, in either language.
@@ -65,6 +73,7 @@ export function isProbePath(pathname: string): boolean {
     if (segment === '_environment') return true
     // Editor backups: index.php~, config.js~.
     if (segment.endsWith('~')) return true
+    if (PHP_FAMILY.test(segment)) return true
     if (PROBE_EXTENSIONS.some((ext) => segment.endsWith(ext))) return true
   }
   return false
