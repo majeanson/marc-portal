@@ -90,6 +90,11 @@ const FR = {
     ctaWaitlist: 'Rejoindre la liste d’attente →',
     ctaLoggedIn: 'Démarrer une nouvelle demande →',
     mySessionsLink: 'Voir mes demandes',
+    // Quiet way in for visitors not ready to open a request: links to the
+    // anonymous /question page (no account). Hidden when signed in, where
+    // mySessionsLink already sits under the CTA. Rendered through frPunct()
+    // so the space before "?" can't break.
+    askLink: 'Pas sûr ? Pose-moi une question, sans compte.',
     // Live count of open build slots (the cap is 2). Loading state shows the
     // neutral label until /api/capacity answers, so the pill never flashes a
     // wrong number.
@@ -1230,6 +1235,7 @@ const EN: Copy = {
     ctaWaitlist: 'Join the waitlist →',
     ctaLoggedIn: 'Tell me about your problem →',
     mySessionsLink: 'View my requests',
+    askLink: 'Not sure yet? Ask me a question, no account needed.',
     // Live count of open build slots (the cap is 2). Loading state shows the
     // neutral label until /api/capacity answers, so the pill never flashes a
     // wrong number.

@@ -12,6 +12,7 @@ export function Hero({ lang }: { lang: Lang }) {
   const langPrefix = lang === 'en' ? '/en' : ''
   const intakeHref = `${langPrefix}/intake`
   const sessionsHref = `${langPrefix}${isAdmin ? '/admin/inbox' : '/me'}`
+  const questionHref = `${langPrefix}/question`
 
   // Capacity-aware CTA + slot pill. `open` stays null until /api/capacity
   // answers — the "loading" state reads as a neutral "open for projects"
@@ -84,9 +85,17 @@ export function Hero({ lang }: { lang: Lang }) {
               {slotLabel}
             </span>
           )}
-          {email && (
+          {/* Signed-in visitors get "my requests"; everyone else gets the
+              no-account question page, for the visitor who isn't ready to
+              open a request yet. One quiet link either way, so the CTA
+              keeps the stage. */}
+          {email ? (
             <Link className="hero__sessions-link mono" to={sessionsHref}>
               {t.mySessionsLink}
+            </Link>
+          ) : (
+            <Link className="hero__sessions-link mono" to={questionHref}>
+              {frPunct(t.askLink)}
             </Link>
           )}
         </div>

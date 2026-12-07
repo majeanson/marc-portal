@@ -302,7 +302,7 @@
           "recommendation": "Keep the offer and the price in the first line. If the Tier 1 price changes, the parity test fails until the headline follows."
         }
       ],
-      "successCriteria": "- Renders headline h1 (offer + entry price) + lede paragraph (body + closer) + who line + CTA + capacity pill\n- Capacity readout reflects live D1 state\n- CTA label flips for logged-in / waitlist / cold states\n- Sessions link appears for logged-in visitors\n- Bilingual at full parity (FR + EN body + closer + slot pill)\n- One live fetch on mount\n- Reduced-motion: ink-absorb skipped, paragraphs presented at rest",
+      "successCriteria": "- Renders headline h1 (offer + entry price) + lede paragraph (body + closer) + who line + CTA + capacity pill\n- Capacity readout reflects live D1 state\n- CTA label flips for logged-in / waitlist / cold states\n- Sessions link appears for logged-in visitors\n- Signed-out visitors get a quiet no-account link to /question (/en/question) under the CTA, for anyone not ready to open a request\n- Bilingual at full parity (FR + EN body + closer + slot pill)\n- One live fetch on mount\n- Reduced-motion: ink-absorb skipped, paragraphs presented at rest",
       "knownLimitations": [
         "One fetch on mount for capacity. If /api/capacity is down, the CTA defaults to the cold-state label (open), which is the right side of the fence for a hero that should never look broken on cold-start"
       ],
@@ -5204,5 +5204,5 @@
       "lastTransitionDate": "2026-05-21"
     }
   ],
-  "generatedAt": "2026-12-06T04:24:23.484Z"
+  "generatedAt": "2026-12-07T04:07:16.598Z"
 }
