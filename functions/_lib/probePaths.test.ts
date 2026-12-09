@@ -137,10 +137,52 @@ describe('isProbePath', () => {
     '/tier-0',
     '/.well-known/security.txt',
     '/assets/index-abc123.js',
-    '/bk',
     '/bc',
-    '/main',
   ])('keeps %s out of the PHP-family match', (path) => {
+    expect(isProbePath(path)).toBe(false)
+  })
+
+  // Cloudflare real-visitor top pages that still got the 200 shell.
+  it.each([
+    '/internal/config',
+    '/Internal/x/y',
+    '/wp',
+    '/wp/',
+    '/WP/feed',
+    '/wp/wp-json',
+    '/:id',
+    '/%3Aid',
+    '/%3aid',
+    '/en/:slug',
+    '/api/*',
+    '/%2A',
+    '/x/%2a/y',
+    '/bk',
+    '/bk/',
+    '/BK',
+    '/main',
+    '/new',
+  ])('flags the Cloudflare top-page probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  it.each([
+    '/',
+    '/en',
+    '/carte',
+    '/projects',
+    '/parcours',
+    '/tier-0',
+    '/question',
+    '/share/abc123',
+    '/engagement/some-slug',
+    '/meta',
+    '/.well-known/security.txt',
+    '/wpa',
+    '/internal',
+    '/new-thing',
+    '/bk/x',
+  ])('still lets the real path %s through', (path) => {
     expect(isProbePath(path)).toBe(false)
   })
 

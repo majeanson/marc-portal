@@ -15,7 +15,12 @@
 // can never be a page or a real asset of this app: dotfiles, server-side
 // script/config extensions, the usual CMS/framework prefixes, and a raw quote
 // (a scanner that scraped `"/assets/…"` out of our HTML with the quote still
-// attached). probePaths.test.ts walks every router path to prove none match.
+// attached). Cloudflare's real-visitor top pages later showed more of the same
+// still getting the 200 shell: /internal/config, bare /wp, /bk, /main, /new,
+// and a literal route-pattern string /:id. None is a route in router.tsx, and
+// real URLs never carry `:` or `*` in a segment, so those are denied too (the
+// one-segment names stay exact, so a future /new-thing page is unaffected).
+// probePaths.test.ts walks every router path to prove none match.
 
 // Server-side script, backup and config extensions. Nothing in public/ or the
 // Vite build output uses any of these; the app only ships .html/.js/.css/
@@ -57,6 +62,11 @@ const PROBE_PREFIXES: readonly string[] = [
   '/vendor/',
 ]
 
+// Exact one-segment names scanners and stale links hit. Exact, not prefix:
+// none is a route today; if one becomes a page, drop it here (the router-walk
+// test will fail and say so).
+const PROBE_SEGMENTS: readonly string[] = ['/bk', '/main', '/new']
+
 export function isProbePath(pathname: string): boolean {
   // URL.pathname keeps `"` percent-encoded; the raw check covers callers that
   // hand us an already-decoded path.
@@ -64,9 +74,14 @@ export function isProbePath(pathname: string): boolean {
 
   const lower = pathname.toLowerCase()
   if (PROBE_PREFIXES.some((p) => lower.startsWith(p))) return true
+  if (lower === '/wp' || lower.startsWith('/wp/')) return true
+  if (lower.startsWith('/internal/')) return true
+  if (PROBE_SEGMENTS.includes(lower.replace(/\/+$/, ''))) return true
 
   for (const segment of lower.split('/')) {
     if (!segment) continue
+    // Literal route patterns (/:id, /api/*) and their encoded forms.
+    if (/[:*]|%3a|%2a/.test(segment)) return true
     // Dotfiles (/.env, /.git/config, /.aws/credentials). /.well-known/ is the
     // one legit dot-directory (ACME, security.txt), so it stays reachable.
     if (segment.startsWith('.') && segment !== '.well-known') return true
