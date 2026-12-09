@@ -30,7 +30,7 @@
   ],
   "successCriteria": "- Renders directly after VibeFilter in home order\n- Copy positions Marc as the triager, not the visitor\n- Examples are aspirational (not falsely historic)\n- Example cards span every pricing tier (0 free → 4 platform), labels matching the Pricing section\n- Bilingual at full parity\n- Feature-coloured as intake (pushes toward intake form)",
   "implementation": "src/components/BringAnything.tsx — DICT[lang].bringAnything. SectionEyebrow + HOME_FOLIOS for chrome.",
-  "userGuide": "Edit copy via DICT.fr.bringAnything / DICT.en.bringAnything. The five exampleGroups map 1:1 to the Pricing tiers (Niveau/Tier 0→4); the group label carries the tier price. If reordering Home sections, keep BringAnything immediately after VibeFilter.",
+  "userGuide": "Edit copy via DICT.fr.bringAnything / DICT.en.bringAnything. The five exampleGroups map 1:1 to the Pricing tiers (Niveau/Tier 0→4); the group label carries the tier's plain-word kind (same words as pricing.tiers[].kind) and its price. If reordering Home sections, keep BringAnything immediately after VibeFilter.",
   "knownLimitations": [
     "Example prices in the labels duplicate the Pricing section; they must be updated by hand if a tier amount changes",
     "Examples may go stale; revisit periodically",

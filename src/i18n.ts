@@ -224,7 +224,7 @@ const FR = {
     scrollHint: 'glisse pour en voir plus →',
     exampleGroups: [
       {
-        label: 'Niveau 0 · Gratuit',
+        label: 'Niveau 0 · je te montre comment · Gratuit',
         items: [
           'La rotation de déneigement de l’entrée partagée : à qui la pelle cette semaine',
           'Le « qui apporte quoi » d’un potluck de famille, sans compte à créer',
@@ -233,7 +233,7 @@ const FR = {
         ],
       },
       {
-        label: 'Niveau 1 · 750 $',
+        label: 'Niveau 1 · une page ou un formulaire · 750 $',
         items: [
           'Un formulaire web qui rentre direct dans ton chiffrier, sans rien retaper',
           'Le menu de ton food truck avec les allergènes, un code QR collé sur le comptoir',
@@ -242,7 +242,7 @@ const FR = {
         ],
       },
       {
-        label: 'Niveau 2 · 1 800 $',
+        label: 'Niveau 2 · un petit outil · 1 800 $',
         items: [
           'Tes notes vocales du truck → un brouillon de facture qui t’attend le dimanche matin',
           'Un tableau de bord familial : soupers de la semaine, anniversaires, qui a l’auto',
@@ -251,7 +251,7 @@ const FR = {
         ],
       },
       {
-        label: 'Niveau 3 · 3 600 $',
+        label: 'Niveau 3 · un outil qui dure · 3 600 $',
         items: [
           'Un outil de réservation et de suivi clients pour ton studio : trois employés se connectent, chacun voit sa journée',
           'Un cahier de leçons pour ta prof de musique : les élèves se connectent, les rappels de paiement partent tout seuls',
@@ -260,7 +260,7 @@ const FR = {
         ],
       },
       {
-        label: 'Niveau 4 · 7 500 $+',
+        label: 'Niveau 4 · une plateforme · 7 500 $+',
         items: [
           'Un portail de membres pour une coop : rôles, paiements, calendrier partagé',
           'L’inscription d’une ligue de hockey mineur : parents, coachs, arbitres, chacun son accès',
@@ -305,6 +305,7 @@ const FR = {
     tiers: [
       {
         name: 'Niveau 0',
+        kind: 'je te montre comment',
         price: 'Gratuit',
         scope:
           'Ton problème est trop petit pour engager un dev. Je te redirige vers un patron (modèle prêt-à-utiliser) ou un template no-code.',
@@ -314,6 +315,7 @@ const FR = {
       },
       {
         name: 'Niveau 1',
+        kind: 'une page ou un formulaire',
         price: '750 $',
         scope:
           "Un livrable précis (un formulaire, une petite page) qui marche sans compte d'utilisateur. Hébergé, mis en ligne, payé en un seul versement au démarrage.",
@@ -322,6 +324,7 @@ const FR = {
       },
       {
         name: 'Niveau 2',
+        kind: 'un petit outil',
         price: '1 800 $',
         scope:
           'Un petit outil. Quelques écrans, des données, peut-être une connexion. Payé en deux versements égaux : 900 $ au démarrage, 900 $ à la livraison.',
@@ -332,6 +335,7 @@ const FR = {
       },
       {
         name: 'Niveau 3',
+        kind: 'un outil qui dure',
         price: '3 600 $',
         scope:
           'Un outil qui dure. Vrai modèle de données, une connexion, plusieurs utilisateurs. Payé en 2 ou 3 versements, fixés avant qu’on commence.',
@@ -341,6 +345,7 @@ const FR = {
       },
       {
         name: 'Niveau 4',
+        kind: 'une plateforme',
         price: 'à partir de 7 500 $',
         scope:
           'Une plateforme. Plus gros, multi-rôles. Sur devis, une fois que j’ai lu ta demande. L’échéancier de paiement fait partie du devis.',
@@ -909,11 +914,11 @@ const FR = {
     tierHint:
       'Étiquette de la carte dans la galerie publique. Ne change aucun prix: le Niveau qui pilote le bouton « Payer » est dans « Niveau et tarification », plus haut.',
     tierOptionNone: 'Non classé',
-    tierOption0: 'Niveau 0 · auto-service',
-    tierOption1: 'Niveau 1 · 750 $',
-    tierOption2: 'Niveau 2 · 1 800 $',
-    tierOption3: 'Niveau 3 · 3 600 $',
-    tierOption4: 'Niveau 4 · 7 500 $+',
+    tierOption0: 'Niveau 0 · je te montre comment',
+    tierOption1: 'Niveau 1 · une page ou un formulaire · 750 $',
+    tierOption2: 'Niveau 2 · un petit outil · 1 800 $',
+    tierOption3: 'Niveau 3 · un outil qui dure · 3 600 $',
+    tierOption4: 'Niveau 4 · une plateforme · 7 500 $+',
     save: 'Enregistrer',
     saving: 'Enregistrement…',
     saveError: 'Échec, réessaie.',
@@ -1362,7 +1367,7 @@ const EN: Copy = {
     scrollHint: 'drag to see more →',
     exampleGroups: [
       {
-        label: 'Tier 0 · Free',
+        label: 'Tier 0 · I’ll show you how · Free',
         items: [
           'The shared-driveway snow rotation: whose turn to shovel this week',
           'A family potluck "who’s bringing what" signup, no account to create',
@@ -1371,7 +1376,7 @@ const EN: Copy = {
         ],
       },
       {
-        label: 'Tier 1 · $750',
+        label: 'Tier 1 · a page or a form · $750',
         items: [
           'A web form that drops straight into your spreadsheet, no retyping',
           'Your food-truck menu with allergens, a QR code stuck on the counter',
@@ -1380,7 +1385,7 @@ const EN: Copy = {
         ],
       },
       {
-        label: 'Tier 2 · $1,800',
+        label: 'Tier 2 · a small tool · $1,800',
         items: [
           'Your truck voice-notes → a draft invoice waiting for you Sunday morning',
           "A household dashboard: the week's dinners, birthdays, who's got the car",
@@ -1389,7 +1394,7 @@ const EN: Copy = {
         ],
       },
       {
-        label: 'Tier 3 · $3,600',
+        label: 'Tier 3 · a tool built to last · $3,600',
         items: [
           'A booking and client-tracking tool for your studio: three staff log in, each sees their own day',
           'A lesson book for your music teacher: students log in, payment reminders go out on their own',
@@ -1398,7 +1403,7 @@ const EN: Copy = {
         ],
       },
       {
-        label: 'Tier 4 · $7,500+',
+        label: 'Tier 4 · a whole platform · $7,500+',
         items: [
           'A members portal for a co-op: roles, payments, shared calendar',
           "A minor hockey league's registration: parents, coaches, refs, each with their own access",
@@ -1441,6 +1446,7 @@ const EN: Copy = {
     tiers: [
       {
         name: 'Tier 0',
+        kind: 'I’ll show you how',
         price: 'Free',
         scope:
           'Your problem is too small to hire a dev. I redirect you to a similar pattern (a ready-made recipe) or a no-code template.',
@@ -1450,6 +1456,7 @@ const EN: Copy = {
       },
       {
         name: 'Tier 1',
+        kind: 'a page or a form',
         price: '$750',
         scope:
           'One clear deliverable (a form, a small page) that runs without a login. Hosted, handed over, paid as a single payment at the start.',
@@ -1458,6 +1465,7 @@ const EN: Copy = {
       },
       {
         name: 'Tier 2',
+        kind: 'a small tool',
         price: '$1,800',
         scope:
           'A small tool. A few screens, some data, maybe one login. Paid in two equal payments: $900 to start, $900 at delivery.',
@@ -1467,6 +1475,7 @@ const EN: Copy = {
       },
       {
         name: 'Tier 3',
+        kind: 'a tool built to last',
         price: '$3,600',
         scope:
           'A tool that lasts. A real data model, a login, multiple users. Paid in 2 or 3 payments, fixed before we start.',
@@ -1476,6 +1485,7 @@ const EN: Copy = {
       },
       {
         name: 'Tier 4',
+        kind: 'a whole platform',
         price: 'from $7,500',
         scope:
           'A platform. Bigger, multi-role. Quoted once I’ve read your request. The payment schedule is part of the quote.',
@@ -2025,11 +2035,11 @@ const EN: Copy = {
     tierHint:
       'Label on the public gallery card. Changes no price: the tier that drives the "Pay" button is under "Tier & pricing", above.',
     tierOptionNone: 'Unclassified',
-    tierOption0: 'Tier 0 · self-service',
-    tierOption1: 'Tier 1 · $750',
-    tierOption2: 'Tier 2 · $1,800',
-    tierOption3: 'Tier 3 · $3,600',
-    tierOption4: 'Tier 4 · $7,500+',
+    tierOption0: 'Tier 0 · I’ll show you how',
+    tierOption1: 'Tier 1 · a page or a form · $750',
+    tierOption2: 'Tier 2 · a small tool · $1,800',
+    tierOption3: 'Tier 3 · a tool built to last · $3,600',
+    tierOption4: 'Tier 4 · a whole platform · $7,500+',
     save: 'Save',
     saving: 'Saving…',
     saveError: 'Failed, try again.',

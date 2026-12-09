@@ -58,7 +58,14 @@ export function Pricing({ lang }: { lang: Lang }) {
               <li key={tier.name} className="tier__row">
                 <Link className={`surface ${cardClass} tier--link`} to={href}>
                   <div className="tier__head">
-                    <span className="tier__name mono">{tier.name}</span>
+                    {/* The plain-word kind rides next to the number because a
+                        stranger walk read « Niveau 0 » to « Niveau 4 » as a
+                        puzzle to decode. It stays out of tier.name: the digit
+                        parse above (and pricingParity.test) reads that string. */}
+                    <span className="tier__name mono">
+                      {tier.name}
+                      <span className="tier__kind"> · {tier.kind}</span>
+                    </span>
                     <span className="tier__leader" aria-hidden="true" />
                     <span className="tier__price">{tier.price}</span>
                     {/* Per-tier community-discount chip on every paid tier
