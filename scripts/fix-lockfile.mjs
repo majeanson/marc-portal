@@ -1,7 +1,8 @@
-// One-shot script. Merges Linux-only optional-dep entries (@emnapi/core,
-// @emnapi/runtime) from a prior lockfile into the current one. npm install
-// on Windows will not add these because they are platform-conditional
-// optionalDependencies; npm ci on Linux runners then refuses to start.
+// One-shot script. Merges the Linux-only @emnapi/* entries the lockfile
+// still depends on (see lockfile-emnapi.mjs) from a prior lockfile into the
+// current one. npm install on Windows will not add these because they are
+// platform-conditional optionalDependencies; npm ci on Linux runners then
+// refuses to start.
 //
 // Usage:
 //   node scripts/fix-lockfile.mjs                  # auto-fetches origin/main
@@ -12,8 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { argv, exit } from 'node:process'
-
-const NEEDED = ['node_modules/@emnapi/core', 'node_modules/@emnapi/runtime']
+import { missingEmnapi } from './lockfile-emnapi.mjs'
 
 function loadPrev(prevPath) {
   if (prevPath) return JSON.parse(readFileSync(prevPath, 'utf8'))
@@ -43,7 +43,7 @@ const curr = JSON.parse(readFileSync('package-lock.json', 'utf8'))
 const prev = loadPrev(argv[2])
 
 let added = 0
-for (const key of NEEDED) {
+for (const key of new Set(missingEmnapi(curr).map((m) => `node_modules/${m.name}`))) {
   if (curr.packages[key]) continue
   if (!prev.packages[key]) {
     console.error(`prev lockfile has no entry for ${key}`)

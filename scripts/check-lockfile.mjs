@@ -1,6 +1,7 @@
-// Read-only lockfile sanity check. Refuses to pass when the Linux-only
-// optional-dep entries (@emnapi/core, @emnapi/runtime) have been pruned out
-// of package-lock.json by an npm install run on Windows. Used as a
+// Read-only lockfile sanity check. Refuses to pass when Linux-only @emnapi/*
+// entries that some package still depends on have been pruned out of
+// package-lock.json by an npm install run on Windows (lockfile-emnapi.mjs
+// says which ones are needed). Used as a
 // pre-push gate (see .githooks/pre-push) so we never re-ship a broken
 // lockfile that fails `npm ci` on CI's Linux runners.
 //
@@ -10,8 +11,7 @@
 //   2 — lockfile missing or malformed (unusual; don't block on this)
 
 import { readFileSync, existsSync } from 'node:fs'
-
-const REQUIRED = ['node_modules/@emnapi/core', 'node_modules/@emnapi/runtime']
+import { missingEmnapi } from './lockfile-emnapi.mjs'
 
 if (!existsSync('package-lock.json')) {
   // Pre-clone state or pure-yarn project — neither applies here, but don't
@@ -28,15 +28,15 @@ try {
   process.exit(2)
 }
 
-const missing = REQUIRED.filter((k) => !lock.packages?.[k])
+const missing = missingEmnapi(lock)
 if (missing.length === 0) {
-  console.log('check-lockfile: lockfile has all required @emnapi entries.')
+  console.log('check-lockfile: lockfile has every @emnapi entry it depends on.')
   process.exit(0)
 }
 
 console.error('')
 console.error('  ✗ package-lock.json is missing Linux-only optional-dep entries:')
-for (const k of missing) console.error(`      ${k}`)
+for (const m of missing) console.error(`      node_modules/${m.name} (needed by ${m.from})`)
 console.error('')
 console.error('  This happens when npm install runs on Windows and prunes')
 console.error("  platform-conditional optionalDependencies that CI's Linux")

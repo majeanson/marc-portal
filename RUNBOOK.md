@@ -191,8 +191,9 @@ explicit `@emnapi/core` / `@emnapi/runtime` "not found" lines during the
   install fails before any test or build runs.
 - **The pre-push hook prevents this most of the time.**
   `.githooks/pre-push` invokes `scripts/check-lockfile.mjs` which scans
-  `package-lock.json` for the required entries and blocks the push if
-  any are missing. Hook auto-installs via the `prepare` lifecycle.
+  `package-lock.json` for the @emnapi entries some package still depends
+  on and blocks the push if any are missing (a fixed list once outlived
+  the dependency and blocked every push). Hook auto-installs via the `prepare` lifecycle.
 - It only reaches CI when the hook is bypassed (`git push --no-verify`)
   or skipped (clone without `npm install` ever running locally).
 
