@@ -53,7 +53,7 @@ event is transmitted over HTTPS to Sentry's US-region ingest endpoint
 - **Authentication headers** — `Cookie`, `Authorization`,
   `X-CSRF-Token` are deleted in `beforeSend` (client) and the
   equivalent server-side `requestSummary`.
-- **IP address** — `sendDefaultPii: false` in the SDK + `user.ip_address`
+- **IP address** — `dataCollection.userInfo: false` in the SDK + `user.ip_address`
   nullified defensively in `beforeSend`. Sentry's server-side
   "Prevent Storing of IP Addresses" toggle is enabled (operator action,
   see §6.4).

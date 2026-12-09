@@ -61,10 +61,21 @@ export function initSentry(): void {
     // Don't capture session replays by default — privacy + bytes.
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 0,
-    // Disable auto-IP collection at the SDK level. Sentry server-side
-    // also has a "Prevent Storing of IP Addresses" toggle (Marc's action;
-    // see docs/loi-25-pia.md).
-    sendDefaultPii: false,
+    // Since SDK v11 anything left unset here is COLLECTED, so each category
+    // is switched off by name. userInfo: false is what stops IP inference.
+    // urlQueryParams: false also covers the Referer header, which
+    // beforeSend doesn't touch. Sentry server-side also has a "Prevent
+    // Storing of IP Addresses" toggle (Marc's action; see
+    // docs/loi-25-pia.md).
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+    },
     // Common noise we don't care about.
     ignoreErrors: [
       // Browser extensions / content-blockers
@@ -95,7 +106,7 @@ export function initSentry(): void {
         // Also drop query_string explicitly if Sentry parsed it out.
         if ('query_string' in event.request) delete event.request.query_string
       }
-      // 3. Defensively nullify IP (sendDefaultPii: false should already
+      // 3. Defensively nullify IP (userInfo: false should already
       //    prevent this; belt-and-suspenders for Loi 25 minimization).
       if (event.user) {
         event.user.ip_address = undefined

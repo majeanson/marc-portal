@@ -235,7 +235,7 @@ function PiaSentryEn() {
           <code>requestSummary</code> (server).
         </li>
         <li>
-          <strong>IP address</strong> — <code>sendDefaultPii: false</code> in the SDK +{' '}
+          <strong>IP address</strong> — <code>userInfo: false</code> in the SDK +{' '}
           <code>user.ip_address</code> nullified defensively. Sentry’s server-side “Prevent Storing
           of IP Addresses” toggle is enabled.
         </li>
@@ -982,7 +982,7 @@ function PiaSentryFr() {
           <code>beforeSend</code> (client) et dans <code>requestSummary</code> (serveur).
         </li>
         <li>
-          <strong>L’adresse IP</strong> — <code>sendDefaultPii: false</code> dans le SDK +{' '}
+          <strong>L’adresse IP</strong> — <code>userInfo: false</code> dans le SDK +{' '}
           <code>user.ip_address</code> annulé par mesure défensive. La bascule serveur de Sentry «
           Prevent Storing of IP Addresses » est activée.
         </li>
