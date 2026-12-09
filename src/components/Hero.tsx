@@ -13,6 +13,7 @@ export function Hero({ lang }: { lang: Lang }) {
   const intakeHref = `${langPrefix}/intake`
   const sessionsHref = `${langPrefix}${isAdmin ? '/admin/inbox' : '/me'}`
   const questionHref = `${langPrefix}/question`
+  const tier0Href = `${langPrefix}/tier-0`
 
   // Capacity-aware CTA + slot pill. `open` stays null until /api/capacity
   // answers — the "loading" state reads as a neutral "open for projects"
@@ -72,7 +73,14 @@ export function Hero({ lang }: { lang: Lang }) {
           {t.body} <span className="hero__closer">{t.closer}</span>
         </p>
 
-        <p className="hero__who">{frPunct(t.who)}</p>
+        {/* The free self-serve offer opens the Niveau 0 page. A quiet
+            in-text link, not a second CTA: the intake button keeps the stage. */}
+        <p className="hero__who">
+          {frPunct(t.who)}{' '}
+          <Link className="hero__who-link" to={tier0Href}>
+            {t.whoFreeLink}
+          </Link>
+        </p>
 
         <div className="hero__actions">
           <Link className="hero__cta hero__cta--primary" to={intakeHref}>

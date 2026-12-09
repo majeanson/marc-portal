@@ -16305,3 +16305,16 @@ a.feature-dot:focus-visible {
   line-height: 1.5;
   color: var(--text-mid);
 }
+/* Same dotted underline as .hero__sessions-link, but it keeps the line's
+   size and colour so it reads as part of the sentence, not a button. */
+.hero__who-link {
+  color: inherit;
+  border-bottom: 1px dotted currentColor;
+  text-decoration: none;
+}
+.hero__who-link:hover,
+.hero__who-link:focus-visible {
+  color: var(--accent-warm);
+  border-bottom-color: var(--accent-warm);
+  text-decoration: none;
+}

@@ -65,3 +65,17 @@ describe('Hero ask-a-question link', () => {
     )
   })
 })
+
+describe('Hero free-offer link', () => {
+  it('points FR visitors to /tier-0', () => {
+    renderHero('fr')
+    const link = screen.getByRole('link', { name: 'Je te montre comment, gratuitement.' })
+    expect(link.getAttribute('href')).toBe('/tier-0')
+  })
+
+  it('points EN visitors to /en/tier-0', () => {
+    renderHero('en')
+    const link = screen.getByRole('link', { name: 'I’ll walk you through it, free.' })
+    expect(link.getAttribute('href')).toBe('/en/tier-0')
+  })
+})

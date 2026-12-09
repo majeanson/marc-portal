@@ -85,7 +85,11 @@ const FR = {
     body: "Une tâche ennuyeuse qui revient chaque semaine, pas un enjeu national, mais c'est assez agaçant pour mériter mieux.",
     closer: 'Raconte-moi la tienne.',
     // Who, plus the free option. The build + price moved up into the h1.
-    who: 'Je suis Marc, dev. Tu aimes mieux le faire toi-même ? Je te montre comment, gratuitement.',
+    // The offer is split out so Hero can link it to the Niveau 0 page: a
+    // stranger walk (2026-12) found the free option named here with
+    // nothing to tap.
+    who: 'Je suis Marc, dev. Tu aimes mieux le faire toi-même ?',
+    whoFreeLink: 'Je te montre comment, gratuitement.',
     cta: 'Décris ton problème →',
     ctaWaitlist: 'Rejoindre la liste d’attente →',
     ctaLoggedIn: 'Démarrer une nouvelle demande →',
@@ -1230,7 +1234,8 @@ const EN: Copy = {
     headline: 'I build small apps that take a weekly chore off your hands. From $750.',
     body: "You've got a thing that nags you every week. Not the end of the world, but stubborn enough to deserve fixing.",
     closer: 'Tell me about it.',
-    who: 'I’m Marc, a developer. Rather tackle it yourself? I’ll walk you through it, free.',
+    who: 'I’m Marc, a developer. Rather tackle it yourself?',
+    whoFreeLink: 'I’ll walk you through it, free.',
     cta: 'Describe your problem →',
     ctaWaitlist: 'Join the waitlist →',
     ctaLoggedIn: 'Tell me about your problem →',
