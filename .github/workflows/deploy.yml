@@ -5,9 +5,16 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+# Never cancel a deploy that has started. With cancel-in-progress: true, a push
+# landing mid-run killed run 48355807305 inside "Deploy to Cloudflare Pages":
+# main went red for no code reason, and the stamp steps were skipped, so that
+# commit's feature.json edit never got its build URL (stamp-revisions.mjs only
+# looks at the run's own commit, so the next run can't catch it up). A cancel
+# can also land between the stamp commit and its push. Queued runs still
+# collapse to the newest one, so back-to-back pushes cost at most one extra deploy.
 concurrency:
   group: deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
