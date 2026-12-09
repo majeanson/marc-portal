@@ -75,6 +75,17 @@ function projectDecision(d) {
   }
 }
 
+// /meta renders liveUrl as a clickable link, so only a concrete same-site path
+// gets through. A route pattern isn't a URL: PublicAdvancements once carried
+// "/share/:id", and Cloudflare analytics showed real visitors landing on a
+// literal ":id" share. Anything with a ":param" segment, a "*" splat, or no
+// leading "/" (off-site, relative) projects to null and the card shows no link.
+function projectLiveUrl(value) {
+  if (typeof value !== 'string' || !value.startsWith('/')) return null
+  if (value.startsWith('//') || value.includes('*') || /\/:/.test(value)) return null
+  return value
+}
+
 function projectFeature(raw) {
   const status = typeof raw.status === 'string' ? raw.status : 'draft'
   const history = Array.isArray(raw.statusHistory) ? raw.statusHistory : []
@@ -87,7 +98,7 @@ function projectFeature(raw) {
     domain: typeof raw.domain === 'string' ? raw.domain : null,
     tags: Array.isArray(raw.tags) ? raw.tags : [],
     componentFile: typeof raw.componentFile === 'string' ? raw.componentFile : null,
-    liveUrl: typeof raw.liveUrl === 'string' ? raw.liveUrl : null,
+    liveUrl: projectLiveUrl(raw.liveUrl),
     problem: typeof raw.problem === 'string' ? raw.problem.trim() : '',
     analysis: typeof raw.analysis === 'string' ? raw.analysis.trim() : '',
     decisions: Array.isArray(raw.decisions) ? raw.decisions.map(projectDecision) : [],
