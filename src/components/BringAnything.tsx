@@ -65,7 +65,19 @@ export function BringAnything({ lang }: { lang: Lang }) {
           >
             {t.exampleGroups.map((group, gi) => (
               <div key={gi} className="surface bring-anything__note">
-                <div className="bring-anything__note-label mono">{group.label}</div>
+                {/* Labels carry tier · kind · price, which wraps on a card this
+                    narrow. Each segment is kept whole so the break lands
+                    between segments: otherwise « 1 800 $ » split at its
+                    space and left a lone « $ » on the second line. (A no-break
+                    space in the copy won't do it: the build strips those.) */}
+                <div className="bring-anything__note-label mono">
+                  {group.label.split(' · ').map((part, pi) => (
+                    <span key={pi}>
+                      {pi > 0 && ' · '}
+                      <span className="bring-anything__label-part">{part}</span>
+                    </span>
+                  ))}
+                </div>
                 <ul className="bring-anything__list">
                   {group.items.map((ex, i) => (
                     <li key={i} className="bring-anything__item">
