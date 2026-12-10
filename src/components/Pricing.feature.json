@@ -67,7 +67,9 @@
       "date": "2026-05-06",
       "author": "marc+claude",
       "fields_changed": ["implementation", "componentFile", "userGuide"],
-      "reason": "Built as src/components/Pricing.tsx with copy in the i18n dictionary and a highlighted anchor tier."
+      "reason": "Built as src/components/Pricing.tsx with copy in the i18n dictionary and a highlighted anchor tier.",
+      "commit": "e5be1ee",
+      "buildUrl": "https://d19400c7.marc-portal.pages.dev"
     },
     {
       "date": "2026-05-21",
