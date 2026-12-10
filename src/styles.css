@@ -7775,6 +7775,15 @@ button.intake__progress-step:disabled {
   font-weight: 600;
   flex: 0 0 auto;
 }
+/* Plain-word kind after the tier number ("Niveau 2 · un petit outil").
+   Lowercase and soft so the number keeps the accent; it reads as a ledger
+   note, not a second heading. */
+.tier__kind {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+  font-weight: 400;
+}
 .tier__leader {
   flex: 1 1 auto;
   margin: 0 14px;
