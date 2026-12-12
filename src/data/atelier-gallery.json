@@ -144,7 +144,7 @@
       "full": "/atelier/full/phone/root.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 13525,
+      "fullH": 13542,
       "cropped": true
     },
     {
@@ -252,7 +252,7 @@
       "full": "/atelier/full/phone/en.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 12954,
+      "fullH": 12971,
       "cropped": true
     },
     {
@@ -378,7 +378,7 @@
       "full": "/atelier/full/phone/projects.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 3057,
+      "fullH": 3079,
       "cropped": true
     },
     {
@@ -396,7 +396,7 @@
       "full": "/atelier/full/phone/projects-empty.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 1946,
+      "fullH": 1967,
       "cropped": true
     },
     {
@@ -414,7 +414,7 @@
       "full": "/atelier/full/phone/projects-error.png",
       "thumbW": 390,
       "thumbH": 624,
-      "fullH": 6416,
+      "fullH": 6437,
       "cropped": true
     },
     {
@@ -1008,7 +1008,7 @@
       "full": "/atelier/full/narrow/root.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11626,
+      "fullH": 11643,
       "cropped": true
     },
     {
@@ -1116,7 +1116,7 @@
       "full": "/atelier/full/narrow/en.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11344,
+      "fullH": 11361,
       "cropped": true
     },
     {
@@ -1242,7 +1242,7 @@
       "full": "/atelier/full/narrow/projects.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 2034,
+      "fullH": 2077,
       "cropped": true
     },
     {
@@ -1259,8 +1259,8 @@
       "thumb": "/atelier/thumbs/narrow/projects-empty.webp",
       "full": "/atelier/full/narrow/projects-empty.png",
       "thumbW": 600,
-      "thumbH": 888,
-      "fullH": 1480,
+      "thumbH": 914,
+      "fullH": 1523,
       "cropped": false
     },
     {
@@ -1278,7 +1278,7 @@
       "full": "/atelier/full/narrow/projects-error.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 4259,
+      "fullH": 4302,
       "cropped": true
     },
     {
@@ -1296,7 +1296,7 @@
       "full": "/atelier/full/narrow/en-projects.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 2013,
+      "fullH": 2057,
       "cropped": true
     },
     {
@@ -1872,7 +1872,7 @@
       "full": "/atelier/full/wide/root.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11763,
+      "fullH": 11781,
       "cropped": true
     },
     {
@@ -1980,7 +1980,7 @@
       "full": "/atelier/full/wide/en.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11481,
+      "fullH": 11499,
       "cropped": true
     },
     {
@@ -2105,8 +2105,8 @@
       "thumb": "/atelier/thumbs/wide/projects.webp",
       "full": "/atelier/full/wide/projects.png",
       "thumbW": 600,
-      "thumbH": 848,
-      "fullH": 2034,
+      "thumbH": 865,
+      "fullH": 2077,
       "cropped": false
     },
     {
@@ -2123,8 +2123,8 @@
       "thumb": "/atelier/thumbs/wide/projects-empty.webp",
       "full": "/atelier/full/wide/projects-empty.png",
       "thumbW": 600,
-      "thumbH": 617,
-      "fullH": 1480,
+      "thumbH": 635,
+      "fullH": 1523,
       "cropped": false
     },
     {
@@ -2142,7 +2142,7 @@
       "full": "/atelier/full/wide/projects-error.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 4259,
+      "fullH": 4302,
       "cropped": true
     },
     {
@@ -2159,8 +2159,8 @@
       "thumb": "/atelier/thumbs/wide/en-projects.webp",
       "full": "/atelier/full/wide/en-projects.png",
       "thumbW": 600,
-      "thumbH": 839,
-      "fullH": 2013,
+      "thumbH": 857,
+      "fullH": 2057,
       "cropped": false
     },
     {
@@ -2736,7 +2736,7 @@
       "full": "/atelier/full/dark/root.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11763,
+      "fullH": 11781,
       "cropped": true
     },
     {
@@ -2844,7 +2844,7 @@
       "full": "/atelier/full/dark/en.png",
       "thumbW": 600,
       "thumbH": 960,
-      "fullH": 11481,
+      "fullH": 11499,
       "cropped": true
     },
     {
@@ -2969,8 +2969,8 @@
       "thumb": "/atelier/thumbs/dark/projects.webp",
       "full": "/atelier/full/dark/projects.png",
       "thumbW": 600,
-      "thumbH": 848,
-      "fullH": 2034,
+      "thumbH": 865,
+      "fullH": 2077,
       "cropped": false
     },
     {
@@ -2987,8 +2987,8 @@
       "thumb": "/atelier/thumbs/dark/en-projects.webp",
       "full": "/atelier/full/dark/en-projects.png",
       "thumbW": 600,
-      "thumbH": 839,
-      "fullH": 2013,
+      "thumbH": 857,
+      "fullH": 2057,
       "cropped": false
     },
     {

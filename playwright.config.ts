@@ -40,6 +40,10 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     reducedMotion: 'reduce',
+    // The windows-latest runner is on UTC; a Montréal box renders the mocked
+    // project dates a day earlier ("9 sept." vs the baseline's "10 sept.").
+    // Pinning the zone makes a local run draw the same pixels as the gate.
+    timezoneId: 'UTC',
     trace: 'on-first-retry',
   },
   expect: {

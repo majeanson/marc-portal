@@ -67,6 +67,23 @@ async function waitForPath(page: Page, expected: string): Promise<void> {
   await page.waitForURL((url) => isPath(url, expected))
 }
 
+/**
+ * Click the outro's "continue the tour" link once it points at `next`.
+ *
+ * A route change sets the URL before the lazy page mounts, and React keeps
+ * the outgoing page on screen meanwhile, so waitForPath + expectRealPage can
+ * pass against the OLD page. Clicking right then hit its stale link (back to
+ * the page we were already on) and the ring hung on /pia until the 210s
+ * timeout (CI run 48695815081, and most local runs on 2026-12-12). Waiting for the href
+ * proves the new page's outro is the one on screen.
+ */
+async function clickContinueTo(page: Page, next: string): Promise<void> {
+  const link = page.locator('.feature-continue__link')
+  await expect(link).toHaveAttribute('href', new RegExp(`^${next}(?:[?#]|$)`))
+  await link.click()
+  await waitForPath(page, next)
+}
+
 /** The site-map route for a language — the slug differs by language. */
 function mapPath(lang: Lang): string {
   return lang === 'fr' ? '/carte' : '/en/map'
@@ -392,8 +409,7 @@ test.describe('full tour — page outro (continue / back home)', () => {
       test.setTimeout(ring.length * 30_000)
       await page.goto(ring[0], { waitUntil: 'networkidle' })
       for (let i = 1; i < ring.length; i++) {
-        await page.locator('.feature-continue__link').click()
-        await waitForPath(page, ring[i])
+        await clickContinueTo(page, ring[i])
         await expectRealPage(page)
       }
     })
@@ -408,8 +424,7 @@ test.describe('full tour — page outro (continue / back home)', () => {
           : ['/en/tier-0', '/en/handoff', '/en/vouches', '/en/intake']
       await page.goto(arc[0], { waitUntil: 'networkidle' })
       for (let i = 1; i < arc.length; i++) {
-        await page.locator('.feature-continue__link').click()
-        await waitForPath(page, arc[i])
+        await clickContinueTo(page, arc[i])
         await expectRealPage(page)
       }
     })
