@@ -20,6 +20,9 @@
 // and a literal route-pattern string /:id. None is a route in router.tsx, and
 // real URLs never carry `:` or `*` in a segment, so those are denied too (the
 // one-segment names stay exact, so a future /new-thing page is unaffected).
+// The 2026-12-12 top pages added /phpinfo, /_profiler/phpinfo, /info and
+// /config.json.save: a phpinfo page, the Symfony profiler, and a saved copy of
+// a config file, none of them anything this app serves.
 // probePaths.test.ts walks every router path to prove none match.
 
 // Server-side script, backup and config extensions. Nothing in public/ or the
@@ -39,6 +42,10 @@ const PROBE_EXTENSIONS: readonly string[] = [
   '.yaml',
   '.log',
   '.git',
+  '.save',
+  '.orig',
+  '.swp',
+  '.backup',
 ]
 
 // The PHP family as one pattern, not a list. Scanners rotate extension
@@ -60,12 +67,13 @@ const PROBE_PREFIXES: readonly string[] = [
   '/cgi-bin',
   '/webroot',
   '/vendor/',
+  '/_profiler',
 ]
 
 // Exact one-segment names scanners and stale links hit. Exact, not prefix:
 // none is a route today; if one becomes a page, drop it here (the router-walk
 // test will fail and say so).
-const PROBE_SEGMENTS: readonly string[] = ['/bk', '/main', '/new']
+const PROBE_SEGMENTS: readonly string[] = ['/bk', '/main', '/new', '/info']
 
 export function isProbePath(pathname: string): boolean {
   // URL.pathname keeps `"` percent-encoded; the raw check covers callers that
@@ -86,6 +94,7 @@ export function isProbePath(pathname: string): boolean {
     // one legit dot-directory (ACME, security.txt), so it stays reachable.
     if (segment.startsWith('.') && segment !== '.well-known') return true
     if (segment === '_environment') return true
+    if (segment.startsWith('phpinfo')) return true
     // Editor backups: index.php~, config.js~.
     if (segment.endsWith('~')) return true
     if (PHP_FAMILY.test(segment)) return true

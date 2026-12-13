@@ -166,6 +166,31 @@ describe('isProbePath', () => {
     expect(isProbePath(path)).toBe(true)
   })
 
+  // Top pages from Cloudflare's last 24 h (2026-12-12).
+  it.each([
+    '/phpinfo',
+    '/_profiler/phpinfo',
+    '/_profiler',
+    '/_profiler/',
+    '/PHPInfo/x',
+    '/info',
+    '/info/',
+    '/INFO',
+    '/config.json.save',
+    '/x.orig',
+    '/.x.swp',
+    '/db.backup',
+  ])('flags the 2026-12-12 probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  it.each(['/infos-pratiques', '/info/x', '/information', '/profiler'])(
+    'does not block the lookalike %s',
+    (path) => {
+      expect(isProbePath(path)).toBe(false)
+    },
+  )
+
   it.each([
     '/',
     '/en',
