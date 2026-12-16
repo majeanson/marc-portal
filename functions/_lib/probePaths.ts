@@ -23,6 +23,9 @@
 // The 2026-12-12 top pages added /phpinfo, /_profiler/phpinfo, /info and
 // /config.json.save: a phpinfo page, the Symfony profiler, and a saved copy of
 // a config file, none of them anything this app serves.
+// The 2026-12-14/15 top pages added /files/, /images/, /uploads/,
+// /sites/default/files/ and /admin/controller/extension/extension/ (OpenCart);
+// that last rule stays narrow because the operator's real pages live in /admin.
 // probePaths.test.ts walks every router path to prove none match.
 
 // Server-side script, backup and config extensions. Nothing in public/ or the
@@ -70,6 +73,18 @@ const PROBE_PREFIXES: readonly string[] = [
   '/_profiler',
 ]
 
+// Directories refused whole: the bare path and everything below it. Matched on
+// the segment boundary, unlike PROBE_PREFIXES, because these are ordinary words
+// and a future /filesystem or /sites-web page must not be caught.
+const PROBE_TREES: readonly string[] = [
+  '/wp',
+  '/files',
+  '/images',
+  '/uploads',
+  '/sites',
+  '/admin/controller',
+]
+
 // Exact one-segment names scanners and stale links hit. Exact, not prefix:
 // none is a route today; if one becomes a page, drop it here (the router-walk
 // test will fail and say so).
@@ -82,7 +97,7 @@ export function isProbePath(pathname: string): boolean {
 
   const lower = pathname.toLowerCase()
   if (PROBE_PREFIXES.some((p) => lower.startsWith(p))) return true
-  if (lower === '/wp' || lower.startsWith('/wp/')) return true
+  if (PROBE_TREES.some((t) => lower === t || lower.startsWith(`${t}/`))) return true
   if (lower.startsWith('/internal/')) return true
   if (PROBE_SEGMENTS.includes(lower.replace(/\/+$/, ''))) return true
 

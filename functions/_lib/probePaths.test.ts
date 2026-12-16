@@ -191,6 +191,53 @@ describe('isProbePath', () => {
     },
   )
 
+  // Cloudflare top pages, 2026-12-14/15.
+  it.each([
+    '/files',
+    '/files/',
+    '/files/shell.txt',
+    '/images',
+    '/images/',
+    '/images/2026/logo.png',
+    '/uploads',
+    '/uploads/',
+    '/uploads/a/b.jpg',
+    '/sites',
+    '/sites/',
+    '/sites/default/files',
+    '/sites/default/files/',
+    '/admin/controller',
+    '/admin/controller/',
+    '/admin/controller/extension/extension/',
+    '/Files/',
+    '/ADMIN/Controller/x',
+  ])('flags the 2026-12-14/15 probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  // Whole segments at the root only. The operator's other /admin pages are
+  // covered by the router walk above.
+  it.each([
+    '/filesystem',
+    '/imagesque',
+    '/uploads-guide',
+    '/sites-web',
+    '/admin',
+    '/admin/',
+    '/en/admin',
+    '/admin/controllers',
+    '/en/projects',
+    '/atelier',
+    '/en/atelier',
+    '/api/files',
+    '/og/images',
+    '/assets/images/x.png',
+    '/fonts/files/x.woff2',
+    '/walkthrough/frames/home__default.png',
+  ])('does not block the 2026-12-14/15 lookalike %s', (path) => {
+    expect(isProbePath(path)).toBe(false)
+  })
+
   it.each([
     '/',
     '/en',
