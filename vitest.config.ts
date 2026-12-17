@@ -24,7 +24,7 @@ export default defineConfig({
     // reclaimed between files — slightly slower, but the run stays green.
     pool: 'forks',
     globals: false,
-    include: ['src/**/*.test.{ts,tsx}', 'functions/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'functions/**/*.test.ts', 'scripts/**/*.test.mjs'],
     setupFiles: ['./tests/setup.ts'],
   },
 })

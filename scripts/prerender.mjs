@@ -2,12 +2,13 @@
 //
 // The app is a client-rendered SPA: nothing meaningful paints until the JS
 // bundle loads, parses and renders. This script snapshots the real
-// browser-rendered DOM of the homepage (FR `/` and EN `/en`) and the public
-// gallery (`/projects`, `/en/projects`) to static HTML so content paints
-// immediately (FCP/LCP) and crawlers see real card titles; the SPA then
-// boots over it. Gallery data comes from a build-time fetch of the live
-// /api/public/projects, injected as a JSON seed the SPA also boots from
-// (src/lib/prerenderSeed.ts) so snapshot and first render agree.
+// browser-rendered DOM of the homepage, the public gallery and a few static
+// copy pages (the list is PAGES in prerender-pages.mjs) to static HTML so
+// content paints immediately (FCP/LCP) and crawlers see the page they asked
+// for; the SPA then boots over it. Gallery data comes from a build-time fetch
+// of the live /api/public/projects, injected into the home and gallery pages
+// as a JSON seed the SPA also boots from (src/lib/prerenderSeed.ts) so
+// snapshot and first render agree.
 //
 // Why a browser snapshot, not react-dom/server SSR: the app already runs
 // perfectly in a browser, so this needs zero app refactor and risks no
@@ -33,15 +34,17 @@
 // sha256 — computed here and patched into dist/_headers, self-maintaining.
 //
 // The SPA-fallback sharp edge: `public/_redirects` is `/* /index.html 200`,
-// so every non-file route serves index.html. index.html is the prerendered
-// FR homepage; `/en` has its own prerendered en/index.html. dist/app.html is
+// so every non-file route serves index.html, which is the prerendered FR
+// homepage. Only the routes in PAGES have a file of their own; any other deep
+// route still shows the homepage until the router boots. dist/app.html is
 // the inlined clean shell — currently unused by routing (the `/app.html`
 // fallback looped on Cloudflare's .html-stripping; see PLAN_PRERENDER.md),
 // kept for the clean-shell follow-up.
 //
-// Fail-soft: if the snapshot fails for any reason, dist/index.html is left as
-// the Vite-built shell and the script exits 0. A deploy must never be blocked
-// by prerender — a slower-but-correct SPA homepage beats a failed deploy.
+// Fail-soft: if any snapshot fails or comes out wrong (snapshotProblems), none
+// is written. dist/index.html is left as the Vite-built shell, every route
+// falls back to it, and the script exits 0. A deploy must never be blocked by
+// prerender — a slower-but-correct SPA homepage beats a failed deploy.
 
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -49,6 +52,7 @@ import { join } from 'node:path'
 import Beasties from 'beasties'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { PAGES, snapshotProblems } from './prerender-pages.mjs'
 
 const DIST = join(process.cwd(), 'dist')
 const INDEX = join(DIST, 'index.html')
@@ -56,20 +60,9 @@ const APP_SHELL = join(DIST, 'app.html')
 const HEADERS = join(DIST, '_headers')
 const THEME_BOOTSTRAP = join(DIST, 'theme-bootstrap.js')
 
-// Pages to snapshot: URL path → the dist file to write the snapshot to.
-// `waitFor` is the selector that proves the page's content has rendered.
-// The gallery pages wait for a card when the projects seed is available,
-// because that's the state the seed makes React render first.
-const PAGES = [
-  { path: '/', out: INDEX, waitFor: '.app' },
-  { path: '/en', out: join(DIST, 'en', 'index.html'), waitFor: '.app' },
-  { path: '/projects', out: join(DIST, 'projects', 'index.html'), waitFor: '.app' },
-  { path: '/en/projects', out: join(DIST, 'en', 'projects', 'index.html'), waitFor: '.app' },
-]
-
 // The live gallery data, fetched from production at build time. With it, the
 // prerendered pages carry the real cards (titles + taglines — the SEO
-// content), and the same JSON is injected into every snapshot as
+// content), and the same JSON is injected into the pages marked `seed` as
 // <script id="projects-seed" type="application/json"> so React's first
 // render (src/lib/prerenderSeed.ts) matches the snapshot exactly. Without it
 // (first-ever deploy, prod unreachable from CI), everything falls back to
@@ -190,7 +183,7 @@ async function applyCriticalCss(html) {
 }
 
 /**
- * Load `url` in a real browser, wait until the homepage has fully painted,
+ * Load `url` in a real browser, wait until the page has fully painted,
  * and return its complete static HTML (doctype + rendered <html>). The
  * stylesheet <link> is left intact for applyCriticalCss to process.
  */
@@ -336,8 +329,8 @@ async function main() {
   let browser
   try {
     // `vite preview` serves dist/ exactly as built, with the SPA fallback —
-    // so `/en` (no file yet) serves index.html and the router renders the EN
-    // homepage, just as Cloudflare Pages will once en/index.html is missing.
+    // so a route with no file yet serves index.html and the router renders the
+    // page, just as Cloudflare Pages does for any route we don't prerender.
     //
     // Port 0 (OS-assigned), never 4173: this script runs as `postbuild` INSIDE
     // Playwright's webServer command (`npm run build && npm run preview`).
@@ -360,10 +353,11 @@ async function main() {
     // Capture every page first; only write once ALL succeed, so a failure on
     // one route never leaves a half-updated set of prerendered shells.
     const captured = []
-    for (const { path, out, waitFor } of PAGES) {
+    for (const entry of PAGES) {
+      const { path, waitFor, seed } = entry
       let html = await snapshot(browser, base + path, { waitFor, projectsPayload })
-      html = injectProjectsSeed(html, projectsPayload)
-      captured.push({ out, html })
+      if (seed) html = injectProjectsSeed(html, projectsPayload)
+      captured.push({ entry, html })
       console.log(`prerender: captured ${path} (${html.length} bytes)`)
     }
 
@@ -372,21 +366,26 @@ async function main() {
     // the CSP already allows.
     const themeJs = readFileSync(THEME_BOOTSTRAP, 'utf8')
     const processed = []
-    for (const { out, html } of captured) {
+    for (const { entry, html } of captured) {
       let page = await applyCriticalCss(html)
       page = inlineThemeBootstrap(page, themeJs)
-      processed.push({ out, html: page })
-      console.log(`prerender: processed ${out} (${page.length} bytes, critical CSS inlined)`)
+      // Checked on the final HTML and before the first write, so one bad page
+      // takes the fail-soft path below instead of shipping.
+      const problems = snapshotProblems(page, entry)
+      if (problems.length > 0) throw new Error(`${entry.path}: ${problems.join('; ')}`)
+      processed.push({ out: join(DIST, entry.out), html: page })
+      console.log(`prerender: processed ${entry.out} (${page.length} bytes, critical CSS inlined)`)
     }
 
     // Authorise every inlined script (theme-bootstrap + the beasties CSS
     // loader) in the CSP before the HTML that depends on it goes live.
     addCspHashes(processed.flatMap((p) => inlineScriptHashes(p.html)))
     for (const { out, html } of processed) writeAtomic(out, html)
-    console.log(`prerender: ${PAGES.length} page shells written (/, /en, /projects, /en/projects)`)
+    const paths = PAGES.map((p) => p.path).join(', ')
+    console.log(`prerender: ${PAGES.length} page shells written (${paths})`)
   } catch (err) {
     // Fail-soft. dist/index.html is still the Vite-built shell (we only
-    // overwrite it at the very end, after both snapshots succeed), so the
+    // overwrite it at the very end, after every snapshot succeeds), so the
     // site stays correct as a plain SPA. Never block the deploy.
     console.warn('prerender: snapshot failed, leaving the Vite-built shell in place')
     console.warn(err instanceof Error ? err.stack : String(err))
