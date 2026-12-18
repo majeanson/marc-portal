@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Lang } from '../../i18n'
 import { DICT } from '../../i18n'
 import type { Account } from './AccountStep'
@@ -68,6 +68,8 @@ export function IntakeSummary({
             <dd>
               {editable ? (
                 <EditableText
+                  question={t.summaryName}
+                  editLabel={t.summaryEdit(t.summaryName)}
                   value={account.name ?? ''}
                   onSave={(name) =>
                     commit({ account: { ...account, name: name || undefined }, values })
@@ -85,6 +87,7 @@ export function IntakeSummary({
           {editable && editableType ? (
             <select
               className="input field__input mono summary__edit-input"
+              aria-label={t.summaryType}
               value={type}
               onChange={(e) => handleTypeChange(e.target.value as ProblemType)}
             >
@@ -175,11 +178,41 @@ function displayValue(field: FieldDef, value: string, lang: Lang): string {
   return value
 }
 
+/**
+ * The trigger's accessible name is its visible content (the answer) plus an
+ * sr-only suffix naming the question. It used to carry aria-label="Edit":
+ * English on the French site, the same on every row, and it replaced the
+ * visible answer in the name, which fails WCAG 2.5.3 (label in name, a
+ * blocking axe rule here). Same pattern as FeatureFolioLink.
+ */
+function EditTrigger({
+  editLabel,
+  onClick,
+  style,
+  children,
+}: {
+  editLabel: string
+  onClick: () => void
+  style?: CSSProperties
+  children: ReactNode
+}) {
+  return (
+    <button type="button" className="summary__edit-trigger" onClick={onClick} style={style}>
+      {children}
+      <span className="sr-only">, {editLabel}</span>
+    </button>
+  )
+}
+
 function EditableText({
+  question,
+  editLabel,
   value,
   onSave,
   placeholder,
 }: {
+  question: string
+  editLabel: string
   value: string
   onSave: (next: string) => void
   placeholder?: string
@@ -188,19 +221,15 @@ function EditableText({
 
   if (!editing) {
     return (
-      <button
-        type="button"
-        className="summary__edit-trigger"
-        onClick={() => setEditing(true)}
-        aria-label="Edit"
-      >
+      <EditTrigger editLabel={editLabel} onClick={() => setEditing(true)}>
         {value || <span className="summary__empty">{placeholder ?? '—'}</span>}
-      </button>
+      </EditTrigger>
     )
   }
 
   return (
     <TextInputEditor
+      question={question}
       initial={value}
       onCommit={(next) => {
         setEditing(false)
@@ -212,10 +241,12 @@ function EditableText({
 }
 
 function TextInputEditor({
+  question,
   initial,
   onCommit,
   onCancel,
 }: {
+  question: string
   initial: string
   onCommit: (next: string) => void
   onCancel: () => void
@@ -232,6 +263,7 @@ function TextInputEditor({
       ref={ref}
       type="text"
       className="input field__input summary__edit-input"
+      aria-label={question}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => onCommit(draft)}
@@ -262,18 +294,17 @@ function EditableField({
 }) {
   const [editing, setEditing] = useState(false)
   const display = displayValue(field, value, lang)
+  const question = localized(field.label, lang)
 
   if (!editing) {
     return (
-      <button
-        type="button"
-        className="summary__edit-trigger"
+      <EditTrigger
+        editLabel={DICT[lang].intake.confirmation.summaryEdit(question)}
         onClick={() => setEditing(true)}
-        aria-label="Edit"
         style={{ whiteSpace: 'pre-wrap' }}
       >
         {value ? display : <span className="summary__empty">—</span>}
-      </button>
+      </EditTrigger>
     )
   }
 
@@ -295,27 +326,63 @@ function EditableField({
   const cancel = () => setEditing(false)
 
   if (field.type === 'textarea') {
-    return <TextareaEditor field={field} initial={value} onCommit={commit} onCancel={cancel} />
+    return (
+      <TextareaEditor
+        field={field}
+        question={question}
+        initial={value}
+        onCommit={commit}
+        onCancel={cancel}
+      />
+    )
   }
 
   if (field.type === 'select') {
-    return <SelectEditor field={field} lang={lang} initial={value} onCommit={commit} />
+    return (
+      <SelectEditor
+        field={field}
+        lang={lang}
+        question={question}
+        initial={value}
+        onCommit={commit}
+      />
+    )
   }
 
   if (field.type === 'radio') {
-    return <RadioEditor field={field} lang={lang} initial={value} onCommit={commit} />
+    return (
+      <RadioEditor
+        field={field}
+        lang={lang}
+        question={question}
+        initial={value}
+        onCommit={commit}
+      />
+    )
   }
 
-  return <NumberOrTextEditor field={field} initial={value} onCommit={commit} onCancel={cancel} />
+  return (
+    <NumberOrTextEditor
+      field={field}
+      question={question}
+      initial={value}
+      onCommit={commit}
+      onCancel={cancel}
+    />
+  )
 }
 
+// The editors below take the question as their accessible name: it sits in a
+// separate <dt>, and nothing inside the control is visible text to borrow.
 function TextareaEditor({
   field,
+  question,
   initial,
   onCommit,
   onCancel,
 }: {
   field: FieldDef
+  question: string
   initial: string
   onCommit: (next: string) => void
   onCancel: () => void
@@ -330,6 +397,7 @@ function TextareaEditor({
       ref={ref}
       rows={field.rows ?? 3}
       className="input field__input summary__edit-input"
+      aria-label={question}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => onCommit(draft)}
@@ -348,11 +416,13 @@ function TextareaEditor({
 function SelectEditor({
   field,
   lang,
+  question,
   initial,
   onCommit,
 }: {
   field: FieldDef
   lang: Lang
+  question: string
   initial: string
   onCommit: (next: string) => void
 }) {
@@ -364,6 +434,7 @@ function SelectEditor({
     <select
       ref={ref}
       className="input field__input mono summary__edit-input"
+      aria-label={question}
       defaultValue={initial}
       onChange={(e) => onCommit(e.target.value)}
       onBlur={(e) => onCommit(e.currentTarget.value)}
@@ -381,17 +452,19 @@ function SelectEditor({
 function RadioEditor({
   field,
   lang,
+  question,
   initial,
   onCommit,
 }: {
   field: FieldDef
   lang: Lang
+  question: string
   initial: string
   onCommit: (next: string) => void
 }) {
   const [draft, setDraft] = useState(initial)
   return (
-    <div className="radio-group">
+    <div className="radio-group" role="radiogroup" aria-label={question}>
       {field.options?.map((opt) => (
         <label key={opt.value} className="radio">
           <input
@@ -413,11 +486,13 @@ function RadioEditor({
 
 function NumberOrTextEditor({
   field,
+  question,
   initial,
   onCommit,
   onCancel,
 }: {
   field: FieldDef
+  question: string
   initial: string
   onCommit: (next: string) => void
   onCancel: () => void
@@ -432,6 +507,7 @@ function NumberOrTextEditor({
       ref={ref}
       type={field.type === 'number' ? 'number' : 'text'}
       className="input field__input summary__edit-input"
+      aria-label={question}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => onCommit(draft)}

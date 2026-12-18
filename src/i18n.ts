@@ -611,6 +611,7 @@ const FR = {
   pullQuote: {
     body: 'Je vais toujours te dire la vérité sur ton projet, même quand la réponse c’est « garde ton argent ».',
     attribution: 'Marc',
+    label: 'citation',
   },
 
   engagement: {
@@ -763,6 +764,9 @@ const FR = {
       summaryEmail: 'Courriel',
       summaryName: 'Prénom',
       summaryType: 'Type de problème',
+      // Screen-reader suffix on each editable answer, after the answer itself.
+      // A plain space before the colon: it's never shown, so frPunct() isn't needed.
+      summaryEdit: (question: string) => `modifier : ${question}`,
       summarySubmittedAt: 'Soumis le',
       summaryAnswers: 'Tes réponses',
       summaryAnswersAdmin: 'Ses réponses',
@@ -1744,6 +1748,7 @@ const EN: Copy = {
   pullQuote: {
     body: 'I’ll always be straight with you about your project, even when the answer is “save your cash.”',
     attribution: 'Marc',
+    label: 'quote',
   },
 
   engagement: {
@@ -1891,6 +1896,7 @@ const EN: Copy = {
       summaryEmail: 'Email',
       summaryName: 'First name',
       summaryType: 'Problem type',
+      summaryEdit: (question: string) => `edit: ${question}`,
       summarySubmittedAt: 'Submitted on',
       summaryAnswers: 'Your answers',
       summaryAnswersAdmin: 'Their answers',

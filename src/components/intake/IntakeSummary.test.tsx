@@ -82,3 +82,67 @@ describe('IntakeSummary edit mode', () => {
     expect(document.querySelectorAll('select').length).toBeGreaterThan(0)
   })
 })
+
+// happy-dom doesn't treat the sr-only <span> as inline, so the computed name
+// gets a space before its comma ("Visitor , modifier"). Browsers don't add it.
+const named = (expected: string) => (name: string) => name.replace(/\s+,/g, ',') === expected
+
+describe('IntakeSummary edit mode accessible names (FR)', () => {
+  const fr = { ...baseProps, lang: 'fr' as const }
+  const textareaQ = "Qu'est-ce que tu reconstruis chaque semaine (ou chaque mois) ?"
+
+  it('no control is named "Edit"', () => {
+    render(<IntakeSummary {...fr} editable editableType />)
+    expect(screen.queryAllByRole('button', { name: /^edit$/i })).toHaveLength(0)
+    expect(document.querySelector('[aria-label="Edit"]')).toBeNull()
+  })
+
+  it('each trigger is named by its answer, then its question', () => {
+    render(<IntakeSummary {...fr} editable />)
+    // Answer first keeps the visible text at the start of the name (label in name).
+    expect(
+      screen.getByRole('button', {
+        name: named('Chaque semaine, modifier : À quelle fréquence ?'),
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: named(`invoices every Sunday, modifier : ${textareaQ}`) }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: named('Visitor, modifier : Prénom') }),
+    ).toBeInTheDocument()
+  })
+
+  it('an empty answer still names its question', () => {
+    render(<IntakeSummary {...fr} editable />)
+    expect(
+      screen.getByRole('button', { name: /modifier : Comment tu fais ça aujourd'hui \?$/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('opened editors are reachable by role and question', () => {
+    render(<IntakeSummary {...fr} editable editableType />)
+    expect(screen.getByRole('combobox', { name: 'Type de problème' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /modifier : Qu'est-ce que tu/ }))
+    expect(screen.getByRole('textbox', { name: textareaQ })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /modifier : À quelle fréquence/ }))
+    expect(screen.getByRole('combobox', { name: 'À quelle fréquence ?' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /modifier : Comment tu fais/ }))
+    expect(
+      screen.getByRole('radiogroup', { name: "Comment tu fais ça aujourd'hui ?" }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /modifier : Prénom$/ }))
+    expect(screen.getByRole('textbox', { name: 'Prénom' })).toBeInTheDocument()
+  })
+
+  it('EN reads "edit:" with the English question', () => {
+    render(<IntakeSummary {...baseProps} editable />)
+    expect(
+      screen.getByRole('button', { name: named('Every week, edit: How often?') }),
+    ).toBeInTheDocument()
+  })
+})

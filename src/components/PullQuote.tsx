@@ -9,7 +9,7 @@ import { DICT } from '../i18n'
 export function PullQuote({ lang }: { lang: Lang }) {
   const t = DICT[lang].pullQuote
   return (
-    <aside className="pull-quote" aria-label="quote">
+    <aside className="pull-quote" aria-label={t.label}>
       <span className="pull-quote__mark" aria-hidden="true">
         “
       </span>
