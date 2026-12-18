@@ -12704,6 +12704,9 @@ button.intake__progress-step:disabled {
   padding-bottom: 8px;
   border-bottom: 1px dotted var(--border);
 }
+.bring-anything__label-part {
+  white-space: nowrap;
+}
 
 .bring-anything__list {
   list-style: none;
