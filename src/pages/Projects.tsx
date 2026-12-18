@@ -397,6 +397,11 @@ function ProjectCard({
           onClick={(e) => e.stopPropagation()}
         >
           {t.openBuild}
+          {/* Title suffix keeps nine build links apart; see FeaturedCard. */}
+          <span className="sr-only">
+            {t.openBuildSep}
+            {title}
+          </span>
         </a>
       )}
     </li>

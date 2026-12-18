@@ -71,3 +71,62 @@ describe('Projects heading + status filters', () => {
     expect(group.textContent).not.toContain('refusé')
   })
 })
+
+describe('« Essayer l’app » links name their own project', () => {
+  // A screen-reader walk of /projets heard « Essayer l’app ↗ » nine times,
+  // each opening a different app. The title now follows as sr-only text.
+  function built(id: string, title: string, titleEn: string | null = null): PublicProject {
+    return {
+      ...project(id, 'shipped'),
+      title,
+      titleEn,
+      currentBuild: {
+        label: 'v1',
+        body: '',
+        buildUrl: `https://${id}.example.com`,
+        iframePath: null,
+        date: 1_700_000_000_000,
+        previewViewport: null,
+      },
+    }
+  }
+  const projects = [built('a', 'Babillard', 'Bulletin board'), built('b', 'Retrodio')]
+
+  it('FR: visible label first, then the title, each name distinct', async () => {
+    mockList.mockResolvedValue({ projects })
+    renderPage('fr')
+    await screen.findByText('Babillard')
+    const links = screen.getAllByRole('link', { name: /^Essayer l’app ↗/ })
+    expect(links).toHaveLength(2)
+    expect(new Set(links.map((l) => l.textContent)).size).toBe(2)
+    expect(screen.getByRole('link', { name: 'Essayer l’app ↗ : Babillard' })).toHaveAttribute(
+      'href',
+      'https://a.example.com',
+    )
+    expect(screen.getByRole('link', { name: 'Essayer l’app ↗ : Retrodio' })).toHaveAttribute(
+      'href',
+      'https://b.example.com',
+    )
+    for (const link of links) {
+      expect(link.firstChild?.textContent).toBe('Essayer l’app ↗')
+      expect(link).not.toHaveAttribute('aria-label')
+    }
+  })
+
+  it('EN: reads the titleEn twin and falls back to the FR title', async () => {
+    mockList.mockResolvedValue({ projects })
+    renderPage('en')
+    await screen.findByText('Bulletin board')
+    expect(screen.getAllByRole('link', { name: /^Try the app ↗/ })).toHaveLength(2)
+    // position:absolute makes the sr-only span block-level, so the name
+    // computation may pad it with a space before the colon.
+    expect(screen.getByRole('link', { name: /^Try the app ↗ ?: Bulletin board$/ })).toHaveAttribute(
+      'href',
+      'https://a.example.com',
+    )
+    expect(screen.getByRole('link', { name: /^Try the app ↗ ?: Retrodio$/ })).toHaveAttribute(
+      'href',
+      'https://b.example.com',
+    )
+  })
+})

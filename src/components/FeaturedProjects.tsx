@@ -224,6 +224,12 @@ function FeaturedCard({
           </div>
         )}
       </Link>
+      {/* Every card's build link says the same « Essayer l'app ↗ », so a
+          screen-reader link list read it 3 times here (9 on /projets) with
+          no way to tell which app each one opens. The title rides along as
+          sr-only text after the visible label, not an aria-label: axe's
+          label-in-name rule wants the visible words at the start of the
+          name, and .sr-only is absolutely positioned, so nothing moves. */}
       {buildHref && (
         <a
           className="project-card__build-link mono"
@@ -233,6 +239,10 @@ function FeaturedCard({
           onClick={(e) => e.stopPropagation()}
         >
           {t.openBuild}
+          <span className="sr-only">
+            {t.openBuildSep}
+            {title}
+          </span>
         </a>
       )}
     </li>

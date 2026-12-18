@@ -34,10 +34,10 @@ function project(over: Partial<PublicProject> = {}): PublicProject {
   }
 }
 
-function renderStrip() {
+function renderStrip(lang: 'fr' | 'en' = 'en') {
   // A data router (not plain MemoryRouter): FeaturedCard reads
   // useViewTransitionState, which requires one.
-  const router = createMemoryRouter([{ path: '/', element: <FeaturedProjects lang="en" /> }], {
+  const router = createMemoryRouter([{ path: '/', element: <FeaturedProjects lang={lang} /> }], {
     initialEntries: ['/'],
   })
   return render(<RouterProvider router={router} />)
@@ -97,6 +97,78 @@ describe('FeaturedProjects', () => {
     renderStrip()
     expect(await screen.findByText(/lands here very soon/i)).toBeInTheDocument()
     expect(document.querySelectorAll('.project-card--skeleton')).toHaveLength(0)
+  })
+
+  describe('« Try the app » links name their own project', () => {
+    // A screen-reader walk heard the same link name three times on the home
+    // page, each one opening a different app.
+    function built(id: string, title: string, titleEn: string | null = null): PublicProject {
+      return project({
+        id,
+        title,
+        titleEn,
+        currentBuild: {
+          label: 'v1',
+          body: '',
+          buildUrl: `https://${id}.example.com`,
+          iframePath: null,
+          date: 1_700_000_000_000,
+          previewViewport: null,
+        },
+      })
+    }
+    const projects = [
+      built('a', 'Babillard', 'Bulletin board'),
+      built('b', 'Retrodio'),
+      built('c', 'Donjon', 'Dungeon'),
+    ]
+
+    it('FR: visible label first, then the FR title, each name distinct', async () => {
+      mockList.mockResolvedValue({ projects })
+      renderStrip('fr')
+      await screen.findByText('Babillard')
+      const links = screen.getAllByRole('link', { name: /^Essayer l’app ↗/ })
+      expect(links).toHaveLength(3)
+      expect(screen.getByRole('link', { name: 'Essayer l’app ↗ : Babillard' })).toHaveAttribute(
+        'href',
+        'https://a.example.com',
+      )
+      expect(screen.getByRole('link', { name: 'Essayer l’app ↗ : Retrodio' })).toHaveAttribute(
+        'href',
+        'https://b.example.com',
+      )
+      expect(screen.getByRole('link', { name: 'Essayer l’app ↗ : Donjon' })).toHaveAttribute(
+        'href',
+        'https://c.example.com',
+      )
+      expect(new Set(links.map((l) => l.textContent)).size).toBe(3)
+      // The suffix is sr-only; the visible label stays exactly as it was.
+      for (const link of links) {
+        expect(link.querySelector('.sr-only')).not.toBeNull()
+        expect(link.firstChild?.textContent).toBe('Essayer l’app ↗')
+        expect(link).not.toHaveAttribute('aria-label')
+      }
+    })
+
+    it('EN: reads the titleEn twin and falls back to the FR title', async () => {
+      mockList.mockResolvedValue({ projects })
+      renderStrip('en')
+      await screen.findByText('Bulletin board')
+      expect(screen.getAllByRole('link', { name: /^Try the app ↗/ })).toHaveLength(3)
+      // The sr-only span is position:absolute (so block-level), and the name
+      // computation may pad it with a space: allow « ↗ : » as well as « ↗: ».
+      expect(
+        screen.getByRole('link', { name: /^Try the app ↗ ?: Bulletin board$/ }),
+      ).toHaveAttribute('href', 'https://a.example.com')
+      expect(screen.getByRole('link', { name: /^Try the app ↗ ?: Retrodio$/ })).toHaveAttribute(
+        'href',
+        'https://b.example.com',
+      )
+      expect(screen.getByRole('link', { name: /^Try the app ↗ ?: Dungeon$/ })).toHaveAttribute(
+        'href',
+        'https://c.example.com',
+      )
+    })
   })
 
   it('shows the error panel when the fetch rejects', async () => {
