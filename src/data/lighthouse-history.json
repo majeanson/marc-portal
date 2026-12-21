@@ -1,14 +1,6 @@
 {
   "runs": [
     {
-      "commit": "7d91a76",
-      "date": "2026-10-15T23:46:08.386Z",
-      "performance": 81,
-      "accessibility": 96,
-      "bestPractices": 75,
-      "seo": 83
-    },
-    {
       "commit": "aeb21b8",
       "date": "2026-10-16T00:52:48.584Z",
       "performance": 75,
@@ -476,6 +468,14 @@
       "commit": "bca7f8e",
       "date": "2026-12-18T04:27:27.153Z",
       "performance": 77,
+      "accessibility": 96,
+      "bestPractices": 93,
+      "seo": 83
+    },
+    {
+      "commit": "f393dfb",
+      "date": "2026-12-21T13:42:03.928Z",
+      "performance": 85,
       "accessibility": 96,
       "bestPractices": 93,
       "seo": 83
