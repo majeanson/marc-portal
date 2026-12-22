@@ -61,7 +61,7 @@ const COPY = {
     loadError: 'Impossible de charger tes demandes.',
     retry: 'Réessayer',
     finalizing: 'Finalisation de ta demande…',
-    statusLabel: 'Statut',
+    statusLabel: 'Statut :',
     openBtn: 'Ouvrir →',
     logout: 'Se déconnecter',
     loading: 'Chargement…',
@@ -104,7 +104,6 @@ const COPY = {
     deleting: 'Suppression…',
     deleteFailed: 'La suppression a échoué — réessaie ou écris-moi.',
     unreadBadge: 'NOUVEAU',
-    unreadLabel: 'nouvelle activité',
     // Payment copy now lives in src/components/PaymentActions.tsx (which owns
     // the section UI). Only the post-payment toast copy stays here because
     // it's rendered by /me's top-level <main>, not by PaymentActions.
@@ -172,7 +171,7 @@ const COPY = {
     loadError: 'Could not load your requests.',
     retry: 'Retry',
     finalizing: 'Finalizing your request…',
-    statusLabel: 'Status',
+    statusLabel: 'Status:',
     openBtn: 'Open →',
     logout: 'Sign out',
     loading: 'Loading…',
@@ -214,7 +213,6 @@ const COPY = {
     deleting: 'Deleting…',
     deleteFailed: 'Deletion failed — retry or write to me.',
     unreadBadge: 'NEW',
-    unreadLabel: 'new activity',
     // See FR side — payment copy lives in PaymentActions; toast copy stays.
     paymentJustReceived: 'Thanks — payment received.',
     paymentCanceled: 'Payment canceled. You can try again.',
@@ -816,14 +814,27 @@ function SessionCard({
   const unread = isUnread(session)
   return (
     <Surface as="li" className={`me-portal__card${unread ? ' me-portal__card--unread' : ''}`}>
-      <Link to={href} className="me-portal__card-link" aria-label={title}>
+      {/* Named by its content, not an aria-label: a label replaces everything
+          inside, so « NOUVEAU », the due date and the status were never
+          spoken. The .sr-only bits keep neighbouring spans from running
+          together in that name; they're out of flow, so nothing moves. */}
+      <Link to={href} className="me-portal__card-link">
         <div className="me-portal__card-main">
           <div className="me-portal__card-meta">
-            <span className="me-portal__id mono">{session.id.slice(0, 8)}</span>
-            {submittedAt && <span className="me-portal__date">{submittedAt}</span>}
+            <span className="me-portal__id mono">
+              {session.id.slice(0, 8)}
+              <span className="sr-only">, </span>
+            </span>
+            {submittedAt && (
+              <span className="me-portal__date">
+                {submittedAt}
+                <span className="sr-only">, </span>
+              </span>
+            )}
             {unread && (
-              <span className="me-portal__unread mono" aria-label={copy.unreadLabel}>
+              <span className="me-portal__unread mono">
                 {copy.unreadBadge}
+                <span className="sr-only">, </span>
               </span>
             )}
             {sla.active && (
@@ -832,6 +843,7 @@ function SessionCard({
               >
                 {copy.slaDueLabel}{' '}
                 {sla.overdue ? copy.slaOverdue : formatRelativeWindow(sla.msLeft, lang)}
+                <span className="sr-only">, </span>
               </span>
             )}
           </div>
@@ -841,7 +853,9 @@ function SessionCard({
           <span
             className={`session-frame__status-pill session-frame__status-pill--${session.status}`}
           >
+            <span className="sr-only">{copy.statusLabel} </span>
             {statusLabel}
+            <span className="sr-only">, </span>
           </span>
           <span className="me-portal__open mono">{copy.openBtn}</span>
         </div>

@@ -6,9 +6,15 @@
  * lazy canvas chunk.
  */
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { DICT } from '../../i18n'
+import type { NapkinScene } from '../../lib/napkin'
 import { NapkinSection } from './NapkinSection'
+
+// Excalidraw needs a real canvas. This stand-in never calls onApiReady, which
+// is exactly the state where hitting save fails.
+vi.mock('../SketchCanvas', () => ({ SketchCanvas: () => null }))
 
 const napkin = {
   png: '/api/sessions/s1/attachments/a1',
@@ -33,5 +39,23 @@ describe('NapkinSection PNG fallback', () => {
   it('shows the unavailable line immediately when there is no PNG', () => {
     render(<NapkinSection lang="fr" napkin={{ ...napkin, png: '' }} />)
     expect(screen.getByText('Le croquis n’est pas disponible.')).toBeInTheDocument()
+  })
+})
+
+describe('NapkinSection failed save', () => {
+  it('announces the error as an alert', () => {
+    const t = DICT.fr.napkin
+    render(
+      <NapkinSection
+        lang="fr"
+        napkin={{ ...napkin, scene: { elements: [{}] } as unknown as NapkinScene }}
+        sessionId="s1"
+        onReplaced={() => {}}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: t.editOpen }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: t.editSave }))
+    expect(screen.getByRole('alert')).toHaveTextContent(t.editError)
   })
 })

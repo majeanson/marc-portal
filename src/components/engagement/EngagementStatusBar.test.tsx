@@ -18,6 +18,16 @@ describe('EngagementStatusBar', () => {
     expect(current[0]?.className).toMatch(/eng-status__node--current/)
   })
 
+  it('never marks a completed stage as current, even if the data says both', () => {
+    const { container } = render(
+      <EngagementStatusBar
+        lang="en"
+        stages={[{ stage: 'shipped', date: '2026-11-20', completed: true, current: true }]}
+      />,
+    )
+    expect(container.querySelector('[aria-current]')).toBeNull()
+  })
+
   it('has no aria-current when no stage is current', () => {
     const { container } = render(<EngagementStatusBar lang="en" stages={[]} />)
     expect(container.querySelector('[aria-current]')).toBeNull()

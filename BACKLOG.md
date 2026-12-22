@@ -238,6 +238,11 @@
     the `styles.css` comments). Night borders left as-is (1.52/1.09 vs
     `--bg-card`): 3:1 needs about double the lightness, not a small nudge;
     the reasoning sits next to the token. Needs an `e2e-snapshots.yml` regen.
+  - 2026-12-22, follow-up, no visual change: the `/me` request card link is
+    named by its content instead of `aria-label={title}`, so the unread
+    badge, due date and status are spoken (`.sr-only` separators). Tests
+    added for that name, ShareModal Escape + focus return, the NapkinSection
+    alert and "completed is never current" in EngagementStatusBar.
 
 - ✅ **U6 · M · manual: none** — DONE 2026-10-15. Copy + form polish. Rewrite the negation-
   anaphora on MyData and Privacy §2/§3, the em-dash-dense Privacy §2 list

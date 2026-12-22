@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ShareModal } from './ShareModal'
 
@@ -44,5 +44,30 @@ describe('ShareModal focus trap', () => {
     first.focus()
     fireEvent.keyDown(first, { key: 'Tab' })
     expect(document.activeElement).toBe(first)
+  })
+})
+
+describe('ShareModal dismissal', () => {
+  it('closes on Escape', () => {
+    const onClose = vi.fn()
+    render(<ShareModal lang="fr" sessionId="abc" open onClose={onClose} />)
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives focus back to the opener when it closes', () => {
+    const modal = (open: boolean) => (
+      <>
+        <button type="button">opener</button>
+        <ShareModal lang="en" sessionId="abc" open={open} onClose={() => {}} />
+      </>
+    )
+    const { rerender } = render(modal(false))
+    const opener = screen.getByRole('button', { name: 'opener' })
+    opener.focus()
+    rerender(modal(true))
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+    rerender(modal(false))
+    expect(document.activeElement).toBe(opener)
   })
 })
