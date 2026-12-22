@@ -2,8 +2,8 @@
 //
 // The app is a client-rendered SPA: nothing meaningful paints until the JS
 // bundle loads, parses and renders. This script snapshots the real
-// browser-rendered DOM of the homepage, the public gallery and a few static
-// copy pages (the list is PAGES in prerender-pages.mjs) to static HTML so
+// browser-rendered DOM of the homepage, the public gallery, the question form
+// and a few static copy pages (PAGES in prerender-pages.mjs) to static HTML so
 // content paints immediately (FCP/LCP) and crawlers see the page they asked
 // for; the SPA then boots over it. Gallery data comes from a build-time fetch
 // of the live /api/public/projects, injected into the home and gallery pages
@@ -52,7 +52,7 @@ import { join } from 'node:path'
 import Beasties from 'beasties'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
-import { PAGES, snapshotProblems } from './prerender-pages.mjs'
+import { PAGES, lockForm, snapshotProblems } from './prerender-pages.mjs'
 
 const DIST = join(process.cwd(), 'dist')
 const INDEX = join(DIST, 'index.html')
@@ -357,6 +357,8 @@ async function main() {
       const { path, waitFor, seed } = entry
       let html = await snapshot(browser, base + path, { waitFor, projectsPayload })
       if (seed) html = injectProjectsSeed(html, projectsPayload)
+      // Before the critical-CSS pass, so beasties sees the final markup.
+      html = lockForm(html, entry)
       captured.push({ entry, html })
       console.log(`prerender: captured ${path} (${html.length} bytes)`)
     }

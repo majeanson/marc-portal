@@ -17,6 +17,8 @@ const SHELL_TITLE = 'Marc — dev québécois, async, problèmes du quotidien'
 // `seed` marks the pages that read the projects seed (src/lib/prerenderSeed.ts).
 // Anywhere else it is several KB of JSON nobody parses.
 //
+// `form` marks the pages whose form must be locked in the snapshot (lockForm).
+//
 // The newer pages are flat files (tier-0.html, not tier-0/index.html) because
 // Cloudflare Pages serves the flat form at /tier-0 directly, while a directory
 // index answers /tier-0 with a redirect to /tier-0/.
@@ -31,7 +33,50 @@ export const PAGES = [
   { path: '/en/journey', out: 'en/journey.html', lang: 'en', waitFor: 'h1.journey__title' },
   { path: '/handoff', out: 'handoff.html', lang: 'fr', waitFor: '.handoff .handoff__modes' },
   { path: '/en/handoff', out: 'en/handoff.html', lang: 'en', waitFor: '.handoff .handoff__modes' },
+  { path: '/question', out: 'question.html', lang: 'fr', waitFor: '#q-email', form: true },
+  { path: '/en/question', out: 'en/question.html', lang: 'en', waitFor: '#q-email', form: true },
 ]
+
+// Shown beside the locked form when JavaScript is off. The address is the one
+// already public on /confidentialite. &nbsp; survives here: these strings never
+// go through the Vite build, which is what flattens it in the app's own copy.
+const MAIL_LINK = '<a href="mailto:marc@marcportal.com">marc@marcportal.com</a>'
+const NO_SCRIPT = {
+  fr: `Le formulaire a besoin de JavaScript. Tu peux aussi m’écrire directement&nbsp;: ${MAIL_LINK}.`,
+  en: `The form needs JavaScript. You can also just email me: ${MAIL_LINK}.`,
+}
+
+/** Add `disabled` to the one tag in `form` that `re` finds. Throws when there is
+ *  none, so a control we failed to lock can't ship. */
+function disableControl(form, re, name) {
+  if (!re.test(form)) throw new Error(`question form has no ${name}`)
+  return form.replace(re, (tag) =>
+    /\sdisabled(?=[\s=>])/.test(tag) ? tag : tag.replace(/\s*\/?>$/, ' disabled="">'),
+  )
+}
+
+/**
+ * Lock the question form in a snapshot, and give a visitor without JavaScript
+ * the email address instead. Pages not marked `form` come back unchanged.
+ *
+ * Why lock it: main.tsx uses createRoot, which throws the snapshot away and
+ * renders a new form. Text typed before that would vanish, and an early submit
+ * would be a native one, reloading the page and losing the question. Why here
+ * and not in Question.tsx: React's own first render has to be usable at once.
+ *
+ * The noscript is added here too because React renders none of its children on
+ * the client, so one in the component would be captured empty.
+ */
+export function lockForm(html, { path, lang, form }) {
+  if (!form) return html
+  const found = html.match(/<form\b[\s\S]*?<\/form>/g)?.find((f) => /\bid="q-email"/.test(f))
+  if (!found) throw new Error(`${path}: question form not found in the snapshot`)
+
+  let locked = disableControl(found, /<input\b[^>]*\bid="q-email"[^>]*>/, 'email input')
+  locked = disableControl(locked, /<textarea\b[^>]*>/, 'textarea')
+  locked = disableControl(locked, /<button\b[^>]*\btype="submit"[^>]*>/, 'submit button')
+  return html.replace(found, () => `<noscript><p>${NO_SCRIPT[lang]}</p></noscript>${locked}`)
+}
 
 /**
  * Everything wrong with a finished snapshot, as readable strings; empty when

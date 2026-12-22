@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PAGES, snapshotProblems } from './prerender-pages.mjs'
+import { PAGES, lockForm, snapshotProblems } from './prerender-pages.mjs'
 
 const shellTitle = /<title>([^<]*)<\/title>/.exec(readFileSync('index.html', 'utf8'))[1]
 
@@ -44,6 +44,50 @@ describe('snapshotProblems', () => {
   it("does not mistake tier-0's hero__cta button for the homepage hero", () => {
     const page = html({ body: '<h1>x</h1><a class="hero__cta">y</a>' })
     expect(snapshotProblems(page, { path: '/tier-0', lang: 'fr' })).toEqual([])
+  })
+})
+
+describe('lockForm', () => {
+  // Same shape as the outerHTML Chromium returns for src/pages/Question.tsx.
+  const email = '<input id="q-email" type="email" class="input" required="" value="">'
+  const area = '<textarea id="q-body" placeholder="Ex : un club" rows="6" required=""></textarea>'
+  const send = '<button type="submit" class="hero__cta">Envoyer</button>'
+  const search = '<form role="search"><input type="search"><button type="submit">x</button></form>'
+  const page = (...controls) =>
+    html({ body: `${search}<h1>x</h1><form class="form">${controls.join('')}</form>` })
+  const fr = { path: '/question', lang: 'fr', form: true }
+  const en = { path: '/en/question', lang: 'en', form: true }
+
+  it('disables the email, textarea and submit button of the question form only', () => {
+    const locked = lockForm(page(email, area, send), fr)
+    const doc = new DOMParser().parseFromString(locked, 'text/html')
+    const off = [...doc.querySelectorAll('[disabled]')].map((el) => el.localName)
+    expect(off).toEqual(['input', 'textarea', 'button'])
+    expect(doc.querySelectorAll('form[role="search"] [disabled]')).toHaveLength(0)
+  })
+
+  it.each([
+    [fr, 'Le formulaire a besoin de JavaScript.', 'The form needs'],
+    [en, 'The form needs JavaScript.', 'Le formulaire'],
+  ])('puts the email line before the form, in the page language: %o', (entry, copy, other) => {
+    const out = lockForm(page(email, area, send), entry)
+    const line = /<noscript>(.*?)<\/noscript><form class="form">/.exec(out)?.[1]
+    expect(line).toContain(copy)
+    expect(line).toContain('href="mailto:marc@marcportal.com"')
+    expect(out).not.toContain(other)
+  })
+
+  it('leaves every page not marked `form` untouched', () => {
+    const before = page(email, area, send)
+    for (const entry of PAGES.filter((p) => !p.form)) expect(lockForm(before, entry)).toBe(before)
+    expect(PAGES.filter((p) => p.form).map((p) => p.path)).toEqual(['/question', '/en/question'])
+  })
+
+  it('fails clearly when the form or one of its controls is missing', () => {
+    expect(() => lockForm(html({ body: search }), fr)).toThrow('/question: question form not found')
+    expect(() => lockForm(page(area, send), fr)).toThrow(/form not found/)
+    expect(() => lockForm(page(email, send), fr)).toThrow(/no textarea/)
+    expect(() => lockForm(page(email, area), fr)).toThrow(/no submit button/)
   })
 })
 

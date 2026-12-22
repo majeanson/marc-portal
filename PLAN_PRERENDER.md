@@ -139,18 +139,25 @@ The list lives in `scripts/prerender-pages.mjs`, FR and EN of each:
 - tier 0: `/tier-0`, `/en/tier-0`
 - journey: `/parcours`, `/en/journey`
 - handoff: `/handoff`, `/en/handoff`
+- question: `/question`, `/en/question` (added 2026-12-22)
 
-The last three pairs are static copy with no page-level fetch. They are flat
-files (`tier-0.html`) so Pages serves `/tier-0` without a trailing-slash
-redirect. Only home and gallery carry the projects seed.
+The last four pairs have no page-level fetch. They are flat files
+(`tier-0.html`) so Pages serves `/tier-0` without a trailing-slash redirect.
+Only home and gallery carry the projects seed.
+
+`/question` holds a form, and `createRoot` replaces the snapshot, so text typed
+before React boots would be lost. `lockForm` therefore disables the fields in the
+snapshot only (React's first render is enabled) and adds a `<noscript>` line with
+Marc's email address for visitors without JavaScript.
 
 Every other route still falls back to `index.html` and shows the homepage
 until the router boots. Why each one is left out:
 
-- `/intake`, `/question`: they hold form fields. `createRoot` replaces the
-  snapshot, so text typed before React boots would be lost.
+- `/intake`: a multi-step form that restores a saved draft, so its first render
+  depends on the visitor. Locking the fields as on `/question` is not enough.
 - Signed-in pages and dynamic routes such as `/share/:id`: the content depends
   on the visitor or on D1, so there is nothing to freeze at build time.
 - `/carte` and the remaining public pages (`/meta`, `/atelier`, `/pia`,
   `/conditions`...): not assessed yet. Before adding one, check that it has no
-  form and that its frozen state equals React's first render (Phase 4d above).
+  form (or lock it with `lockForm`) and that its frozen state equals React's
+  first render (Phase 4d above).
