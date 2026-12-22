@@ -57,6 +57,14 @@ export function Pricing({ lang }: { lang: Lang }) {
             return (
               <li key={tier.name} className="tier__row">
                 <Link className={`surface ${cardClass} tier--link`} to={href}>
+                  {/* The visible stamp below sits outside this link and is
+                      aria-hidden (overflow clip, see there), so a screen
+                      reader never learned which tier is the recommended one.
+                      The label rides inside the link as sr-only text so it
+                      lands in the link's name. Not an aria-label: that would
+                      replace the card's visible text and trip axe's
+                      label-in-name gate in a11y.spec. */}
+                  {isAnchor && <span className="sr-only">{recoLabel}, </span>}
                   <div className="tier__head">
                     {/* The plain-word kind rides next to the number because a
                         stranger walk read « Niveau 0 » to « Niveau 4 » as a
@@ -74,10 +82,18 @@ export function Pricing({ lang }: { lang: Lang }) {
                         as a SaaS coupon banner; per-tier chip reads as a
                         ledger annotation a reader at the right tier will
                         actually see. */}
+                    {/* The chip used to carry aria-label={communityNote}, but
+                        ARIA forbids naming a role-less span, so screen
+                        readers dropped it and heard only « −20 % OBNL » with
+                        no hint whether the printed price already had it off.
+                        It doesn't: tier.price is the list price and the
+                        discount is applied by hand at triage (see Tos.tsx).
+                        The sr-only follow-up says so in the link's own text. */}
                     {!isTier0 && (
-                      <span className="tier__community-chip mono" aria-label={t.communityNote}>
-                        {t.communityChip}
-                      </span>
+                      <>
+                        <span className="tier__community-chip mono">{t.communityChip}</span>
+                        <span className="sr-only">{t.communityChipSr}</span>
+                      </>
                     )}
                   </div>
                   <p className="tier__scope">{tier.scope}</p>

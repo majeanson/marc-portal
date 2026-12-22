@@ -302,6 +302,8 @@ const FR = {
     communityPromoBody:
       'Organismes sans but lucratif (OBNL) et projets communautaires, sur les niveaux 1 à 4.',
     communityChip: '−20 % OBNL',
+    communityChipSr:
+      ', 20 % de moins pour un OBNL ou un projet communautaire, pas encore enlevé du prix affiché',
     moreInfoLabel: 'Plus de détails',
     tiers: [
       {
@@ -1450,6 +1452,7 @@ const EN: Copy = {
     communityPromoLabel: '−20%',
     communityPromoBody: 'Non-profit organizations (NPOs) and community projects, on tiers 1–4.',
     communityChip: '−20% NPO',
+    communityChipSr: ', 20% off for a nonprofit or community project, not yet taken off this price',
     moreInfoLabel: 'More details',
     tiers: [
       {
