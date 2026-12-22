@@ -557,6 +557,7 @@ const FR = {
       pre: 'Partage marc.portal',
       copy: 'copier le lien',
       copied: 'Lien copié ✓',
+      failed: 'Copie impossible ici, prends l’adresse dans la barre du haut.',
       nativeText:
         'Marc — dev québécois. Le soir, j’aide à régler des petits problèmes du quotidien avec du code.',
     },
@@ -1703,6 +1704,7 @@ const EN: Copy = {
       pre: 'Share marc.portal',
       copy: 'copy link',
       copied: 'Link copied ✓',
+      failed: 'Couldn’t copy here. Grab the address from the bar up top.',
       nativeText: 'Marc — Québécois dev. Evenings, I help solve everyday problems with code.',
     },
     legal: 'Hosted in Canada · Bill 25 · OQLF',

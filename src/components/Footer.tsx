@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { DICT } from '../i18n'
@@ -36,9 +36,12 @@ export function Footer({ lang }: { lang: Lang }) {
   // final CTA, and the lower-energy "share" action was getting the louder
   // visual treatment. Footer line keeps the affordance reachable without
   // competing with the primary "describe your problem" click.
-  const [shareCopied, setShareCopied] = useState(false)
-  async function onShare(e: MouseEvent) {
-    e.preventDefault()
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  function flashShareState(state: 'copied' | 'failed') {
+    setShareState(state)
+    setTimeout(() => setShareState('idle'), 2200)
+  }
+  async function onShare() {
     const url =
       typeof window !== 'undefined'
         ? `${window.location.origin}${lang === 'en' ? '/en' : '/'}`
@@ -59,11 +62,13 @@ export function Footer({ lang }: { lang: Lang }) {
     }
     try {
       await navigator.clipboard.writeText(url)
-      setShareCopied(true)
-      setTimeout(() => setShareCopied(false), 2200)
+      flashShareState('copied')
     } catch {
-      /* clipboard blocked (file://, perm policy, etc.) — no-op, the link
-         is right there in the URL bar */
+      /* Clipboard blocked (insecure context, permissions policy, an in-app
+         browser that never exposes it). This used to be a silent no-op, so
+         the tap looked dead: the visitor had no way to know nothing was
+         copied. Say so, and point at the address bar, which always works. */
+      flashShareState('failed')
     }
   }
   const { frHref, enHref, onLangSwitch } = useLangSwitch(lang)
@@ -96,14 +101,24 @@ export function Footer({ lang }: { lang: Lang }) {
         </p>
         <p className="site-footer__line site-footer__share-line mono">
           {t.share.pre}{' '}
-          <a
-            href={lang === 'fr' ? '/' : '/en'}
-            onClick={onShare}
-            className="site-footer__share-link"
-            aria-live="polite"
-          >
-            {shareCopied ? t.share.copied : `→ ${t.share.copy}`}
-          </a>
+          <button type="button" onClick={onShare} className="site-footer__share-link">
+            {shareState === 'copied'
+              ? t.share.copied
+              : shareState === 'failed'
+                ? t.share.failed
+                : `→ ${t.share.copy}`}
+          </button>
+          {/* Separate live region: aria-live on the control itself is read
+              inconsistently (some readers skip changes on the focused
+              element), and a region that exists before the change is the one
+              they reliably announce. */}
+          <span className="sr-only" role="status" aria-live="polite">
+            {shareState === 'copied'
+              ? t.share.copied
+              : shareState === 'failed'
+                ? t.share.failed
+                : ''}
+          </span>
         </p>
         <p className="site-footer__line site-footer__pages">
           <span className="site-footer__pages-eyebrow">{t.legal}</span>
