@@ -15253,9 +15253,15 @@ a.feature-dot:focus-visible {
 }
 
 /* Atlas hand-off — a search result's "on the map" link lands on /carte with
-   ?node=<id>; Map.tsx pulses the matching card with this class for ~2.4s. */
+   ?node=<id>; Map.tsx pulses the matching node with this class for ~2.4s:
+   the card's <li> on phones, the .map-node inside the SVG above 640px. */
 .map-card-row--found {
   animation: map-card-found 2.4s ease-out;
+}
+/* The soft accent all but vanishes on the tinted group panels the SVG nodes
+   sit on (and fully does at night), so that ring takes the full accent. */
+.map-node.map-card-row--found {
+  --found-ring: var(--accent);
 }
 @keyframes map-card-found {
   0%,
@@ -15264,13 +15270,13 @@ a.feature-dot:focus-visible {
   }
   12%,
   62% {
-    box-shadow: 0 0 0 4px var(--accent-soft);
+    box-shadow: 0 0 0 4px var(--found-ring, var(--accent-soft));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .map-card-row--found {
     animation: none;
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--found-ring, var(--accent-soft));
   }
 }
 

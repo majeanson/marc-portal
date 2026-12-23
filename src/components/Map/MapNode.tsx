@@ -65,17 +65,24 @@ export function MapNodeView({ pos, lang, dim }: Props) {
       >
         {link ? (
           link.external ? (
-            <a className={className} href={link.href} target="_blank" rel="noreferrer">
+            <a
+              className={className}
+              data-search-node={node.id}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+            >
               {inner}
             </a>
           ) : (
-            <Link className={className} to={link.href}>
+            <Link className={className} data-search-node={node.id} to={link.href}>
               {inner}
             </Link>
           )
         ) : (
           <div
             className={className}
+            data-search-node={node.id}
             title={desc}
             role="img"
             aria-label={desc ? `${label} — ${desc}` : label}

@@ -4,7 +4,8 @@
  * Covers the load-bearing behaviour: the trigger opens a panel that leads
  * with priority suggestions, a query narrows to matching destinations,
  * choosing a result navigates and closes the panel, the "on the map"
- * hand-off lands on /carte deep-linked to the node, and Escape closes.
+ * hand-off lands on /carte with the node in view and pulsing, and Escape
+ * closes.
  */
 
 import { expect, test } from './fixtures'
@@ -44,14 +45,6 @@ test.describe('site search', () => {
     await expect(page).toHaveURL(/\/intake/)
   })
 
-  test('the "on the map" hand-off deep-links into /carte', async ({ page }) => {
-    await page.getByRole('button', { name: TRIGGER }).click()
-    const dialog = page.getByRole('dialog', { name: /search/i })
-    await dialog.getByRole('searchbox').fill('intake')
-    await dialog.locator('.site-search__on-map').first().click()
-    await expect(page).toHaveURL(/\/en\/map\?.*node=/)
-  })
-
   test('Escape closes the panel', async ({ page }) => {
     await page.getByRole('button', { name: TRIGGER }).click()
     const dialog = page.getByRole('dialog', { name: /search/i })
@@ -59,4 +52,46 @@ test.describe('site search', () => {
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
   })
+})
+
+/**
+ * The map puts every node in the DOM twice (SVG node, phone card) and CSS
+ * hides one. A URL-only check passed while the hand-off targeted the hidden
+ * one on desktop, so these look at the element that is drawn. The three
+ * viewport projects cover the phone card and the SVG node at two widths.
+ */
+test.describe('site search, "on the map" hand-off', () => {
+  // Near the bottom of the Pages layer: only in view if the scroll happened.
+  const NODE = 'page.map-page'
+  const CASES = [
+    { lang: 'fr', home: '/', trigger: /rechercher dans le site/i, query: 'carte', path: '/carte' },
+    { lang: 'en', home: '/en', trigger: TRIGGER, query: 'map', path: '/en/map' },
+  ]
+
+  for (const { lang, home, trigger, query, path } of CASES) {
+    for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      test(`${lang}, motion ${reducedMotion}: scrolls to and highlights the drawn node`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion })
+        await installApiMocks(page)
+        await page.goto(home, { waitUntil: 'networkidle' })
+        await page.getByRole('button', { name: trigger }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.getByRole('searchbox').fill(query)
+        await dialog.locator(`.site-search__on-map[href$="node=${NODE}"]`).click()
+        await expect(page).toHaveURL(`${path}?layer=pages&node=${NODE}`)
+
+        const isPhone = (page.viewportSize()?.width ?? 0) <= 640
+        const drawn = isPhone ? 'li.map-card-row' : 'a.map-node'
+        const node = page.locator(`${drawn}[data-search-node="${NODE}"]`)
+        // First, because the class only lives 2.4 s.
+        await expect(node).toHaveClass(/map-card-row--found/)
+        await expect(node).toBeVisible()
+        await expect(node).toBeInViewport({ ratio: 0.99 })
+        // Then back to rest.
+        await expect(node).not.toHaveClass(/map-card-row--found/)
+      })
+    }
+  }
 })

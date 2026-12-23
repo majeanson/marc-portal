@@ -136,16 +136,24 @@ export function Map({ lang }: { lang: Lang }) {
   usePageMeta({ title: `${t.crumb} — Marc`, lang })
 
   // Search hand-off: /carte?node=<id> (set by a site-search result's "on the
-  // map" link) scrolls the atlas to that node's card and pulses it, so a
+  // map" link) scrolls the atlas to that node and pulses it, so a
   // pinpoint lookup expands into context. The id is map-controlled, but the
   // regex guard keeps the attribute selector safe from anything unexpected.
+  //
+  // A layer puts both renderings of a node in the DOM (SVG node and phone
+  // card) and CSS hides one of them by viewport width. So pick the match that
+  // has a box: scrolling to the hidden one does nothing, without any error.
   const focusNodeId = params.get('node')
   useEffect(() => {
     if (!focusNodeId || !/^[\w.-]+$/.test(focusNodeId)) return
     const tid = window.setTimeout(() => {
-      const el = document.querySelector(`[data-search-node="${focusNodeId}"]`)
-      if (!(el instanceof HTMLElement)) return
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const matches = document.querySelectorAll<HTMLElement>(`[data-search-node="${focusNodeId}"]`)
+      const el = Array.from(matches).find((m) => m.getClientRects().length > 0)
+      if (!el) return
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' })
       el.classList.add('map-card-row--found')
       window.setTimeout(() => el.classList.remove('map-card-row--found'), 2400)
     }, 150)
