@@ -7,7 +7,8 @@
  *
  * Layer chips follow the WAI-ARIA radiogroup pattern: keys live on the
  * buttons themselves, only the active chip is tabbable, and arrow-key
- * presses advance both selection and focus to the next chip.
+ * presses (Right/Down forward, Left/Up back) move both selection and
+ * focus to the neighbouring chip.
  */
 
 import { useRef } from 'react'
@@ -70,9 +71,11 @@ export function MapLegend({
   const chipRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   function handleChipKey(e: React.KeyboardEvent<HTMLButtonElement>, idx: number) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown'
+    const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+    if (!forward && !back) return
     e.preventDefault()
-    const dir = e.key === 'ArrowRight' ? 1 : -1
+    const dir = forward ? 1 : -1
     const nextIdx = (idx + dir + LAYER_ORDER.length) % LAYER_ORDER.length
     setLayer(LAYER_ORDER[nextIdx])
     // Move keyboard focus to the newly-selected chip on the next tick so
@@ -82,7 +85,9 @@ export function MapLegend({
 
   return (
     <div className="map-legend">
-      <div className="map-legend__layers" role="group" aria-label={t.groupLabel}>
+      {/* radiogroup, not group: the radios need that parent for a screen
+          reader to announce them as one set of choices. */}
+      <div className="map-legend__layers" role="radiogroup" aria-label={t.groupLabel}>
         {LAYER_ORDER.map((id, idx) => (
           <button
             key={id}

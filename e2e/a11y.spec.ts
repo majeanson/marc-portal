@@ -20,12 +20,20 @@ import { expect, test } from './fixtures'
 import { installApiMocks } from './mocks'
 import { PUBLIC_ROUTES } from './routes'
 
+// /carte opens on the Vision layer, so the route list alone never scans the
+// other views. Kept here rather than in PUBLIC_ROUTES, which also feeds the
+// screenshot, hover and tour suites.
+const MAP_LAYERS = ['pages', 'data', 'journeys'].map((layer) => ({
+  name: `carte-${layer}`,
+  path: `/carte?layer=${layer}`,
+}))
+
 test.describe('accessibility', () => {
   test.beforeEach(async ({ page }) => {
     await installApiMocks(page)
   })
 
-  for (const route of PUBLIC_ROUTES) {
+  for (const route of [...PUBLIC_ROUTES, ...MAP_LAYERS]) {
     test(route.name, async ({ page }) => {
       await page.goto(route.path, { waitUntil: 'networkidle' })
       const { violations } = await new AxeBuilder({ page })

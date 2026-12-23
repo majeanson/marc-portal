@@ -70,7 +70,9 @@ export function JourneysLayer({ data, lang, journeyId }: Props) {
         className="map-canvas map-canvas--journeys map-canvas--svg-only"
         viewBox={`0 0 ${pages.viewBox.width} ${pages.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
-        role="img"
+        // group, not img: the children of an img are presentational, so its
+        // links could vanish from a screen reader while still taking focus.
+        role="group"
         aria-label={journey ? journey.label[lang] : t.mapLabel}
       >
         <defs>
@@ -111,8 +113,13 @@ export function JourneysLayer({ data, lang, journeyId }: Props) {
           ))}
         </g>
 
+        {/* Hidden from assistive tech: the badges sit apart from their nodes,
+            so they would read as loose numbers. The step list below carries
+            the order, on desktop too (.map-cards--journey stays displayed
+            above 640px). If that list ever becomes phone-only, desktop screen
+            readers need another ordered list here. */}
         {overlay && (
-          <g className="map-journey">
+          <g className="map-journey" aria-hidden="true">
             <path
               className="map-journey__path"
               d={overlay.d}

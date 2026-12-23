@@ -69,7 +69,9 @@ export function PagesLayer({ data, lang, activeFeature }: Props) {
         className="map-canvas map-canvas--pages map-canvas--svg-only"
         viewBox={`0 0 ${layout.viewBox.width} ${layout.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
-        role="img"
+        // group, not img: the children of an img are presentational, so its
+        // links could vanish from a screen reader while still taking focus.
+        role="group"
         aria-label={t.mapLabel}
       >
         <defs>
@@ -115,7 +117,7 @@ export function PagesLayer({ data, lang, activeFeature }: Props) {
           ))}
         </g>
 
-        <g className="map-edges">
+        <g className="map-edges" aria-hidden="true">
           {layout.edges.map((e) => (
             <MapEdgeView key={e.edge.id} pos={e} />
           ))}
@@ -138,7 +140,7 @@ export function PagesLayer({ data, lang, activeFeature }: Props) {
         MapGroup, each with its own --ft-color (so the section header
         + cards inside read in the feature colour the desktop SVG uses
         for that cluster). */}
-      <div className="map-cards" aria-label={t.listLabel}>
+      <div className="map-cards" role="group" aria-label={t.listLabel}>
         {groupsForCards.map(({ group, nodes }) => {
           const groupDim = !!activeFeature && group.feature !== activeFeature
           return (

@@ -69,7 +69,9 @@ export function DataLayer({ data, lang }: Props) {
         className="map-canvas map-canvas--data map-canvas--svg-only"
         viewBox={`0 0 ${layout.viewBox.width} ${layout.viewBox.height}`}
         preserveAspectRatio="xMidYMin meet"
-        role="img"
+        // group, not img: the children of an img are presentational, so its
+        // links could vanish from a screen reader while still taking focus.
+        role="group"
         aria-label={t.mapLabel}
       >
         <defs>
@@ -96,7 +98,7 @@ export function DataLayer({ data, lang }: Props) {
           ))}
         </g>
 
-        <g className="map-edges">
+        <g className="map-edges" aria-hidden="true">
           {layout.edges.map((e) => (
             <MapEdgeView key={e.edge.id} pos={e} />
           ))}
@@ -114,7 +116,7 @@ export function DataLayer({ data, lang }: Props) {
         Pages → Services on the visitor filter). Bezier edges between
         columns aren't drawn — the column ordering itself communicates
         the "page calls endpoint reads table" flow. */}
-      <div className="map-cards map-cards--data" aria-label={t.listLabel}>
+      <div className="map-cards map-cards--data" role="group" aria-label={t.listLabel}>
         {columnsForCards.map(({ group, nodes }) => (
           <section key={group.id} className="map-cards__group map-cards__group--column">
             <h3 className="map-cards__group-label mono">{group.label[lang]}</h3>
