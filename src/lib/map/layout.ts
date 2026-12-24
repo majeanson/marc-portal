@@ -15,7 +15,7 @@
  * polyline through them (see layoutJourney).
  */
 
-import type { MapData, MapEdge, MapGroup, MapJourney, MapNode } from './types'
+import type { LayerId, MapData, MapEdge, MapGroup, MapJourney, MapNode } from './types'
 
 export interface PositionedNode {
   node: MapNode
@@ -203,6 +203,17 @@ export function layoutData(data: MapData): LayerLayout {
     edges,
     viewBox: { width: viewW, height: viewH },
   }
+}
+
+/** Ids a layer draws at every width, for callers that link to a node (search's
+ *  "on the map"). The phone cards also skip a node whose `layers` leaves this
+ *  one out, which the SVG doesn't, so a node has to pass both. Vision and
+ *  Admin draw bubbles and tiles, not nodes, and Journeys borrows the Pages
+ *  layout as a backdrop: nothing links to a node there. */
+export function drawnNodeIds(data: MapData, layer: LayerId): Set<string> {
+  if (layer !== 'pages' && layer !== 'data') return new Set()
+  const { nodes } = layer === 'pages' ? layoutPages(data) : layoutData(data)
+  return new Set(nodes.filter((p) => p.node.layers.includes(layer)).map((p) => p.node.id))
 }
 
 /** Build the polyline for one journey overlaid on the Pages layer. */

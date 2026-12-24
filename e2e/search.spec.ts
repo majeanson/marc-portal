@@ -93,5 +93,32 @@ test.describe('site search, "on the map" hand-off', () => {
         await expect(node).not.toHaveClass(/map-card-row--found/)
       })
     }
+
+    // /question is in no map group, so its link would highlight nothing.
+    test(`${lang}: offered on Intake, not on a page the map leaves out`, async ({ page }) => {
+      const prefix = lang === 'en' ? '/en' : ''
+      await installApiMocks(page)
+      await page.goto(home, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: trigger }).click()
+      const dialog = page.getByRole('dialog')
+      const row = (href: string) =>
+        dialog.locator('.site-search__result', {
+          has: page.locator(`.site-search__result-main[href="${prefix}${href}"]`),
+        })
+
+      await dialog.getByRole('searchbox').fill('intake')
+      await expect(row('/intake').locator('.site-search__on-map')).toBeVisible()
+
+      await dialog.getByRole('searchbox').fill('question')
+      const question = row('/question')
+      await expect(question).toBeVisible()
+      await expect(question.locator('.site-search__on-map')).toHaveCount(0)
+      // The main link takes the freed width: no hole at the end of the row.
+      const [rowBox, mainBox] = await Promise.all([
+        question.boundingBox(),
+        question.locator('.site-search__result-main').boundingBox(),
+      ])
+      expect(mainBox!.width).toBeCloseTo(rowBox!.width, 0)
+    })
   }
 })

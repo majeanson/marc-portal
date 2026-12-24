@@ -8,7 +8,8 @@
  *
  * Each result navigates to the destination; its secondary "on the map"
  * link hands off to /carte focused on that node, so a quick lookup can
- * expand into spatial exploration.
+ * expand into spatial exploration. Only results the map draws for this
+ * viewer get that link (see src/lib/search/onMap.ts).
  *
  * The component renders its own trigger button (placed in the Header) plus
  * the modal, portalled to <body> so no header stacking context can clip
@@ -27,6 +28,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { useAuth } from '../lib/authContext'
+import { idsOnMap, mapHref } from '../lib/search/onMap'
 import { runSearch, type SearchResult } from '../lib/search/search'
 import type { NodeKind } from '../lib/map/types'
 
@@ -72,13 +74,6 @@ const COPY = {
     } as Record<NodeKind, string>,
   },
 } as const
-
-/** Which atlas layer best shows a node of this kind. */
-function mapLayerFor(kind: NodeKind): string {
-  if (kind === 'page' || kind === 'section') return 'pages'
-  if (kind === 'admin-tile') return 'admin'
-  return 'data'
-}
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false
@@ -127,6 +122,7 @@ export function SiteSearch({ lang }: { lang: Lang }) {
 
   const outcome = useMemo(() => runSearch(query, { isAdmin }), [query, isAdmin])
   const results = outcome.results
+  const onMapIds = useMemo(() => idsOnMap(isAdmin), [isAdmin])
 
   // Opening always starts fresh — empty query, cursor on the input.
   const openSearch = useCallback(() => {
@@ -197,16 +193,15 @@ export function SiteSearch({ lang }: { lang: Lang }) {
   )
 
   const mapHrefOf = useCallback(
-    (r: SearchResult): string => {
-      const base = lang === 'en' ? '/en/map' : '/carte'
-      return `${base}?layer=${mapLayerFor(r.entry.kind)}&node=${encodeURIComponent(r.entry.id)}`
-    },
-    [lang],
+    (r: SearchResult): string => mapHref(r.entry, lang, onMapIds.has(r.entry.id)),
+    [lang, onMapIds],
   )
 
   const openResult = useCallback(
     (r: SearchResult, onMap: boolean) => {
-      if (onMap) {
+      // ⌘↵ works on any row, including those with no map link: there it opens
+      // the result itself rather than an atlas with nothing lit up.
+      if (onMap && onMapIds.has(r.entry.id)) {
         navigateTo(mapHrefOf(r), false)
         return
       }
@@ -214,7 +209,7 @@ export function SiteSearch({ lang }: { lang: Lang }) {
       if (dest) navigateTo(dest.href, dest.external)
       else navigateTo(mapHrefOf(r), false)
     },
-    [destinationOf, mapHrefOf, navigateTo],
+    [destinationOf, mapHrefOf, navigateTo, onMapIds],
   )
 
   const onPanelKeyDown = (e: ReactKeyboardEvent) => {
@@ -354,16 +349,18 @@ export function SiteSearch({ lang }: { lang: Lang }) {
                                 {desc && <span className="site-search__result-desc">{desc}</span>}
                               </span>
                             </a>
-                            <a
-                              className="site-search__on-map mono"
-                              href={mapHrefOf(r)}
-                              onClick={(e) => {
-                                e.preventDefault()
-                                openResult(r, true)
-                              }}
-                            >
-                              {t.onMap}
-                            </a>
+                            {onMapIds.has(r.entry.id) && (
+                              <a
+                                className="site-search__on-map mono"
+                                href={mapHrefOf(r)}
+                                onClick={(e) => {
+                                  e.preventDefault()
+                                  openResult(r, true)
+                                }}
+                              >
+                                {t.onMap}
+                              </a>
+                            )}
                           </li>
                         )
                       })}
