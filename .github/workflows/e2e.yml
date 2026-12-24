@@ -14,9 +14,10 @@ name: e2e
 # straight to main bypasses the PR gate, so the committed screenshots silently
 # go stale until something runs the gate (this bit us once — the gate sat red
 # for weeks after the R3 design pass). The nightly catches that within a day and
-# the drift-alert job files a GitHub issue. Triage: RUNBOOK section 22. Direct
-# pushes to main still don't run the gate inline (the nightly covers them); to
-# exercise it immediately, `gh workflow run e2e.yml`.
+# the drift-alert job files a GitHub issue, which the drift-clear job closes on
+# the next green nightly. Triage: RUNBOOK section 22. Direct pushes to main
+# still don't run the gate inline (the nightly covers them); to exercise it
+# immediately, `gh workflow run e2e.yml`.
 
 on:
   pull_request:
@@ -31,6 +32,11 @@ on:
 concurrency:
   group: e2e-${{ github.ref }}
   cancel-in-progress: true
+
+# The one copy of the drift issue's title. drift-alert and drift-clear both find
+# the issue by it, so a reworded title can't leave one job looking for the other's.
+env:
+  DRIFT_TITLE: 'Scheduled e2e gate red on main (baseline drift or regression)'
 
 jobs:
   e2e:
@@ -70,15 +76,43 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
-          title='Scheduled e2e gate red on main (baseline drift or regression)'
           # Dedupe by exact title so repeated nightly failures comment on one
-          # issue instead of opening a new one each night. No custom label, to
-          # avoid a label-must-exist prerequisite.
-          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
-            --search "in:title $title" --json number --jq '.[0].number // empty')
+          # issue instead of opening a new one each night. Compared in jq, not
+          # with --search: GitHub search is fuzzy, so its first hit can be some
+          # other issue. No custom label, to avoid a label-must-exist
+          # prerequisite.
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
+            --json number,title --jq '[.[] | select(.title == env.DRIFT_TITLE) | .number][0] // empty')
           body="The nightly e2e gate failed on main. Most often this is stale visual baselines (a design change shipped to main, bypassing the PR-only gate). Triage: RUNBOOK section 22. Run: $RUN_URL"
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$DRIFT_TITLE" --body "$body"
           fi
+
+  # The other half of drift-alert: an alarm that never clears stops being read.
+  # Issue #24 sat open through weeks of green nightlies because nothing closed
+  # it. scheduled-red.yml doesn't cover this: it only closes the separate
+  # "Scheduled red: e2e" issue it opens itself. Nightly only, because a green PR
+  # or a dispatch on another branch says nothing about main.
+  drift-clear:
+    needs: e2e
+    if: ${{ needs.e2e.result == 'success' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close the drift issue, if one is open
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          # Assigned before the loop on purpose: a failed gh call inside
+          # `for n in $(...)` would read as "no match" and pass quietly.
+          numbers=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
+            --json number,title --jq '.[] | select(.title == env.DRIFT_TITLE) | .number')
+          for n in $numbers; do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" \
+              --comment "The nightly e2e gate is green again on main. Run: $RUN_URL"
+          done

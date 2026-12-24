@@ -1692,6 +1692,9 @@ fine — this gate is a regression check, not a liveness check.
   deduped — GitHub issue. PR failures don't alert here; the PR author already
   sees their own red check. The job never auto-regenerates baselines: you
   triage, because auto-updating would paper over a real regression.
+- On the next green *scheduled* run the `drift-clear` job comments on that issue
+  and closes it. Only the nightly does this: a green PR or manual run leaves the
+  issue open.
 
 ### Step-by-step (triage)
 
@@ -1730,7 +1733,9 @@ fine — this gate is a regression check, not a liveness check.
      The first viewport (masthead + scorecard, with the count/date line and
      scorecard figures masked) doesn't move with the feature count. A height
      diff on `meta` now means the masthead itself changed.
-6. Once the gate is green, **close the drift issue** — it doesn't auto-close.
+6. **Leave the drift issue alone** once the gate is fixed: it closes itself on the
+   next green nightly run. If it's still open after one, read that run's
+   `drift-clear` job.
 
 ## Payments setup (one-time) — Stripe
 
