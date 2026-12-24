@@ -41,9 +41,9 @@ const COPY = {
           eyebrow: 'mode par défaut · recommandé',
           lead: "Je garde les clés et j'opère ton site. Tu peux reprendre la garde quand tu veux.",
           bullets: [
-            'Je détiens repo, domaine et comptes en mon nom (en dépositaire)',
-            'Je gère DNS, renouvellements de domaine, certificats, mises à jour de sécurité',
-            'Resend (SPF, DKIM, DMARC), Cloudflare Pages, exports D1 : à mon nom, sous ma responsabilité',
+            'Je garde pour toi le code du site, le nom de domaine et les comptes, à mon nom (en dépositaire)',
+            "Je m'occupe de l'adresse qui mène à ton site, du renouvellement du domaine, de la connexion sécurisée et des mises à jour de sécurité",
+            "L'envoi des courriels, l'hébergement et les copies de la base de données : à mon nom, sous ma responsabilité",
             'Deux forfaits annuels : Veille (surveillance, correctifs de sécurité, mises à jour des dépendances) ou Entretien (tout Veille, plus 2 h/an de retouches et la file prioritaire)',
             'Les changements plus gros : 75 $/h, seulement après ton OK',
             'Renouvellement annuel ; si non renouvelé, bascule automatique vers « Tout à toi »',
@@ -58,10 +58,10 @@ const COPY = {
           eyebrow: 'à la place du dépositaire',
           lead: 'Tu reprends tout à ton nom à la livraison. Pour les gens déjà à l’aise avec leur stack.',
           bullets: [
-            'Le repo GitHub passe sous ton compte (ou celui de ton entreprise)',
-            'Le domaine est enregistré à ton nom chez le registrar de ton choix',
-            'Le compte Cloudflare (hébergement) et Resend (courriels) sont à toi',
-            'Tu gères DNS, renouvellements, certificats, secrets. Je n’assure plus le service',
+            'Le code du site passe sous ton compte GitHub (ou celui de ton entreprise)',
+            'Le nom de domaine est enregistré à ton nom chez le registraire de ton choix (la compagnie où on enregistre un nom de domaine)',
+            "Les comptes pour l'hébergement (Cloudflare) et l'envoi des courriels (Resend) sont à toi",
+            "Tu gères l'adresse du site, les renouvellements, la connexion sécurisée, les mots de passe et les clés d'accès. Je n'assure plus le service",
           ],
           skillsIntro:
             'Avant de pouvoir confirmer ce mode à la livraison, tu attestes savoir gérer les six points ci-dessous. Le mode dépositaire existe précisément parce que ces tâches sont fastidieuses — si tu coches sans les connaître, tu prends le risque d’un site qui casse silencieusement et que je ne dépannerai pas gratuitement.',
@@ -87,31 +87,31 @@ const COPY = {
       items: [
         {
           h: 'Le code',
-          p: 'Repo Git complet (GitHub), historique inclus. Transféré à ton compte ou cloné dans le tien.',
+          p: "Tout le code de ton site, avec l'historique complet des changements (dépôt Git, sur GitHub). Transféré à ton compte ou copié dans le tien.",
         },
         {
           h: 'Le nom de domaine',
-          p: 'Enregistré chez OVH, Namecheap ou le registrar que tu choisis. Tu détiens le code de transfert.',
+          p: 'Enregistré chez OVH, Namecheap ou le registraire que tu choisis (la compagnie où on enregistre un nom de domaine). Tu détiens le code de transfert, celui qui sert à déménager le domaine ailleurs.',
         },
         {
           h: "L'hébergement",
-          p: "Cloudflare Pages — soit l'ownership du projet est transféré à ton compte Cloudflare, soit je te fournis les instructions pour rebâtir le déploiement chez toi.",
+          p: 'Le service qui garde ton site en ligne (Cloudflare Pages). Soit je transfère le projet à ton compte Cloudflare, soit je te fournis les instructions pour remettre le site en ligne chez toi.',
         },
         {
           h: 'La base de données',
-          p: 'Cloudflare D1 — export complet au format SQLite, livré chiffré. Tu peux la rebrancher sur un nouveau déploiement en une commande.',
+          p: 'Une copie complète des données de ton site (Cloudflare D1, au format SQLite), livrée chiffrée, donc illisible sans la clé. Tu peux la rebrancher sur une nouvelle installation du site en une commande.',
         },
         {
           h: 'Le service de courriels',
-          p: 'Resend — accès au compte transféré, records SPF/DKIM documentés pour ton domaine.',
+          p: "Le compte qui envoie les courriels de ton site (Resend) : je t'en transfère l'accès. Je documente aussi les réglages de ton domaine qui prouvent que ces courriels viennent bien de toi.",
         },
         {
-          h: 'Les secrets',
-          p: "Toutes les clés (HMAC, jetons d'API) sont régénérées à la livraison — tu pars avec des secrets neufs, je n'ai plus accès.",
+          h: "Les clés d'accès",
+          p: "Les mots de passe et les clés d'accès du site sont tous refaits à la livraison. Tu pars avec des neufs, je n'ai plus accès.",
         },
         {
           h: 'La documentation',
-          p: 'Un README de 2 pages : comment déployer, comment ajouter un champ, qui contacter pour quoi. Plus le tag git `v1.0-handoff`.',
+          p: "Un guide de 2 pages (README) : comment mettre le site en ligne, comment ajouter un champ, qui contacter pour quoi. Plus l'étiquette `v1.0-handoff`, qui marque la version livrée dans l'historique du code.",
         },
       ],
     },
@@ -122,15 +122,15 @@ const COPY = {
       steps: [
         {
           h: '1. Confirmation (1 semaine avant)',
-          p: "Je t'écris : on confirme le mode (« Tout à toi » ou « Je m'en occupe »), tu me donnes le compte cible (GitHub, registrar, Cloudflare) si on bascule en « Tout à toi ».",
+          p: "Je t'écris : on confirme le mode (« Tout à toi » ou « Je m'en occupe »). Si on bascule en « Tout à toi », tu me donnes les comptes où tout transférer : GitHub pour le code, ton registraire pour le nom de domaine, Cloudflare pour l'hébergement.",
         },
         {
           h: '2. Session de 30 minutes',
-          p: 'Un appel court (ou écrit, à ton choix) : on passe la checklist ensemble, asset par asset. Tu signes une acceptation simple.',
+          p: 'Un appel court (ou écrit, à ton choix) : on passe la checklist ensemble, un élément à la fois. Tu signes une acceptation simple.',
         },
         {
-          h: '3. Tag final',
-          p: 'Je marque le commit final avec `v1.0-handoff` et ton nom — c’est le repère permanent dans l’historique git.',
+          h: '3. Version finale',
+          p: "Je marque la version finale du code avec l'étiquette `v1.0-handoff` et ton nom. C'est le repère permanent, dans l'historique, de ce qui t'a été livré.",
         },
         {
           h: '4. Courriel récap',
@@ -201,9 +201,9 @@ const COPY = {
           eyebrow: 'default mode · recommended',
           lead: 'I hold the keys and operate your site. You can take them back anytime.',
           bullets: [
-            'I hold repo, domain, and accounts in my name (as custodian)',
-            'I manage DNS, domain renewals, TLS certificates, security updates',
-            'Resend (SPF, DKIM, DMARC), Cloudflare Pages, D1 exports: in my name, on my hook',
+            "I keep your site's code, domain name, and accounts for you, in my name (as custodian)",
+            'I look after the address that leads to your site, the domain renewals, the secure connection, and the security updates',
+            'Sending emails, hosting, and database copies: in my name, and my responsibility',
             'Two annual plans: Watch (monitoring, security patches, dependency updates) or Care (everything in Watch, plus 2h/yr of tweaks and the priority queue)',
             'Bigger changes: $75/hr, only after you approve',
             "Annual renewal; if not renewed, auto-switch to 'All yours'",
@@ -218,10 +218,10 @@ const COPY = {
           eyebrow: 'opt out of custodian',
           lead: 'You take everything at delivery. For people already comfortable with their stack.',
           bullets: [
-            "The GitHub repo moves under your account (or your company's)",
-            'The domain is registered in your name at the registrar of your choice',
-            'Cloudflare (hosting) and Resend (email) accounts are yours',
-            "You manage DNS, renewals, certificates, secrets — I'm no longer on the hook",
+            "The site's code moves to your GitHub account (or your company's)",
+            'The domain name is registered in your name at the registrar of your choice (the company where a domain name is registered)',
+            'The accounts for hosting (Cloudflare) and sending emails (Resend) are yours',
+            "You manage the site's address, renewals, secure connection, passwords, and access keys. I'm no longer on the hook",
           ],
           skillsIntro:
             "Before you can confirm this mode at delivery, you attest you can handle the six items below. Custodian mode exists precisely because these tasks are tedious — if you tick without knowing them, you risk a site that breaks quietly and I won't fix for free.",
@@ -247,31 +247,31 @@ const COPY = {
       items: [
         {
           h: 'The code',
-          p: 'Full Git repo (GitHub), history included. Transferred to your account or cloned into it.',
+          p: "All of your site's code, with the full history of changes (a Git repo, on GitHub). Transferred to your account or copied into it.",
         },
         {
           h: 'The domain name',
-          p: 'Registered at OVH, Namecheap, or the registrar you pick. You hold the transfer code.',
+          p: 'Registered at OVH, Namecheap, or the registrar you pick (the company where a domain name is registered). You hold the transfer code, the one used to move the domain elsewhere.',
         },
         {
           h: 'Hosting',
-          p: 'Cloudflare Pages — either project ownership is transferred to your Cloudflare account, or I hand you the instructions to rebuild the deployment in yours.',
+          p: 'The service that keeps your site online (Cloudflare Pages). Either I transfer the project to your Cloudflare account, or I hand you the instructions to put the site back online in yours.',
         },
         {
           h: 'The database',
-          p: 'Cloudflare D1 — full SQLite export, delivered encrypted. You can plug it into a new deployment with one command.',
+          p: "A full copy of your site's data (Cloudflare D1, in SQLite format), delivered encrypted, so it can't be read without the key. You can plug it into a new install of the site with one command.",
         },
         {
           h: 'The email service',
-          p: 'Resend — account access transferred, SPF/DKIM records documented for your domain.',
+          p: "The account that sends your site's emails (Resend): I transfer the access to you. I also document the settings on your domain that prove those emails really come from you.",
         },
         {
-          h: 'The secrets',
-          p: 'All keys (HMAC, API tokens) are regenerated at handoff — you leave with fresh secrets, I no longer have access.',
+          h: 'The access keys',
+          p: "The site's passwords and access keys are all replaced at handoff. You leave with fresh ones, I no longer have access.",
         },
         {
           h: 'The documentation',
-          p: 'A 2-page README: how to deploy, how to add a field, who to contact for what. Plus the git tag `v1.0-handoff`.',
+          p: "A 2-page guide (README): how to put the site online, how to add a field, who to contact for what. Plus the `v1.0-handoff` label, which marks the delivered version in the code's history.",
         },
       ],
     },
@@ -282,15 +282,15 @@ const COPY = {
       steps: [
         {
           h: '1. Confirmation (1 week out)',
-          p: "I email you: we confirm the mode ('All yours' or 'I handle it'), you give me the target account (GitHub, registrar, Cloudflare) if switching to 'All yours'.",
+          p: "I email you: we confirm the mode ('All yours' or 'I handle it'). If we're switching to 'All yours', you give me the accounts to move everything to: GitHub for the code, your registrar for the domain name, Cloudflare for the hosting.",
         },
         {
           h: '2. 30-minute session',
-          p: 'A short call (or written, your choice): we walk the checklist together, asset by asset. You sign a simple acceptance.',
+          p: 'A short call (or written, your choice): we go through the checklist together, one item at a time. You sign a simple acceptance.',
         },
         {
-          h: '3. Final tag',
-          p: 'I tag the final commit `v1.0-handoff` with your name — the permanent marker in the git history.',
+          h: '3. Final version',
+          p: "I label the final version of the code `v1.0-handoff`, with your name. It's the permanent marker, in the history, of what was delivered to you.",
         },
         {
           h: '4. Recap email',
