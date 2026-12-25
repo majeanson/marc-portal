@@ -898,11 +898,20 @@ pixels, not pixel-noise.
    ```bash
    gh workflow run e2e-snapshots.yml --ref <your-branch>
    ```
+   When only some pages changed, name their baselines (the PNG filenames
+   without `.png`), so nothing else can be accepted along with them:
+   ```bash
+   gh workflow run e2e-snapshots.yml --ref main -f pages=handoff,en-handoff
+   ```
+   Swap `main` for your branch on a PR. Names are exact (`handoff` leaves
+   `en-handoff` and `handoff-checklist` alone) and a typo fails the run
+   before anything is regenerated. A brand-new page has no baseline to
+   name yet: leave `pages` empty for its first one.
    Or via the Actions UI: "e2e snapshots" → "Run workflow" → pick the
    branch. The workflow has a `concurrency` group with
    `cancel-in-progress: false` so two concurrent runs can't collide
    on the same binary PNG.
-3. **Wait for the run.** It takes ~25 min on the Windows runner. It
+3. **Wait for the run.** A full one takes ~25 min on the Windows runner. It
    pushes a `chore(e2e): regenerate visual baselines …` commit to your
    branch, after rebasing on `origin/<your-branch>` so any in-flight
    lighthouse auto-commit on `main` doesn't blow it up.
@@ -1712,12 +1721,14 @@ fine — this gate is a regression check, not a liveness check.
    ```bash
    gh workflow run e2e-snapshots.yml --ref main
    ```
-   It regenerates `screenshots` + `error-states` baselines on windows-latest
-   (the only environment whose 1px rounding matches the gate — never regenerate
-   these locally), commits them, and auto-triggers `e2e.yml` to verify. The
-   app-suite baselines (`app-*.png`) aren't touched by that workflow; if they
-   specifically drifted, regenerate locally with
-   `npx playwright test app-screenshots.spec.ts --update-snapshots`.
+   If only some pages drifted, refresh just those (exact PNG names, see §12):
+   ```bash
+   gh workflow run e2e-snapshots.yml --ref main -f pages=handoff,en-handoff
+   ```
+   It regenerates the `screenshots`, `error-states` and `app-screenshots`
+   baselines (`app-*.png` included) on windows-latest (the only environment
+   whose 1px rounding matches the gate — never regenerate these locally),
+   commits them, and auto-triggers `e2e.yml` to verify.
 3. **Real regression** → fix the code, push, re-run the gate.
 4. **Stale test vs. an intended redesign** → update the test to match the
    shipped design (e.g. sync `smoke.spec.ts`'s `FUNNEL` to `HOME_SECTION_ORDER`;

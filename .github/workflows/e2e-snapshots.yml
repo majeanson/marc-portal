@@ -8,9 +8,21 @@ name: e2e-snapshots
 # gate on identical ground.
 #
 # Trigger: Actions tab → e2e-snapshots → Run workflow (or `gh workflow run`).
+#
+# To refresh only some pages, name their baselines:
+#   gh workflow run e2e-snapshots.yml --ref main -f pages=handoff,en-handoff
+# Only those PNGs (every viewport) and the atelier manifest can then be
+# committed, so an unrelated regression isn't accepted along with a copy
+# change. Left empty, every baseline is regenerated.
 
 on:
   workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Comma-separated list of exact baseline names without .png, for example handoff,en-handoff. Empty = all.'
+        type: string
+        required: false
+        default: ''
 
 # Two overlapping runs both regenerate the SAME baseline PNGs, so the later
 # one's `git pull --rebase` hits an unresolvable binary conflict on every
@@ -39,9 +51,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Its own step, because the regeneration below is continue-on-error and
+      # would swallow a typo. The `if: always()` steps further down also check
+      # this one's outcome, so a bad name can't commit or start the gate.
+      - name: Validate the page filter
+        id: select
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: node scripts/select-baselines.mjs
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Regenerate visual baselines
+        if: steps.select.outputs.names == ''
         continue-on-error: true
         # All three screenshot-bearing specs the e2e gate diffs: the public
         # gallery, the error/empty states, and the authenticated + multi-step
@@ -49,14 +70,39 @@ jobs:
         # app-screenshots out here meant its baselines could only drift —
         # there was no runner path to refresh them.
         run: npx playwright test screenshots.spec.ts error-states.spec.ts app-screenshots.spec.ts --update-snapshots
+      - name: Regenerate the selected baselines
+        if: steps.select.outputs.names != ''
+        continue-on-error: true
+        shell: bash
+        env:
+          GREP: ${{ steps.select.outputs.grep }}
+        run: npx playwright test screenshots.spec.ts error-states.spec.ts app-screenshots.spec.ts --update-snapshots --grep "$GREP"
+      # The grep already limits what is redrawn. This is the guarantee: stage
+      # the named PNGs, then put every other baseline back as committed, before
+      # the manifest reads their heights.
+      - name: Keep only the selected baselines
+        id: keep
+        if: always() && steps.select.outcome == 'success' && steps.select.outputs.names != ''
+        shell: bash
+        env:
+          NAMES: ${{ steps.select.outputs.names }}
+        run: |
+          IFS=, read -ra names <<< "$NAMES"
+          for name in "${names[@]}"; do
+            git add -- "e2e/__screenshots__/*/$name.png"
+          done
+          git restore -- e2e/__screenshots__
+          git clean -fd -- e2e/__screenshots__
       # The atelier gallery manifest's `fullH` is derived from each baseline
       # PNG's pixel height. Regenerate it here so it doesn't silently drift
       # from the screenshots this run just refreshed.
+      # With a filter, this and the commit also need the step above to have
+      # succeeded: without it the unselected PNGs may still be changed.
       - name: Sync the atelier gallery manifest
-        if: always()
+        if: always() && steps.select.outcome == 'success' && (steps.select.outputs.names == '' || steps.keep.outcome == 'success')
         run: node scripts/build-atelier-gallery.mjs
       - name: Commit regenerated baselines
-        if: always()
+        if: always() && steps.select.outcome == 'success' && (steps.select.outputs.names == '' || steps.keep.outcome == 'success')
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -80,7 +126,7 @@ jobs:
       # workflows (GitHub's loop-guard), so kick the e2e gate explicitly so
       # the freshly-committed baselines actually get verified.
       - name: Trigger the e2e gate
-        if: always()
+        if: always() && steps.select.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run e2e.yml --ref ${{ github.ref_name }}
