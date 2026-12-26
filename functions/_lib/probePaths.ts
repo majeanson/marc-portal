@@ -26,6 +26,8 @@
 // The 2026-12-14/15 top pages added /files/, /images/, /uploads/,
 // /sites/default/files/ and /admin/controller/extension/extension/ (OpenCart);
 // that last rule stays narrow because the operator's real pages live in /admin.
+// The 2026-12-26 top pages added /geoserver/wfs (9 views in 24 h): scanners
+// looking for an exposed GeoServer, a Java map server this app never runs.
 // probePaths.test.ts walks every router path to prove none match.
 
 // Server-side script, backup and config extensions. Nothing in public/ or the
@@ -83,6 +85,7 @@ const PROBE_TREES: readonly string[] = [
   '/uploads',
   '/sites',
   '/admin/controller',
+  '/geoserver',
 ]
 
 // Exact one-segment names scanners and stale links hit. Exact, not prefix:

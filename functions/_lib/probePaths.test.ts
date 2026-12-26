@@ -258,6 +258,22 @@ describe('isProbePath', () => {
     expect(isProbePath(path)).toBe(false)
   })
 
+  // Cloudflare top pages, 2026-12-26.
+  it.each([
+    '/geoserver',
+    '/geoserver/',
+    '/geoserver/wfs',
+    '/geoserver/web/',
+    '/geoserver/ows',
+    '/GeoServer/WFS',
+  ])('flags the GeoServer probe %s', (path) => {
+    expect(isProbePath(path)).toBe(true)
+  })
+
+  it('does not block the GeoServer lookalike /geoserver-notes', () => {
+    expect(isProbePath('/geoserver-notes')).toBe(false)
+  })
+
   it('agrees with what URL.pathname produces for a raw quote', () => {
     expect(isProbePath(new URL('https://x.test/"/assets/x.js').pathname)).toBe(true)
   })
