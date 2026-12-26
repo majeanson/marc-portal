@@ -56,7 +56,10 @@ function searchRow(lang: Lang, isAdmin: boolean, query: string, href: string) {
 
 const where = () => screen.getByTestId('where').textContent
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 describe('on-map link', () => {
   it.each([
@@ -86,6 +89,73 @@ describe('on-map link', () => {
     expect(onMap).toBeNull()
     fireEvent.click(main)
     await waitFor(() => expect(where()).toBe('/carte?layer=data'))
+  })
+})
+
+describe('Enter in the search field', () => {
+  const field = () => screen.getByRole('searchbox')
+
+  it.each([
+    ['fr', '/intake'],
+    ['en', '/en/intake'],
+  ] as const)('%s: opens the first result and closes the panel', async (lang, href) => {
+    searchRow(lang, false, 'intake', href)
+    expect(document.querySelector('.site-search__result-main')).toHaveAttribute('href', href)
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    await waitFor(() => expect(where()).toBe(href))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([
+    ['question', '/question', '/question'],
+    ['intake', '/intake', '/carte?layer=pages&node=page.intake'],
+  ])('Ctrl+Enter on « %s » follows the rule for rows', async (query, href, expected) => {
+    searchRow('fr', false, query, href)
+    fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true })
+    await waitFor(() => expect(where()).toBe(expected))
+  })
+
+  it.each(['', '   ', 'zzzzqqqq'])('does nothing on « %s »', (query) => {
+    searchRow('fr', false, 'intake', '/intake')
+    fireEvent.change(field(), { target: { value: query } })
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(where()).toBe('/')
+  })
+
+  it('leaves Enter to the IME while it is composing', () => {
+    searchRow('fr', false, 'intake', '/intake')
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(where()).toBe('/')
+  })
+
+  // Not cancelling the keydown is what lets the browser click the control.
+  // The row is focused first because `active` stays on it after Tab.
+  it.each(['.site-search__close', '.site-search__on-map'])(
+    'leaves Enter to %s, even after a row had focus',
+    (selector) => {
+      const { main } = searchRow('fr', false, 'intake', '/intake')
+      const control = document.querySelector(selector)!
+      expect(fireEvent.keyDown(control, { key: 'Enter' })).toBe(true)
+      fireEvent.focus(main)
+      expect(fireEvent.keyDown(control, { key: 'Enter' })).toBe(true)
+      expect(where()).toBe('/')
+    },
+  )
+})
+
+describe('shortcut hints', () => {
+  it.each([
+    ['fr', 'MacIntel', '⌘K', '⌘↵ voir sur la carte'],
+    ['fr', 'Win32', 'Ctrl K', 'Ctrl ↵ voir sur la carte'],
+    ['en', 'MacIntel', '⌘K', '⌘↵ see on the map'],
+    ['en', 'Win32', 'Ctrl K', 'Ctrl ↵ see on the map'],
+  ] as const)('%s on %s', (lang, platform, keys, mapHint) => {
+    vi.stubGlobal('navigator', { platform })
+    searchRow(lang, false, 'intake', lang === 'fr' ? '/intake' : '/en/intake')
+    expect(document.querySelector('.site-search__trigger-hint')).toHaveAttribute('data-keys', keys)
+    expect(document.querySelector('.site-search__hint')).toHaveTextContent(mapHint)
   })
 })
 

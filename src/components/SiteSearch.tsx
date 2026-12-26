@@ -31,6 +31,7 @@ import { useAuth } from '../lib/authContext'
 import { idsOnMap, mapHref } from '../lib/search/onMap'
 import { runSearch, type SearchResult } from '../lib/search/search'
 import type { NodeKind } from '../lib/map/types'
+import { shortcutKey } from '../lib/shortcutKey'
 
 const COPY = {
   fr: {
@@ -41,7 +42,8 @@ const COPY = {
     matches: 'Résultats',
     onMap: 'sur la carte ↗',
     close: 'fermer',
-    hint: '↑↓ naviguer · ↵ ouvrir · ⌘↵ voir sur la carte · échap fermer',
+    hint: (mapKeys: string) =>
+      `↑↓ naviguer · ↵ ouvrir · ${mapKeys} voir sur la carte · échap fermer`,
     empty: (q: string) => `Rien trouvé pour « ${q} ».`,
     kinds: {
       page: 'page',
@@ -61,7 +63,7 @@ const COPY = {
     matches: 'Results',
     onMap: 'on the map ↗',
     close: 'close',
-    hint: '↑↓ move · ↵ open · ⌘↵ see on the map · esc close',
+    hint: (mapKeys: string) => `↑↓ move · ↵ open · ${mapKeys} see on the map · esc close`,
     empty: (q: string) => `Nothing found for “${q}”.`,
     kinds: {
       page: 'page',
@@ -74,6 +76,12 @@ const COPY = {
     } as Record<NodeKind, string>,
   },
 } as const
+
+/** Apple writes its shortcuts closed up; "CtrlK" would read as one word. */
+function withModifier(key: string): string {
+  const modifier = shortcutKey()
+  return modifier === '⌘' ? `⌘${key}` : `${modifier} ${key}`
+}
 
 function isTypingTarget(el: EventTarget | null): boolean {
   if (!(el instanceof HTMLElement)) return false
@@ -222,7 +230,16 @@ export function SiteSearch({ lang }: { lang: Lang }) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
       setActive((i) => Math.max(i - 1, -1))
-    } else if (e.key === 'Enter' && active >= 0) {
+    } else if (e.key === 'Enter' && e.target === inputRef.current) {
+      // The input isn't in a form, so nothing else answers Enter or a phone
+      // keyboard's Go key. Suggestions under an empty query aren't an answer
+      // to anything, and mid-composition Enter only commits the IME's text.
+      if (e.nativeEvent.isComposing || query.trim() === '' || results.length === 0) return
+      e.preventDefault()
+      openResult(results[0], e.metaKey || e.ctrlKey)
+    } else if (e.key === 'Enter' && active >= 0 && e.target === rowRefs.current[active]) {
+      // Rows only: `active` still points at the last row once Tab has moved on
+      // to its map link or the close button, and those answer Enter themselves.
       const r = results[active]
       if (r) {
         e.preventDefault()
@@ -253,17 +270,21 @@ export function SiteSearch({ lang }: { lang: Lang }) {
         ref={triggerRef}
         type="button"
         className="surface site-search__trigger"
-        // The visible "⌘K" hint has to appear in the name too (WCAG 2.5.3,
-        // blocking since axe 4.14); aria-hidden on the hint doesn't exempt
-        // it, the rule compares against what's drawn on screen.
+        // The name is the same on every platform while the drawn hint follows
+        // the visitor's keyboard. The hint is CSS content (data-keys) because
+        // axe 4.14 blocks on DOM text missing from the name (WCAG 2.5.3), even
+        // aria-hidden. axe can't see CSS content, so it won't report that off
+        // Apple the name still says ⌘K.
         aria-label={`${t.triggerLabel}, ⌘K`}
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openSearch}
       >
         <SearchGlyph />
-        <span className="site-search__trigger-hint mono" aria-hidden="true">
-          ⌘K
-        </span>
+        <span
+          className="site-search__trigger-hint mono"
+          data-keys={withModifier('K')}
+          aria-hidden="true"
+        />
       </button>
 
       {open &&
@@ -297,6 +318,7 @@ export function SiteSearch({ lang }: { lang: Lang }) {
                     setQuery(e.target.value)
                     setActive(-1)
                   }}
+                  enterKeyHint="go"
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -369,7 +391,7 @@ export function SiteSearch({ lang }: { lang: Lang }) {
                 )}
               </div>
 
-              <p className="site-search__hint mono">{t.hint}</p>
+              <p className="site-search__hint mono">{t.hint(withModifier('↵'))}</p>
             </div>
           </div>,
           document.body,

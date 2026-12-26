@@ -45,10 +45,38 @@ test.describe('site search', () => {
     await expect(page).toHaveURL(/\/intake/)
   })
 
+  for (const { lang, home, trigger } of [
+    { lang: 'fr', home: '/', trigger: /rechercher dans le site/i },
+    { lang: 'en', home: '/en', trigger: TRIGGER },
+  ]) {
+    test(`${lang}: Enter in the field opens the first result`, async ({ page }) => {
+      await page.goto(home, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: trigger }).click()
+      const dialog = page.getByRole('dialog')
+      const field = dialog.getByRole('searchbox')
+      await field.fill('intake')
+      const href = await dialog.locator('.site-search__result-main').first().getAttribute('href')
+      await field.press('Enter')
+      await expect(dialog).toBeHidden()
+      expect(href).toMatch(/\/intake$/)
+      await expect(page).toHaveURL(href!)
+    })
+  }
+
+  test('Enter on an empty query leaves the panel open', async ({ page }) => {
+    await page.getByRole('button', { name: TRIGGER }).click()
+    const dialog = page.getByRole('dialog', { name: /search/i })
+    await dialog.getByRole('searchbox').press('Enter')
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL('/en')
+  })
+
   test('Escape closes the panel', async ({ page }) => {
     await page.getByRole('button', { name: TRIGGER }).click()
     const dialog = page.getByRole('dialog', { name: /search/i })
-    await expect(dialog).toBeVisible()
+    // Focus reaches the panel a frame after it opens; an Escape sent before
+    // that goes to the page and the panel stays up.
+    await expect(dialog.getByRole('searchbox')).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
   })

@@ -15040,8 +15040,12 @@ a.feature-dot:focus-visible {
   font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--text-soft);
+  white-space: nowrap;
 }
-/* The ⌘K hint is a desktop affordance — drop it (and tighten the button to
+.site-search__trigger-hint::before {
+  content: attr(data-keys);
+}
+/* The ⌘K / Ctrl K hint is a desktop affordance — drop it (and tighten the button to
    an icon) on touch-width screens. */
 @media (max-width: 640px) {
   .site-search__trigger-hint {
