@@ -147,14 +147,15 @@ describe('Enter in the search field', () => {
 
 describe('shortcut hints', () => {
   it.each([
-    ['fr', 'MacIntel', '⌘K', '⌘↵ voir sur la carte'],
-    ['fr', 'Win32', 'Ctrl K', 'Ctrl ↵ voir sur la carte'],
-    ['en', 'MacIntel', '⌘K', '⌘↵ see on the map'],
-    ['en', 'Win32', 'Ctrl K', 'Ctrl ↵ see on the map'],
-  ] as const)('%s on %s', (lang, platform, keys, mapHint) => {
+    ['fr', 'MacIntel', '⌘K', 'Rechercher dans le site, ⌘K', '⌘↵ voir sur la carte'],
+    ['fr', 'Win32', 'Ctrl K', 'Rechercher dans le site, Ctrl K', 'Ctrl ↵ voir sur la carte'],
+    ['en', 'MacIntel', '⌘K', 'Search the site, ⌘K', '⌘↵ see on the map'],
+    ['en', 'Win32', 'Ctrl K', 'Search the site, Ctrl K', 'Ctrl ↵ see on the map'],
+  ] as const)('%s on %s', (lang, platform, keys, name, mapHint) => {
     vi.stubGlobal('navigator', { platform })
     searchRow(lang, false, 'intake', lang === 'fr' ? '/intake' : '/en/intake')
-    expect(document.querySelector('.site-search__trigger-hint')).toHaveAttribute('data-keys', keys)
+    expect(document.querySelector('.site-search__trigger')).toHaveAccessibleName(name)
+    expect(document.querySelector('.site-search__trigger-hint')?.textContent).toBe(keys)
     expect(document.querySelector('.site-search__hint')).toHaveTextContent(mapHint)
   })
 })

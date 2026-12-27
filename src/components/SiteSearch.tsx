@@ -115,6 +115,7 @@ function SearchGlyph() {
 
 export function SiteSearch({ lang }: { lang: Lang }) {
   const t = COPY[lang]
+  const searchKeys = withModifier('K')
   const { isAdmin } = useAuth()
   const navigate = useNavigate()
 
@@ -270,21 +271,17 @@ export function SiteSearch({ lang }: { lang: Lang }) {
         ref={triggerRef}
         type="button"
         className="surface site-search__trigger"
-        // The name is the same on every platform while the drawn hint follows
-        // the visitor's keyboard. The hint is CSS content (data-keys) because
-        // axe 4.14 blocks on DOM text missing from the name (WCAG 2.5.3), even
-        // aria-hidden. axe can't see CSS content, so it won't report that off
-        // Apple the name still says ⌘K.
-        aria-label={`${t.triggerLabel}, ⌘K`}
+        // The name carries the same keys as the hint below: voice control goes
+        // by what's drawn on screen (WCAG 2.5.3), and axe 4.14 blocks when they
+        // differ, even though the hint is aria-hidden.
+        aria-label={`${t.triggerLabel}, ${searchKeys}`}
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openSearch}
       >
         <SearchGlyph />
-        <span
-          className="site-search__trigger-hint mono"
-          data-keys={withModifier('K')}
-          aria-hidden="true"
-        />
+        <span className="site-search__trigger-hint mono" aria-hidden="true">
+          {searchKeys}
+        </span>
       </button>
 
       {open &&

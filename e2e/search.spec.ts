@@ -63,6 +63,24 @@ test.describe('site search', () => {
     })
   }
 
+  // The homepage is prerendered off Apple, so its HTML says Ctrl K. React has
+  // to replace both the hint and the name once it mounts on a Mac.
+  for (const { lang, home, name } of [
+    { lang: 'fr', home: '/', name: 'Rechercher dans le site, ⌘K' },
+    { lang: 'en', home: '/en', name: 'Search the site, ⌘K' },
+  ]) {
+    test(`${lang}: a Mac gets ⌘K in the hint and in the name`, async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })
+        Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' })
+      })
+      await page.goto(home, { waitUntil: 'networkidle' })
+      const trigger = page.getByRole('button', { name, exact: true })
+      await expect(trigger).toBeVisible()
+      await expect(trigger.locator('.site-search__trigger-hint')).toHaveText('⌘K')
+    })
+  }
+
   test('Enter on an empty query leaves the panel open', async ({ page }) => {
     await page.getByRole('button', { name: TRIGGER }).click()
     const dialog = page.getByRole('dialog', { name: /search/i })
