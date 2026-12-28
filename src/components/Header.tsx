@@ -131,7 +131,7 @@ export function Header({ lang, variant = 'full' }: { lang: Lang; variant?: 'full
               </button>
               {menuOpen && (
                 <div className="site-menu__panel" id="site-menu-panel">
-                  <nav className="site-menu__sections" aria-label={t.nav.sections.projects}>
+                  <nav className="site-menu__sections" aria-label={t.nav.sectionsLabel}>
                     {NAV_LINKS.map(({ id, labelKey }) => {
                       const feature = HOME_SECTION_FEATURE[id]
                       const label = t.nav.sections[labelKey]

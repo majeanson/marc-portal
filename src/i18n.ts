@@ -48,6 +48,7 @@ const FR = {
   brandHomeLabel: 'marc.portal, accueil',
   nav: {
     menu: 'Menu',
+    sectionsLabel: 'Sections de l’accueil',
     signIn: 'Connexion',
     signOut: 'Déconnexion',
     mySessions: 'Mes demandes',
@@ -1224,6 +1225,7 @@ const EN: Copy = {
   brandHomeLabel: 'marc.portal, home',
   nav: {
     menu: 'Menu',
+    sectionsLabel: 'Home page sections',
     signIn: 'Sign in',
     signOut: 'Sign out',
     mySessions: 'My requests',
