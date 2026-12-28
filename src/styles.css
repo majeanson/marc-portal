@@ -926,9 +926,7 @@ p {
 /* WCAG 2.5.8 wants a 24x24 target; the swatch is drawn at 18px and should
    stay that size. Same move as .time-travel__notch: a transparent ::before
    grows the hit area around the box without touching layout. Centered and
-   max()-sized so it never shrinks a target that is already big enough. The
-   5px gap means neighbouring hit areas overlap by about a pixel, which the
-   spacing exception in 2.5.8 allows. */
+   max()-sized so it never shrinks a target that is already big enough. */
 .accent-toggle__swatch::before,
 button.intake__progress-step::before,
 .site-search__close::before {
@@ -939,6 +937,20 @@ button.intake__progress-step::before,
   width: max(100%, 24px);
   height: max(100%, 24px);
   transform: translate(-50%, -50%);
+}
+/* Centered, the two swatch areas would overlap in the 5px gap and the later
+   one would win, leaving the first 23px wide. So each stops at the middle of
+   the gap (2.5px, plus the 1px border the offset is measured from) and takes
+   the missing width on its outer side, 5px into the 10px gap that separates
+   it from the day/night switch. */
+.accent-toggle__swatch:first-child::before,
+.accent-toggle__swatch:last-child::before {
+  left: -6px;
+  width: 25.5px;
+  transform: translateY(-50%);
+}
+.accent-toggle__swatch:last-child::before {
+  left: -3.5px;
 }
 .accent-toggle__swatch:hover {
   filter: brightness(1.08);

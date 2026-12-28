@@ -243,6 +243,14 @@
     badge, due date and status are spoken (`.sr-only` separators). Tests
     added for that name, ShareModal Escape + focus return, the NapkinSection
     alert and "completed is never current" in EngagementStatusBar.
+  - 2026-12-27, touch-target part done, no visual change: the chips and the
+    SiteSearch close button measured 24px or more in Chromium, but the two
+    accent swatch areas overlapped in their gap and left the first one 23px
+    wide. They now meet mid-gap and extend outward instead (test in
+    `smoke.spec.ts`). **What remains of U5:** only the night
+    `--border`/`--border-soft` contrast, left as-is on 2026-12-02 (see above);
+    changing it needs a baseline regen. The "Open" and "Still open" lists
+    above predate the 2026-12-02 contrast slice.
 
 - ✅ **U6 · M · manual: none** — DONE 2026-10-15. Copy + form polish. Rewrite the negation-
   anaphora on MyData and Privacy §2/§3, the em-dash-dense Privacy §2 list

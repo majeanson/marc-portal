@@ -58,6 +58,48 @@ test.describe('site wayfinding', () => {
     await expect(page).toHaveURL(/\/en$/)
   })
 
+  // Drawn at 18px with a 5px gap: the invisible hit areas have to reach 24px
+  // (WCAG 2.5.8) without one swatch taking its neighbour's clicks.
+  test('accent swatches each get a 24px target of their own', async ({ page }) => {
+    // The accent crossfade covers the page while it runs, so a second click
+    // sent right away lands on the overlay and closes the menu.
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Document.prototype, 'startViewTransition')
+    })
+    await page.goto('/')
+    await page.locator('.site-menu__trigger').click()
+    const swatches = page.locator('.accent-toggle__swatch')
+    await expect(swatches).toHaveCount(2)
+    const targets = await swatches.evaluateAll((els) =>
+      els.map((el) => {
+        const box = el.getBoundingClientRect()
+        const midX = box.left + box.width / 2
+        const midY = box.top + box.height / 2
+        // Quarter-pixel samples, 20px each way from the centre.
+        const steps = Array.from({ length: 161 }, (_, i) => (i - 80) / 4)
+        const hitsX = steps.filter((d) => document.elementFromPoint(midX + d, midY) === el)
+        const hitsY = steps.filter((d) => document.elementFromPoint(midX, midY + d) === el)
+        return { width: hitsX.length / 4, height: hitsY.length / 4 }
+      }),
+    )
+    for (const { width, height } of targets) {
+      expect(width).toBeGreaterThanOrEqual(24)
+      expect(height).toBeGreaterThanOrEqual(24)
+    }
+
+    // Just past each inner edge still belongs to the nearer swatch. One pixel,
+    // because Chromium snaps the 2.5px midpoint of the gap to a whole one.
+    const sage = swatches.first()
+    const violet = swatches.last()
+    const sageBox = (await sage.boundingBox())!
+    const violetBox = (await violet.boundingBox())!
+    const y = sageBox.y + sageBox.height / 2
+    await page.mouse.click(violetBox.x - 1, y)
+    await expect(violet).toHaveAttribute('aria-pressed', 'true')
+    await page.mouse.click(sageBox.x + sageBox.width + 1, y)
+    await expect(sage).toHaveAttribute('aria-pressed', 'true')
+  })
+
   test('the site map page renders', async ({ page }) => {
     await page.goto('/carte')
     await expect(page.locator('.map-page')).toBeVisible()
