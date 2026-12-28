@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../components/Header', () => ({ Header: () => null }))
@@ -9,6 +9,7 @@ vi.mock('../lib/questionsApi', () => ({
   submitQuestion: vi.fn().mockResolvedValue({ received: true }),
 }))
 
+import { ApiError } from '../lib/api'
 import { submitQuestion } from '../lib/questionsApi'
 import { Question } from './Question'
 
@@ -34,6 +35,18 @@ function fillAndSend(lang: 'fr' | 'en', email: string, body: string) {
   fireEvent.change(bodyInput, { target: { value: body } })
   fireEvent.click(screen.getByRole('button', { name: l.send }))
   return { emailInput, bodyInput }
+}
+
+// A send that stays pending until the test fails it, so focus can be moved
+// while the button is disabled.
+function pendingSend() {
+  let fail!: (err: Error) => void
+  vi.mocked(submitQuestion).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      fail = reject
+    }),
+  )
+  return (err: Error) => act(async () => fail(err))
 }
 
 describe('Question page', () => {
@@ -141,4 +154,45 @@ describe('Question page', () => {
     expect(bodyInput).not.toHaveAttribute('aria-invalid')
     expect(screen.getByRole('button', { name: LABELS.en.send })).toBeEnabled()
   })
+
+  it.each([
+    ['fr', '429', new ApiError(429, 'too many'), /réessaie dans une heure/i],
+    ['en', '429', new ApiError(429, 'too many'), /try again in an hour/i],
+    ['fr', 'network error', new Error('offline'), /ça n’a pas passé/i],
+    ['en', 'network error', new Error('offline'), /didn’t go through/i],
+  ] as const)(
+    'gives the submit button its focus back (%s, %s)',
+    async (lang, _label, err, message) => {
+      const fail = pendingSend()
+      setup(lang)
+      const send = screen.getByRole('button', { name: LABELS[lang].send })
+      send.focus()
+      const { emailInput } = fillAndSend(lang, 'a@b.co', GOOD_BODY)
+      expect(send).toBeDisabled()
+      // Chrome drops focus to the body when the focused button gets disabled.
+      // happy-dom keeps it there and ignores blur() on a disabled control, so
+      // reach the same state by way of a field.
+      emailInput.focus()
+      emailInput.blur()
+      expect(document.body).toHaveFocus()
+
+      await fail(err)
+      expect(send).toBeEnabled()
+      expect(send).toHaveFocus()
+      expect(screen.getByRole('alert')).toHaveTextContent(message)
+    },
+  )
+
+  it.each(['fr', 'en'] as const)(
+    'leaves focus alone after a failure when the visitor already moved on (%s)',
+    async (lang) => {
+      const fail = pendingSend()
+      setup(lang)
+      const { bodyInput } = fillAndSend(lang, 'a@b.co', GOOD_BODY)
+      bodyInput.focus()
+      await fail(new ApiError(429, 'too many'))
+      expect(screen.getByRole('button', { name: LABELS[lang].send })).toBeEnabled()
+      expect(bodyInput).toHaveFocus()
+    },
+  )
 })

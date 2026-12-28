@@ -13,10 +13,11 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type * as ReactRouterDom from 'react-router-dom'
 import { AuthContext, type AuthState } from '../lib/authContext'
+import type { Lang } from '../i18n'
 import { Login } from './Login'
 
 const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }))
@@ -40,11 +41,11 @@ function authValue(overrides: Partial<AuthState> = {}): AuthState {
   }
 }
 
-function renderLogin(auth: AuthState, path = '/en/login') {
+function renderLogin(auth: AuthState, path = '/en/login', lang: Lang = 'en') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthContext.Provider value={auth}>
-        <Login lang="en" />
+        <Login lang={lang} />
       </AuthContext.Provider>
     </MemoryRouter>,
   )
@@ -102,6 +103,78 @@ describe('Login onSubmit', () => {
       ),
     )
   })
+})
+
+describe('Login focus after a send', () => {
+  const LABELS = {
+    fr: { path: '/login', email: /ton courriel/i, send: 'Envoyer le lien', sent: '/login/sent' },
+    en: { path: '/en/login', email: /your email/i, send: 'Send the link', sent: '/en/login/sent' },
+  }
+
+  // Submits and leaves the request pending, so focus can be moved while the
+  // button is disabled.
+  function startSend(lang: Lang) {
+    const l = LABELS[lang]
+    let resolve!: (result: { sent: boolean }) => void
+    const requestLink = vi.fn().mockReturnValue(
+      new Promise((r) => {
+        resolve = r
+      }),
+    )
+    renderLogin(authValue({ requestLink }), l.path, lang)
+    // A plain visit must leave focus where the browser put it.
+    expect(document.body).toHaveFocus()
+    const emailInput = screen.getByLabelText(l.email)
+    const send = screen.getByRole('button', { name: l.send })
+    fireEvent.change(emailInput, { target: { value: 'v@example.com' } })
+    send.focus()
+    fireEvent.click(send)
+    expect(send).toBeDisabled()
+    return { emailInput, send, settle: (sent: boolean) => act(async () => resolve({ sent })) }
+  }
+
+  // Chrome drops focus to the body when the focused button gets disabled.
+  // happy-dom keeps it there and ignores blur() on a disabled control, so reach
+  // the same state by way of the field.
+  function dropFocus(emailInput: HTMLElement) {
+    emailInput.focus()
+    emailInput.blur()
+    expect(document.body).toHaveFocus()
+  }
+
+  it.each(['fr', 'en'] as const)(
+    'gives the submit button its focus back after a transport failure (%s)',
+    async (lang) => {
+      const { emailInput, send, settle } = startSend(lang)
+      dropFocus(emailInput)
+      await settle(false)
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      expect(send).toBeEnabled()
+      expect(send).toHaveFocus()
+    },
+  )
+
+  it.each(['fr', 'en'] as const)(
+    'leaves focus alone after a failure when the visitor already moved on (%s)',
+    async (lang) => {
+      const { emailInput, send, settle } = startSend(lang)
+      emailInput.focus()
+      await settle(false)
+      expect(send).toBeEnabled()
+      expect(emailInput).toHaveFocus()
+    },
+  )
+
+  it.each(['fr', 'en'] as const)(
+    'navigates without touching focus when the request lands (%s)',
+    async (lang) => {
+      const { emailInput, settle } = startSend(lang)
+      dropFocus(emailInput)
+      await settle(true)
+      expect(mockNavigate).toHaveBeenCalledWith(`${LABELS[lang].sent}?email=v%40example.com`)
+      expect(document.body).toHaveFocus()
+    },
+  )
 })
 
 describe('Login email seeding from ?email=', () => {

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import type { Lang } from '../i18n'
 import { Header } from '../components/Header'
@@ -61,6 +62,7 @@ export function Login({ lang }: { lang: Lang }) {
   const [email, setEmail] = useState(/\S+@\S+\.\S+/.test(emailParam) ? emailParam : '')
   const [submitting, setSubmitting] = useState(false)
   const [transportError, setTransportError] = useState(false)
+  const submitRef = useRef<HTMLButtonElement>(null)
 
   usePageMeta({ title: `${t.title} — Marc`, lang })
 
@@ -79,8 +81,16 @@ export function Login({ lang }: { lang: Lang }) {
     // (real or not), always advance to "check your email" without leaking
     // which.
     if (!result.sent) {
-      setTransportError(true)
-      setSubmitting(false)
+      // The button is disabled while sending, which can drop keyboard focus to
+      // the body. Flushed so it is enabled again before focus goes back to it,
+      // and only if the visitor hasn't put focus somewhere else meanwhile.
+      flushSync(() => {
+        setTransportError(true)
+        setSubmitting(false)
+      })
+      if (!document.activeElement || document.activeElement === document.body) {
+        submitRef.current?.focus()
+      }
       return
     }
     // `suppressed` rides along on the URL to /login/sent — it only ever
@@ -149,7 +159,7 @@ export function Login({ lang }: { lang: Lang }) {
               onChange={setEmail}
               placeholder={t.emailPlaceholder}
             />
-            <button type="submit" disabled={submitting} className="hero__cta">
+            <button ref={submitRef} type="submit" disabled={submitting} className="hero__cta">
               {submitting ? t.sending : t.submit}
             </button>
           </form>

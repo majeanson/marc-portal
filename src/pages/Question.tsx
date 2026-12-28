@@ -75,6 +75,7 @@ export function Question({ lang }: { lang: Lang }) {
   const [sent, setSent] = useState(false)
   const emailRef = useRef<HTMLInputElement>(null)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const submitRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   usePageMeta({ title: `${t.pageTitle} — Marc`, lang })
@@ -118,7 +119,14 @@ export function Question({ lang }: { lang: Lang }) {
         err instanceof ApiError && err.status === 429 ? t.errors.rateLimit : t.errors.generic,
       )
     } finally {
-      setSending(false)
+      // The button is disabled while sending, which can drop keyboard focus to
+      // the body. Hand it back once it is enabled again, unless the visitor
+      // already put focus somewhere else. After a success the form is gone, so
+      // the ref is null and the heading keeps focus.
+      flushSync(() => setSending(false))
+      if (!document.activeElement || document.activeElement === document.body) {
+        submitRef.current?.focus()
+      }
     }
   }
 
@@ -207,7 +215,7 @@ export function Question({ lang }: { lang: Lang }) {
                     </p>
                   )}
                 </div>
-                <button type="submit" className="hero__cta" disabled={sending}>
+                <button ref={submitRef} type="submit" className="hero__cta" disabled={sending}>
                   {sending ? t.sending : t.send}
                 </button>
               </form>
