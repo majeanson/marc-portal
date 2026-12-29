@@ -21,6 +21,7 @@ import { IntakeSummary } from '../components/intake/IntakeSummary'
 import { useAuth } from '../lib/authContext'
 import { exportMyData, downloadJson, type ExportBundle } from '../lib/export'
 import { formatDate } from '../lib/format'
+import { frPunct } from '../lib/frPunct'
 import type { ProblemType } from '../lib/intakeSchemas'
 import type { SessionStatus } from '../lib/sessionsApi'
 import { attachmentUrl } from '../lib/attachmentsApi'
@@ -61,6 +62,10 @@ const COPY = {
     loading: 'Je rassemble tes données…',
     loadError: 'Impossible de charger tes données pour l’instant.',
     retry: 'Réessayer',
+    incomplete:
+      'Cette copie est incomplète : je n’ai pas réussi à charger tous tes messages. Réessaie avant de la télécharger ou de l’imprimer.',
+    messagesUnavailable:
+      'Je n’ai pas réussi à charger les messages de cette demande. Ils existent encore, ils manquent juste dans cette copie.',
     empty:
       'Je ne détiens aucune session à ton nom. Le seul renseignement que je garde est ton courriel, pour te reconnaître quand tu reviens.',
     notLoggedIn: 'Connecte-toi pour voir les données que je garde sur toi.',
@@ -106,6 +111,10 @@ const COPY = {
     loading: 'Gathering your data…',
     loadError: "Couldn't load your data right now.",
     retry: 'Retry',
+    incomplete:
+      "This copy is incomplete: I couldn't load all of your messages. Try again before you download or print it.",
+    messagesUnavailable:
+      "I couldn't load the messages for this request. They still exist, they're just missing from this copy.",
     empty:
       'I hold no sessions in your name. The only thing I keep is your email, to recognise you when you return.',
     notLoggedIn: 'Sign in to see the data I keep about you.',
@@ -232,6 +241,8 @@ export function MyData({ lang }: { lang: Lang }) {
 
   if (!bundle) return shell(<p className="mydata__pending mono">{t.loading}</p>)
 
+  const incomplete = bundle.sessions.some((s) => s.messagesUnavailable)
+
   return shell(
     <>
       <Link className="mydata__back mono" to={`${langPrefix}/me`}>
@@ -247,6 +258,14 @@ export function MyData({ lang }: { lang: Lang }) {
         {t.countLine(bundle.sessions.length)}
       </p>
 
+      {/* Kept out of .mydata__actions, which print hides: a paper copy with
+          missing threads has to say so as well. */}
+      {incomplete && (
+        <p role="alert" className="form__error">
+          {frPunct(t.incomplete)}
+        </p>
+      )}
+
       <div className="mydata__actions">
         <button type="button" className="mydata__btn" onClick={() => downloadJson(bundle)}>
           {t.downloadJson}
@@ -258,11 +277,16 @@ export function MyData({ lang }: { lang: Lang }) {
         >
           {t.print}
         </button>
+        {incomplete && (
+          <button type="button" className="mydata__btn mydata__btn--ghost" onClick={reload}>
+            {t.retry}
+          </button>
+        )}
       </div>
 
       {bundle.sessions.length === 0 && <p className="mydata__empty">{t.empty}</p>}
 
-      {bundle.sessions.map(({ session, messages }) => {
+      {bundle.sessions.map(({ session, messages, messagesUnavailable }) => {
         const intake = parseIntake(session.intake_json)
         // P1.8: napkin PNG lives in R2 for sessions submitted after the
         // migration, with intake_json.napkin.png empty. Resolve to the
@@ -309,7 +333,11 @@ export function MyData({ lang }: { lang: Lang }) {
               </figure>
             )}
 
-            <h3 className="mydata__thread-heading">{t.threadHeading(messages.length)}</h3>
+            {messagesUnavailable ? (
+              <p className="mydata__muted">{t.messagesUnavailable}</p>
+            ) : (
+              <h3 className="mydata__thread-heading">{t.threadHeading(messages.length)}</h3>
+            )}
             {messages.length > 0 && (
               <ol className="mydata__thread">
                 {messages.map((m) => (

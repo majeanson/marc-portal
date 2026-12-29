@@ -15,7 +15,16 @@ export interface ExportBundle {
   exportFormat: 'marc-portal-export-v1'
   exportedAt: string
   exportedBy: string
-  sessions: Array<{ session: SessionRow; messages: MessageRow[] }>
+  sessions: Array<{
+    session: SessionRow
+    messages: MessageRow[]
+    /**
+     * Set only when this thread's fetch failed. Without it, `messages: []`
+     * reads as "no messages exchanged", a false statement in a Loi 25 access
+     * copy. It sits in the bundle so the downloaded JSON says so too.
+     */
+    messagesUnavailable?: true
+  }>
 }
 
 export async function exportMyData(viewerEmail: string): Promise<ExportBundle> {
@@ -29,7 +38,9 @@ export async function exportMyData(viewerEmail: string): Promise<ExportBundle> {
       const { messages } = await listMessages(session.id)
       enriched.push({ session, messages })
     } catch {
-      enriched.push({ session, messages: [] })
+      // One bad thread must not abort the export, but it can't pass for an
+      // empty one either.
+      enriched.push({ session, messages: [], messagesUnavailable: true })
     }
   }
   return {

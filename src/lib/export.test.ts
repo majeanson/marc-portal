@@ -36,7 +36,7 @@ describe('exportMyData', () => {
     expect(bundle.sessions[0]!.messages.map((m) => m.id)).toEqual(['m_a'])
   })
 
-  it('keeps a session in the bundle (with empty messages) when its thread fetch fails', async () => {
+  it('keeps a session in the bundle, marked as unavailable, when its thread fetch fails', async () => {
     // One bad thread must not abort the whole export — the visitor still gets
     // an archive of everything that loaded.
     mockedListSessions.mockResolvedValue({ sessions: [session('ok'), session('bad')] } as never)
@@ -52,6 +52,9 @@ describe('exportMyData', () => {
     const bad = bundle.sessions.find((s) => s.session.id === 'bad')!
     expect(ok.messages).toHaveLength(1)
     expect(bad.messages).toEqual([])
+    expect(bad.messagesUnavailable).toBe(true)
+    // Healthy entries keep the exact v1 shape: no marker key at all.
+    expect(Object.keys(ok)).toEqual(['session', 'messages'])
   })
 
   it('returns an empty session list when the visitor has no sessions', async () => {
