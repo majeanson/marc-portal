@@ -848,6 +848,8 @@ const FR = {
     shareHeading: 'Lien public partageable',
     shareCopy: 'Copier le lien',
     shareCopied: 'Copié ✓',
+    shareCopyFailed:
+      'Ton navigateur a refusé de copier. Le lien est sélectionné, tu peux le copier à la main.',
     shareCta: 'Partager',
     shareCtaHint: 'Voir l’aperçu qui s’affichera dans Slack, iMessage, etc.',
     shareModalTitle: 'Partage ce projet',
@@ -1976,6 +1978,8 @@ const EN: Copy = {
     shareHeading: 'Public share link',
     shareCopy: 'Copy link',
     shareCopied: 'Copied ✓',
+    shareCopyFailed:
+      'Your browser refused the copy. The link is selected, so you can copy it by hand.',
     shareCta: 'Share',
     shareCtaHint: 'See the preview that will show up in Slack, iMessage, etc.',
     shareModalTitle: 'Share this project',

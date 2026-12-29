@@ -23,21 +23,25 @@ function getNativeShare(): ShareFn | null {
  * killer; (2) it doubles as a visual confirmation that this project has
  * been formally curated (the card is editorial, not generic).
  */
-export function ShareModal({
-  lang,
-  sessionId,
-  open,
-  onClose,
-}: {
+export function ShareModal({ open, ...props }: ShareDialogProps & { open: boolean }) {
+  // The page keeps ShareModal mounted while it's closed. Mounting the dialog
+  // only while open means a failed-copy message (or a copy still pending at
+  // close) can't leak into the next opening.
+  return open ? <ShareDialog {...props} /> : null
+}
+
+type ShareDialogProps = {
   lang: Lang
   sessionId: string
-  open: boolean
   onClose: () => void
-}) {
+}
+
+function ShareDialog({ lang, sessionId, onClose }: ShareDialogProps) {
   const t = DICT[lang].sessionAdvancements
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [copied, setCopied] = useState(false)
+  const urlInputRef = useRef<HTMLInputElement>(null)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   const langPrefix = lang === 'en' ? '/en' : ''
   const shareUrl =
@@ -48,35 +52,40 @@ export function ShareModal({
 
   // Focus the close button when the modal opens; restore focus on close.
   useEffect(() => {
-    if (!open) return
     const previouslyFocused = document.activeElement as HTMLElement | null
     closeBtnRef.current?.focus()
     return () => {
       previouslyFocused?.focus()
     }
-  }, [open])
+  }, [])
 
   // Escape key dismisses. Captured at the dialog level so it doesn't escape
   // to other handlers (TimeTravelScrubber has its own arrow-key listener).
   useEffect(() => {
-    if (!open) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
-
-  if (!open) return null
+  }, [onClose])
 
   const onCopy = async () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return
     try {
       await navigator.clipboard.writeText(shareUrl)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
+      setCopyState('copied')
+      // Only undo "copied": a failure that lands within these 2 s has to stay
+      // on screen.
+      window.setTimeout(() => setCopyState((s) => (s === 'copied' ? 'idle' : s)), 2000)
     } catch {
-      /* clipboard blocked — URL is still visible in the input */
+      /* Copy refused, or navigator.clipboard is missing altogether (insecure
+         context, in-app browser), which throws into the same path. This used
+         to be a silent no-op, so the click looked dead. Say so and leave the
+         link selected. select() is explicit because Safari doesn't move focus
+         to a clicked button: if the input already had focus, onFocus won't
+         fire again. */
+      setCopyState('failed')
+      urlInputRef.current?.focus()
+      urlInputRef.current?.select()
     }
   }
 
@@ -156,6 +165,7 @@ export function ShareModal({
 
         <div className="share-modal__row">
           <input
+            ref={urlInputRef}
             type="text"
             className="input share-modal__url mono"
             value={shareUrl}
@@ -164,9 +174,21 @@ export function ShareModal({
             aria-label={t.shareHeading}
           />
           <button type="button" className="share-modal__copy" onClick={onCopy}>
-            {copied ? t.shareCopied : t.shareCopy}
+            {copyState === 'copied' ? t.shareCopied : t.shareCopy}
           </button>
         </div>
+        {/* One live region for both outcomes, in the dialog before its text
+            changes (screen readers miss a region that arrives with its text).
+            The failure is shown right here instead of in a second element, so
+            it's never read twice. Success stays sr-only: the button label
+            already shows it. */}
+        <p
+          className={copyState === 'failed' ? 'field__hint field__hint--error' : 'sr-only'}
+          role="status"
+          aria-live="polite"
+        >
+          {copyState === 'copied' ? t.shareCopied : copyState === 'failed' ? t.shareCopyFailed : ''}
+        </p>
 
         {nativeShare && (
           <button type="button" className="share-modal__native mono" onClick={onNative}>

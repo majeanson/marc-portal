@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { DICT } from '../i18n'
 import { ShareModal } from './ShareModal'
 
 /**
@@ -69,5 +70,87 @@ describe('ShareModal dismissal', () => {
     expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
     rerender(modal(false))
     expect(document.activeElement).toBe(opener)
+  })
+})
+
+/**
+ * A refused copy used to do nothing at all: no message, no announcement. These
+ * pin both outcomes, and that the two ways a copy can fail look the same.
+ */
+describe.each(['fr', 'en'] as const)('ShareModal copy (%s)', (lang) => {
+  const t = DICT[lang].sessionAdvancements
+  const url = `${window.location.origin}${lang === 'en' ? '/en' : ''}/share/abc`
+  const modal = (open = true) => (
+    <ShareModal lang={lang} sessionId="abc" open={open} onClose={() => {}} />
+  )
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+
+  function stubClipboard(value: unknown) {
+    Object.defineProperty(navigator, 'clipboard', { value, configurable: true })
+  }
+  function clickCopy() {
+    fireEvent.click(screen.getByRole('button', { name: t.shareCopy }))
+  }
+  async function expectFailure() {
+    // getByText throws on a second match, so this also pins "said once".
+    await vi.waitFor(() =>
+      expect(screen.getByText(t.shareCopyFailed)).toBe(screen.getByRole('status')),
+    )
+    expect(screen.getByRole('status')).not.toHaveClass('sr-only')
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: t.shareHeading })
+    expect(document.activeElement).toBe(input)
+    expect(input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0)).toBe(url)
+  }
+
+  afterEach(() => {
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  })
+
+  it('announces a successful copy through the region that was already there', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    stubClipboard({ writeText })
+    render(modal())
+    const status = screen.getByRole('status')
+    expect(status).toBeEmptyDOMElement()
+    clickCopy()
+    await vi.waitFor(() => expect(status).toHaveTextContent(t.shareCopied))
+    expect(status).toHaveClass('sr-only')
+    expect(screen.getByRole('button', { name: t.shareCopied })).toBeInTheDocument()
+    expect(writeText).toHaveBeenCalledWith(url)
+  })
+
+  it('shows the message and selects the link when the copy is refused', async () => {
+    stubClipboard({ writeText: () => Promise.reject(new Error('NotAllowedError')) })
+    render(modal())
+    clickCopy()
+    await expectFailure()
+  })
+
+  it('does the same when the browser has no clipboard at all', async () => {
+    stubClipboard(undefined)
+    render(modal())
+    clickCopy()
+    await expectFailure()
+  })
+
+  it('clears the message on the next successful copy', async () => {
+    stubClipboard(undefined)
+    render(modal())
+    clickCopy()
+    await expectFailure()
+    stubClipboard({ writeText: () => Promise.resolve() })
+    clickCopy()
+    await vi.waitFor(() => expect(screen.queryByText(t.shareCopyFailed)).toBeNull())
+  })
+
+  it('forgets the message once closed and reopened', async () => {
+    stubClipboard(undefined)
+    const { rerender } = render(modal())
+    clickCopy()
+    await expectFailure()
+    rerender(modal(false))
+    rerender(modal(true))
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })
