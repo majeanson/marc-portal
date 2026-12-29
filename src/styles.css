@@ -11,6 +11,11 @@
   --bg-active: #deead9; /* accent-soft, used for selected/active backgrounds */
   --border: #d6cdb8; /* rule */
   --border-soft: #e2dac4; /* lighter rule */
+  /* Outline of a control (chip, pill, quiet button, filter input). Split from
+     --border because a control's outline is what says "you can press this", so
+     WCAG 1.4.11 asks 3:1 of it, while card frames and rules carry no such
+     duty. Same as --border by day; night sets its own value below. */
+  --border-control: var(--border);
   --text: #1f1d18; /* ink */
   --text-mid: #3f3c34; /* ink-soft */
   /* ink-mute. Carries real text (hints, captions, dates, counts), so it has to
@@ -173,13 +178,16 @@
   --bg-card: #262d27;
   --bg-hover: #303830;
   --bg-active: #2f3a32;
-  /* Borders sit at 1.52 (--border) and 1.09 (--border-soft) against
-     --bg-card, under the 3:1 UI-boundary guideline. Not nudged: reaching 3:1
-     needs roughly double the lightness, which turns every hairline into a
-     bright frame. Boundaries that matter (inputs, buttons) carry --edge
-     instead. Re-open if axe starts gating non-text contrast (BACKLOG U5). */
+  /* Decorative lines only: 1.52 (--border) and 1.09 (--border-soft) against
+     --bg-card. Not nudged: reaching 3:1 needs roughly double the lightness,
+     which turns every hairline into a bright frame. Control outlines use
+     --edge or --border-control instead (BACKLOG U5). */
   --border: #3f4a41;
   --border-soft: #2c332d;
+  /* --border scaled up in its own hue to the first value that clears 3:1:
+     4.31 --bg, 4.00 --bg-section, 3.52 --bg-card, 3.02 --bg-hover. Held there
+     by src/lib/borderContrast.test.ts. */
+  --border-control: #708474;
   --text: #f3ecd9;
   --text-mid: #c9c0aa;
   /* Lifted from #8d8674 (3.90 on --bg-card, 3.34 on --bg-hover) to clear AA
@@ -299,6 +307,8 @@
   --bg-active: #2f2752;
   --border: #463c63;
   --border-soft: #2f2942;
+  /* 4.04 --bg, 3.76 --bg-section, 3.36 --bg-card, 3.00 --bg-hover. */
+  --border-control: #816eb6;
 }
 /* Sticky header glass — re-tinted in night so the blur doesn't read white.
    Accent-aware: it has to match the surface cast (green for sage, violet for
@@ -714,7 +724,7 @@ p {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 4px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   background: transparent;
   color: var(--text-soft);
@@ -2267,7 +2277,7 @@ button.intake__progress-step:focus-visible {
   min-width: 0;
   padding: 8px 12px;
   font-size: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--bg-card);
   color: var(--text);
@@ -2281,7 +2291,7 @@ button.intake__progress-step:focus-visible {
   font-size: 13px;
   color: var(--text-mid);
   background: transparent;
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--border-control);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -3966,6 +3976,11 @@ button.intake__progress-step:focus-visible {
   align-items: center;
   gap: 8px;
 }
+/* Night only: by day the pill keeps its lighter --border-soft outline. :where()
+   adds no specificity, so the hover and active borders below still win. */
+:where(:root[data-theme='night']) .admin-inbox__attention-pill {
+  border-color: var(--border-control);
+}
 .admin-inbox__attention-pill:hover,
 .admin-inbox__attention-pill:focus-visible {
   border-color: var(--text);
@@ -4677,7 +4692,7 @@ button.intake__progress-step:focus-visible {
 .atelier-filter {
   appearance: none;
   cursor: pointer;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--bg-section);
   color: var(--text-mid);
   border-radius: 999px;
@@ -4897,7 +4912,7 @@ button.intake__progress-step:focus-visible {
 .atelier-lightbox__close {
   appearance: none;
   cursor: pointer;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--bg-card);
   color: var(--text-mid);
   border-radius: 999px;
@@ -4956,7 +4971,7 @@ button.intake__progress-step:focus-visible {
 .atelier-lightbox__vp {
   appearance: none;
   cursor: pointer;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--bg-card);
   color: var(--text-soft);
   border-radius: 999px;
@@ -5138,6 +5153,10 @@ button.intake__progress-step:focus-visible {
     border-color 120ms ease,
     color 120ms ease,
     background 120ms ease;
+}
+/* Night-only control outline, see .admin-inbox__attention-pill. */
+:where(:root[data-theme='night']) .me-portal__filter-pill {
+  border-color: var(--border-control);
 }
 .me-portal__filter-pill:hover {
   border-color: var(--accent);
@@ -5938,7 +5957,7 @@ button:focus-visible,
   gap: 6px;
   padding: 4px 10px;
   font-size: 11px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   background: var(--bg);
   color: var(--text-soft);
@@ -8863,7 +8882,7 @@ button.intake__progress-step:disabled {
 .projects-filter__chip {
   appearance: none;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   padding: 5px 12px;
   font-family: var(--mono);
@@ -8929,7 +8948,7 @@ button.intake__progress-step:disabled {
 }
 .projects-filter__clear--inline {
   align-self: flex-start;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   padding: 6px 14px;
   font-size: 12px;
@@ -9592,7 +9611,7 @@ button.intake__progress-step:disabled {
   padding: 10px;
   appearance: none;
   background: transparent;
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--border-control);
   border-radius: var(--radius-sm);
   color: var(--text-mid);
   font-size: 12px;
@@ -10276,11 +10295,21 @@ button.intake__progress-step:disabled {
     color 140ms ease,
     border-color 140ms ease;
 }
+/* Night-only control outline, see .admin-inbox__attention-pill. */
+:where(:root[data-theme='night']) .napkin-replay__btn {
+  border-color: var(--border-control);
+}
 .napkin-replay__btn:hover:not(:disabled),
 .napkin-replay__btn:focus-visible:not(:disabled) {
   color: var(--accent);
   border-color: var(--accent-soft);
   outline: none;
+}
+/* At night --accent-soft is darker than the resting outline, so hover and focus
+   would dim the button instead of lighting it. */
+:where(:root[data-theme='night']) .napkin-replay__btn:hover:not(:disabled),
+:where(:root[data-theme='night']) .napkin-replay__btn:focus-visible:not(:disabled) {
+  border-color: var(--accent);
 }
 .napkin-replay__btn:disabled {
   opacity: 0.6;
@@ -10540,7 +10569,7 @@ button.intake__progress-step:disabled {
 .time-travel__btn {
   appearance: none;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   padding: 7px 16px;
   font-family: var(--mono);
@@ -10590,7 +10619,7 @@ button.intake__progress-step:disabled {
   min-width: 10px;
   height: 16px;
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   cursor: pointer;
   position: relative;
@@ -10609,6 +10638,14 @@ button.intake__progress-step:disabled {
 .time-travel__notch.is-past {
   background: var(--accent-soft);
   border-color: var(--accent-soft);
+}
+/* At night --accent-soft nearly matches the surface: a visited notch would read
+   fainter than the ones still ahead. Its fill still tells them apart. */
+:where(:root[data-theme='night']) .time-travel__notch.is-past {
+  border-color: var(--border-control);
+}
+:where(:root[data-theme='night']) .time-travel__notch.is-past:where(:hover, :focus-visible) {
+  border-color: var(--accent);
 }
 .time-travel__notch.is-active {
   background: var(--accent);
@@ -13330,7 +13367,7 @@ button.intake__progress-step:disabled {
   font-size: 12.5px;
   color: var(--text-mid);
   background: var(--bg-section);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -13417,7 +13454,7 @@ button.intake__progress-step:disabled {
 }
 .map-legend__preview {
   margin-left: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--bg-card);
   color: var(--text-mid);
   font-family: var(--mono);
@@ -14677,7 +14714,7 @@ a.feature-dot:focus-visible {
 .mydata__btn--ghost {
   background: transparent;
   color: var(--text-mid);
-  border-color: var(--border);
+  border-color: var(--border-control);
 }
 .mydata__btn--ghost:hover {
   background: var(--bg-hover);

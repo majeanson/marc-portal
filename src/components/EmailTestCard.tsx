@@ -177,7 +177,7 @@ function LangPill({
       style={{
         background: active ? 'var(--accent)' : 'transparent',
         color: active ? 'var(--bg-card)' : 'var(--text-soft)',
-        border: '1px solid var(--border)',
+        border: '1px solid var(--border-control)',
         borderRadius: 'var(--radius-sm)',
         padding: '4px 10px',
         fontSize: 12,

@@ -247,10 +247,14 @@
     SiteSearch close button measured 24px or more in Chromium, but the two
     accent swatch areas overlapped in their gap and left the first one 23px
     wide. They now meet mid-gap and extend outward instead (test in
-    `smoke.spec.ts`). **What remains of U5:** only the night
-    `--border`/`--border-soft` contrast, left as-is on 2026-12-02 (see above);
-    changing it needs a baseline regen. The "Open" and "Still open" lists
-    above predate the 2026-12-02 contrast slice.
+    `smoke.spec.ts`). The "Open" and "Still open" lists above predate the
+    2026-12-02 contrast slice.
+  - 2026-12-29, night outline part done, nothing left open in U5: buttons,
+    chips and inputs that used `--border`/`--border-soft` now take
+    `--border-control`, at least 3:1 on the four night surfaces in both
+    accents (`src/lib/borderContrast.test.ts`), day unchanged. Card frames,
+    dividers and table rules keep the quiet colours, because they don't mark
+    anything you can press and lightening them all would make the page heavy.
 
 - ✅ **U6 · M · manual: none** — DONE 2026-10-15. Copy + form polish. Rewrite the negation-
   anaphora on MyData and Privacy §2/§3, the em-dash-dense Privacy §2 list
