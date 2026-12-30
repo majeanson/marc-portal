@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { DICT, type Lang } from '../i18n'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
+import { Btn } from '../components/Btn'
 import { PAGE_FEATURE } from '../lib/features'
 import { SessionAdvancements } from '../components/SessionAdvancements'
 import { SessionShowcase } from '../components/SessionShowcase'
@@ -181,6 +182,10 @@ const COPY = {
     loading: 'Chargement…',
     notFound: 'Session introuvable.',
     forbidden: 'Tu n’as pas accès à cette session.',
+    // « La demande », not « Ta demande »: the operator opens this page too.
+    loadFailed: 'La demande n’a pas pu charger.',
+    loadFailedBody: 'Rien n’est perdu. Vérifie ta connexion, pis réessaie.',
+    loadRetry: 'Réessayer',
     threadHeading: 'Discussion',
     firstMsg: 'Ta demande',
     firstMsgAdmin: 'Sa demande',
@@ -307,6 +312,9 @@ const COPY = {
     loading: 'Loading…',
     notFound: 'Session not found.',
     forbidden: "You don't have access to this session.",
+    loadFailed: "This request couldn't load.",
+    loadFailedBody: 'Nothing is lost. Check your connection and try again.',
+    loadRetry: 'Try again',
     threadHeading: 'Thread',
     firstMsg: 'Your request',
     firstMsgAdmin: 'Their request',
@@ -446,7 +454,13 @@ export function SessionPage({ lang }: { lang: Lang }) {
   // paid the deposit, balance is at delivery") without an additional round-
   // trip. PaymentActions still self-fetches in MePortal compact cards.
   const [summary, setSummary] = useState<PaymentSummary | null>(null)
-  const [error, setError] = useState<'forbidden' | 'notfound' | null>(null)
+  // 'loadfailed' is every other way the first load can die (network, 429, 5xx).
+  // Without it the page sat on "Loading…" forever.
+  const [error, setError] = useState<'forbidden' | 'notfound' | 'loadfailed' | null>(null)
+  // Only a failure while there is no session to show: a tab-return refresh can
+  // land the session before a slow first load gives up, and that late failure
+  // must not replace a page that already works.
+  const loadFailed = error === 'loadfailed' && !session
   const [draft, setDraft] = useState('')
   // The reply draft survives a refresh or an accidental back-swipe via
   // sessionStorage, keyed by session id so two open sessions don't bleed
@@ -547,7 +561,10 @@ export function SessionPage({ lang }: { lang: Lang }) {
     [sessionStatus, isAdmin],
   )
 
-  // Refresh callable from event handlers only (post-send, visibility).
+  // Refresh callable from event handlers only (post-send, visibility, retry
+  // after a failed first load). A failure outside 401/403/404 leaves `error`
+  // as it was: a blip keeps the loaded session on screen, and a failed retry
+  // keeps the failed-load screen.
   // NOT called from inside a useEffect body — that would trip the
   // react-hooks/set-state-in-effect rule due to the synchronous setRefreshing.
   const refresh = useCallback(async () => {
@@ -604,6 +621,10 @@ export function SessionPage({ lang }: { lang: Lang }) {
           if (err.status === 404) setError('notfound')
           else if (err.status === 403) setError('forbidden')
           else if (err.status === 401) navigate(`${langPrefix}/login`)
+          else setError('loadfailed')
+        } else {
+          // fetch itself rejected (offline, DNS, dropped connection).
+          setError('loadfailed')
         }
       }
     })()
@@ -617,8 +638,10 @@ export function SessionPage({ lang }: { lang: Lang }) {
   // is the safe default (matches the empty-state UI). Loading state is
   // toggled only in the async callback to keep the effect body free of
   // synchronous setState (lint rule react-hooks/set-state-in-effect).
+  // `loadFailed` is a dependency so that leaving the failed-load screen fetches
+  // again: the outage that broke the session load most likely broke this too.
   useEffect(() => {
-    if (authLoading || !id || !email) return
+    if (authLoading || !id || !email || loadFailed) return
     let cancelled = false
     listAdvancements(id)
       .then((r) => {
@@ -636,7 +659,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
     return () => {
       cancelled = true
     }
-  }, [authLoading, email, id])
+  }, [authLoading, email, id, loadFailed])
 
   // Payment summary — drives SessionWhatsNext's tier-aware copy. Failures
   // (Stripe unconfigured 503, network) just keep summary null and the strip
@@ -1104,6 +1127,42 @@ export function SessionPage({ lang }: { lang: Lang }) {
                   {t.eyebrow}
                 </SectionEyebrow>
                 <h1 className="session-frame__title">{t.notFound}</h1>
+              </div>
+            </div>
+          </article>
+        </main>
+        <Footer lang={lang} />
+      </div>
+    )
+  }
+
+  // Before the forbidden branch, whose `!session` would otherwise tell someone
+  // with a dropped connection that they have no access.
+  if (loadFailed) {
+    return (
+      <div className="app" data-feature={PAGE_FEATURE['page.session-page']}>
+        <Header lang={lang} variant="session" />
+        <main id="main-content">
+          <article className="section intake session-frame">
+            <div className="section__inner">
+              <div className="intake__step">
+                <SectionEyebrow lang={lang} feature={PAGE_FEATURE['page.session-page']}>
+                  {t.eyebrow}
+                </SectionEyebrow>
+                <h1 className="session-frame__title">{t.loadFailed}</h1>
+                {/* The text swaps while a retry runs, so a second failure is
+                    announced again instead of looking like a dead button. */}
+                <p role="alert">{refreshing ? t.loading : t.loadFailedBody}</p>
+                {/* aria-disabled, not disabled: a disabled button drops keyboard
+                    focus to the body, and it would be gone after a failure. */}
+                <Btn
+                  aria-disabled={refreshing}
+                  onClick={() => {
+                    if (!refreshing) void refresh()
+                  }}
+                >
+                  {t.loadRetry}
+                </Btn>
               </div>
             </div>
           </article>

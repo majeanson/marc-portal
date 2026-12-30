@@ -17,7 +17,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthContext, type AuthState } from '../lib/authContext'
 import { ApiError } from '../lib/api'
@@ -75,13 +75,15 @@ function makeSession(overrides: Partial<SessionRow> = {}): SessionRow {
   }
 }
 
-function renderSessionPage() {
+function renderSessionPage(lang: 'fr' | 'en' = 'en') {
   window.location.hash = ''
+  const prefix = lang === 'en' ? '/en' : ''
   return render(
-    <MemoryRouter initialEntries={['/en/session/session-1234']}>
+    <MemoryRouter initialEntries={[`${prefix}/session/session-1234`]}>
       <AuthContext.Provider value={authValue()}>
         <Routes>
-          <Route path="/en/session/:id" element={<SessionPage lang="en" />} />
+          <Route path={`${prefix}/session/:id`} element={<SessionPage lang={lang} />} />
+          <Route path={`${prefix}/login`} element={<p>login page</p>} />
         </Routes>
       </AuthContext.Provider>
     </MemoryRouter>,
@@ -163,5 +165,178 @@ describe('SessionPage onStatusChange in-flight guard', () => {
     resolvePatch({ session: makeSession({ status: 'active', updated_at: 1 }) })
 
     await waitFor(() => expect(rejectBtn).not.toBeDisabled())
+  })
+})
+
+// A first load that died on anything but 401/403/404 used to leave the page on
+// "Loading…" forever. It now gets its own screen with a retry.
+describe('SessionPage failed first load', () => {
+  function mockLoad() {
+    vi.spyOn(sessionsApi, 'listMessages').mockResolvedValue({ messages: [] })
+    vi.spyOn(paymentsApi, 'getPaymentSummary').mockRejectedValue(new Error('no summary'))
+    return {
+      getSession: vi.spyOn(sessionsApi, 'getSession'),
+      listAdvancements: vi
+        .spyOn(advancementsApi, 'listAdvancements')
+        .mockResolvedValue({ advancements: [] }),
+    }
+  }
+
+  // happy-dom reports the document as visible, so the event alone is a tab return.
+  function returnToTab() {
+    fireEvent(document, new Event('visibilitychange'))
+  }
+
+  it.each([
+    ['a network rejection', new TypeError('Failed to fetch')],
+    ['a 500', new ApiError(500, 'boom')],
+    ['a 429', new ApiError(429, 'slow down')],
+  ])('shows the message and a retry on %s (EN)', async (_name, err) => {
+    mockLoad().getSession.mockRejectedValue(err)
+    renderSessionPage()
+
+    expect(
+      await screen.findByRole('heading', { name: "This request couldn't load." }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Nothing is lost. Check your connection and try again.',
+    )
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument()
+    expect(screen.queryByText(/don't have access/i)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['a network rejection', new TypeError('Failed to fetch')],
+    ['a 500', new ApiError(500, 'boom')],
+  ])('shows the message and a retry on %s (FR)', async (_name, err) => {
+    mockLoad().getSession.mockRejectedValue(err)
+    renderSessionPage('fr')
+
+    expect(
+      await screen.findByRole('heading', { name: 'La demande n’a pas pu charger.' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Rien n’est perdu. Vérifie ta connexion, pis réessaie.',
+    )
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    expect(screen.queryByText('Chargement…')).not.toBeInTheDocument()
+  })
+
+  it('shows a busy state while retrying, then the session, and refetches the advancements', async () => {
+    const { getSession, listAdvancements } = mockLoad()
+    let resolveRetry: (v: { session: SessionRow }) => void = () => {}
+    getSession.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveRetry = resolve
+      }),
+    )
+    listAdvancements.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    renderSessionPage()
+
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    fireEvent.click(retry)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Loading…')
+    expect(retry).toHaveAttribute('aria-disabled', 'true')
+    // A second tap while busy must not start a second load.
+    fireEvent.click(retry)
+    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(listAdvancements).toHaveBeenCalledTimes(1)
+
+    resolveRetry({ session: makeSession() })
+
+    expect(await screen.findByRole('button', { name: /in progress/i })).toBeInTheDocument()
+    expect(screen.queryByText("This request couldn't load.")).not.toBeInTheDocument()
+    await waitFor(() => expect(listAdvancements).toHaveBeenCalledTimes(2))
+  })
+
+  it('brings the message back and keeps focus on the button when the retry fails', async () => {
+    const { getSession } = mockLoad()
+    getSession.mockRejectedValue(new ApiError(503, 'down'))
+    renderSessionPage()
+
+    const retry = await screen.findByRole('button', { name: 'Try again' })
+    retry.focus()
+    fireEvent.click(retry)
+    expect(screen.getByRole('alert')).toHaveTextContent('Loading…')
+    // happy-dom keeps focus on a disabled button where a browser drops it, so
+    // pin the attribute too.
+    expect(retry).not.toHaveAttribute('disabled')
+
+    expect(await screen.findByText(/nothing is lost/i)).toBeInTheDocument()
+    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(retry).toHaveFocus()
+    expect(retry).toHaveAttribute('aria-disabled', 'false')
+  })
+
+  it('goes to login when the retry answers 401', async () => {
+    mockLoad()
+      .getSession.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new ApiError(401, 'signed out'))
+    renderSessionPage()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('login page')).toBeInTheDocument()
+  })
+
+  it.each([
+    [404, 'Session not found.'],
+    [403, "You don't have access to this session."],
+  ])('keeps the %i screen, without a retry', async (status, heading) => {
+    mockLoad().getSession.mockRejectedValue(new ApiError(status, 'no'))
+    renderSessionPage()
+
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
+  })
+
+  it('recovers when a tab-return refresh succeeds', async () => {
+    mockLoad()
+      .getSession.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({ session: makeSession() })
+    renderSessionPage()
+
+    await screen.findByRole('button', { name: 'Try again' })
+    returnToTab()
+
+    expect(await screen.findByRole('button', { name: /in progress/i })).toBeInTheDocument()
+  })
+
+  it('keeps the loaded session on screen when a tab-return refresh fails', async () => {
+    const { getSession } = mockLoad()
+    getSession
+      .mockResolvedValueOnce({ session: makeSession() })
+      .mockRejectedValue(new TypeError('Failed to fetch'))
+    renderSessionPage()
+
+    await screen.findByRole('button', { name: /in progress/i })
+    returnToTab()
+
+    expect(screen.getByText('Refreshing…')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Refreshing…')).not.toBeInTheDocument())
+    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: /in progress/i })).toBeInTheDocument()
+    expect(screen.queryByText("This request couldn't load.")).not.toBeInTheDocument()
+  })
+
+  it('ignores a first load that fails after a tab-return refresh already landed', async () => {
+    let rejectFirst: (e: Error) => void = () => {}
+    mockLoad()
+      .getSession.mockReturnValueOnce(
+        new Promise((_resolve, reject) => {
+          rejectFirst = reject
+        }),
+      )
+      .mockResolvedValue({ session: makeSession() })
+    renderSessionPage()
+    returnToTab()
+    await screen.findByRole('button', { name: /in progress/i })
+
+    await act(async () => rejectFirst(new TypeError('Failed to fetch')))
+
+    expect(screen.getByRole('button', { name: /in progress/i })).toBeInTheDocument()
+    expect(screen.queryByText("This request couldn't load.")).not.toBeInTheDocument()
   })
 })
