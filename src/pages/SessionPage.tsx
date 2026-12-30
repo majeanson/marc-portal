@@ -175,6 +175,11 @@ function tryParseIntake(raw: string | null): ParsedIntake | null {
   return null
 }
 
+// Mirrors MAX_ATTACHMENTS_PER_MESSAGE in functions/_lib/attachments.ts. The
+// server drops anything past it without an error, so the composer has to stop
+// there itself. SessionPage.test.tsx pins the two together.
+const MAX_FILES_PER_MESSAGE = 5
+
 const COPY = {
   fr: {
     title: 'Session',
@@ -304,7 +309,8 @@ const COPY = {
     attachError: 'Téléversement échoué',
     attachRemove: 'Retirer',
     attachOpen: 'Ouvrir',
-    attachMax: 'Max 5 fichiers, 10 Mo chacun',
+    attachMax: `Max ${MAX_FILES_PER_MESSAGE} fichiers, 10 Mo chacun`,
+    attachOverLimit: `Maximum ${MAX_FILES_PER_MESSAGE} fichiers par message. Envoie les autres dans un deuxième message.`,
   },
   en: {
     title: 'Session',
@@ -430,7 +436,8 @@ const COPY = {
     attachError: 'Upload failed',
     attachRemove: 'Remove',
     attachOpen: 'Open',
-    attachMax: 'Max 5 files, 10 MB each',
+    attachMax: `Max ${MAX_FILES_PER_MESSAGE} files, 10 MB each`,
+    attachOverLimit: `${MAX_FILES_PER_MESSAGE} files per message, max. Send the rest in a second message.`,
   },
 } as const
 
@@ -735,20 +742,27 @@ export function SessionPage({ lang }: { lang: Lang }) {
   const onAttach = async (files: FileList | null) => {
     if (!id || !files || files.length === 0) return
     setAttachError(null)
+    // Room is counted once, up front: pendingAttachments is this render's value
+    // and doesn't grow while the loop runs, so checking it per file never stops.
+    const chosen = Array.from(files)
+    const accepted = chosen.slice(0, Math.max(0, MAX_FILES_PER_MESSAGE - pendingAttachments.length))
+    let failed = false
     // Sequential — keeps progress legible and avoids parallel rate-limit hits.
-    for (const file of Array.from(files)) {
-      if (pendingAttachments.length >= 5) break
+    for (const file of accepted) {
       setUploading(true)
       try {
         const r = await uploadAttachment(id, file)
         setPendingAttachments((prev) => [...prev, r.attachment])
       } catch (err) {
         setAttachError(err instanceof ApiError ? err.message : t.attachError)
+        failed = true
         break
       } finally {
         setUploading(false)
       }
     }
+    // A failed upload keeps the spot: it's the more urgent of the two messages.
+    if (!failed && accepted.length < chosen.length) setAttachError(t.attachOverLimit)
   }
 
   const onRemoveAttachment = async (att: AttachmentRow) => {
@@ -766,7 +780,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
   // A recorded voice note → uploaded as a 'voice' attachment (server transcribes
   // it at the edge) and staged into the pending list like any other upload.
   const onVoiceRecorded = async (blob: Blob) => {
-    if (!id || mediaBusy || pendingAttachments.length >= 5) return
+    if (!id || mediaBusy || pendingAttachments.length >= MAX_FILES_PER_MESSAGE) return
     setAttachError(null)
     setMediaBusy(true)
     try {
@@ -791,7 +805,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
       setComposeMedia('none')
       return
     }
-    if (pendingAttachments.length >= 5) return
+    if (pendingAttachments.length >= MAX_FILES_PER_MESSAGE) return
     setAttachError(null)
     setMediaBusy(true)
     try {
@@ -1882,7 +1896,9 @@ export function SessionPage({ lang }: { lang: Lang }) {
                             multiple
                             className="thread__attach-input"
                             disabled={
-                              uploading || composeMedia !== 'none' || pendingAttachments.length >= 5
+                              uploading ||
+                              composeMedia !== 'none' ||
+                              pendingAttachments.length >= MAX_FILES_PER_MESSAGE
                             }
                             onChange={(e) => {
                               void onAttach(e.target.files)
@@ -1894,7 +1910,10 @@ export function SessionPage({ lang }: { lang: Lang }) {
                         <button
                           type="button"
                           className="link-btn mono thread__media-trigger"
-                          disabled={composeMedia !== 'none' || pendingAttachments.length >= 5}
+                          disabled={
+                            composeMedia !== 'none' ||
+                            pendingAttachments.length >= MAX_FILES_PER_MESSAGE
+                          }
                           onClick={() => setComposeMedia('voice')}
                         >
                           {tMedia.compose.voiceTrigger}
@@ -1902,7 +1921,10 @@ export function SessionPage({ lang }: { lang: Lang }) {
                         <button
                           type="button"
                           className="link-btn mono thread__media-trigger"
-                          disabled={composeMedia !== 'none' || pendingAttachments.length >= 5}
+                          disabled={
+                            composeMedia !== 'none' ||
+                            pendingAttachments.length >= MAX_FILES_PER_MESSAGE
+                          }
                           onClick={() => setComposeMedia('sketch')}
                         >
                           {tMedia.compose.sketchTrigger}

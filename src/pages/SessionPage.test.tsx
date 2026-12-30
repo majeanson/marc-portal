@@ -25,6 +25,8 @@ import * as sessionsApi from '../lib/sessionsApi'
 import type { SessionRow } from '../lib/sessionsApi'
 import * as advancementsApi from '../lib/advancementsApi'
 import * as paymentsApi from '../lib/paymentsApi'
+import * as attachmentsApi from '../lib/attachmentsApi'
+import { MAX_ATTACHMENTS_PER_MESSAGE } from '../../functions/_lib/attachments'
 import { SessionPage } from './SessionPage'
 
 vi.mock('../components/SessionShowcase', () => ({
@@ -75,8 +77,8 @@ function makeSession(overrides: Partial<SessionRow> = {}): SessionRow {
   }
 }
 
-function renderSessionPage(lang: 'fr' | 'en' = 'en') {
-  window.location.hash = ''
+function renderSessionPage(lang: 'fr' | 'en' = 'en', hash = '') {
+  window.location.hash = hash
   const prefix = lang === 'en' ? '/en' : ''
   return render(
     <MemoryRouter initialEntries={[`${prefix}/session/session-1234`]}>
@@ -338,5 +340,120 @@ describe('SessionPage failed first load', () => {
 
     expect(screen.getByRole('button', { name: /in progress/i })).toBeInTheDocument()
     expect(screen.queryByText("This request couldn't load.")).not.toBeInTheDocument()
+  })
+})
+
+// The server keeps the first five attachment ids of a message and ignores the
+// rest without an error, so the composer must never stage a sixth: the visitor
+// would see its chip, hit Send, and believe it went through.
+describe('SessionPage attachment limit', () => {
+  const OVER_LIMIT = {
+    fr: 'Maximum 5 fichiers par message. Envoie les autres dans un deuxième message.',
+    en: '5 files per message, max. Send the rest in a second message.',
+  }
+
+  async function openComposer(lang: 'fr' | 'en' = 'en') {
+    vi.spyOn(sessionsApi, 'getSession').mockResolvedValue({ session: makeSession() })
+    vi.spyOn(sessionsApi, 'listMessages').mockResolvedValue({ messages: [] })
+    vi.spyOn(advancementsApi, 'listAdvancements').mockResolvedValue({ advancements: [] })
+    vi.spyOn(paymentsApi, 'getPaymentSummary').mockRejectedValue(new Error('no summary'))
+    const upload = vi
+      .spyOn(attachmentsApi, 'uploadAttachment')
+      .mockImplementation(async (sessionId, file) => ({
+        attachment: {
+          id: `att-${file.name}`,
+          session_id: sessionId,
+          message_id: null,
+          uploaded_by: 'marc@example.com',
+          filename: file.name,
+          content_type: file.type,
+          size: file.size,
+          r2_key: file.name,
+          created_at: 0,
+          kind: 'file',
+          transcript: null,
+        },
+      }))
+    renderSessionPage(lang, '#session-conversation')
+    const input = await screen.findByLabelText(
+      lang === 'fr' ? /joindre un fichier/i : /attach file/i,
+    )
+    return { upload, input }
+  }
+
+  // Files are named <prefix>1.txt, <prefix>2.txt… in the order chosen.
+  async function choose(input: HTMLElement, prefix: string, count: number) {
+    const files = Array.from(
+      { length: count },
+      (_, i) => new File(['x'], `${prefix}${i + 1}.txt`, { type: 'text/plain' }),
+    )
+    // act flushes the whole sequential loop, so a missing message below means
+    // "never shown", not "not shown yet".
+    await act(async () => {
+      fireEvent.change(input, { target: { files } })
+    })
+  }
+
+  const chips = () => screen.queryAllByText(/^[a-z]\d\.txt$/).map((el) => el.textContent)
+
+  it.each(['fr', 'en'] as const)(
+    'uploads the first five of seven files and says so (%s)',
+    async (lang) => {
+      const { upload, input } = await openComposer(lang)
+      await choose(input, 'a', 7)
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(OVER_LIMIT[lang])
+      expect(upload).toHaveBeenCalledTimes(MAX_ATTACHMENTS_PER_MESSAGE)
+      expect(chips()).toEqual(['a1.txt', 'a2.txt', 'a3.txt', 'a4.txt', 'a5.txt'])
+    },
+  )
+
+  it('only fills the room left by files already pending', async () => {
+    const { upload, input } = await openComposer()
+    await choose(input, 'a', 3)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await choose(input, 'b', 4)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(OVER_LIMIT.en)
+    expect(upload).toHaveBeenCalledTimes(5)
+    expect(chips()).toEqual(['a1.txt', 'a2.txt', 'a3.txt', 'b1.txt', 'b2.txt'])
+  })
+
+  it.each([1, 5])('shows no message when %i file(s) fit', async (count) => {
+    const { upload, input } = await openComposer()
+    await choose(input, 'a', count)
+
+    expect(upload).toHaveBeenCalledTimes(count)
+    expect(chips()).toHaveLength(count)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps an upload error visible when the same batch is over the limit', async () => {
+    const { upload, input } = await openComposer()
+    upload.mockRejectedValueOnce(new ApiError(415, 'file type not allowed'))
+    await choose(input, 'a', 7)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('file type not allowed')
+    expect(screen.queryByText(OVER_LIMIT.en)).not.toBeInTheDocument()
+    expect(upload).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends exactly the attachments shown', async () => {
+    const { input } = await openComposer()
+    const post = vi.spyOn(sessionsApi, 'postMessage').mockRejectedValue(new Error('offline'))
+    await choose(input, 'a', 7)
+    const shown = chips()
+    expect(shown).toHaveLength(5)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    })
+
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(post).toHaveBeenCalledWith(
+      'session-1234',
+      '',
+      shown.map((name) => `att-${name}`),
+    )
   })
 })
