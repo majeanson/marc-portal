@@ -80,6 +80,10 @@ export function VoiceRecorder({
   const chunksRef = useRef<BlobPart[]>([])
   const timerRef = useRef<number | null>(null)
   const previewRef = useRef<HTMLAudioElement | null>(null)
+  // Refs, not state: start() reads both across an await, where a value
+  // captured at render time would be stale.
+  const mountedRef = useRef(true)
+  const requestingRef = useRef(false)
 
   // MediaRecorder's webm/opus output ships with no duration in its header, so
   // the browser reports `duration: Infinity` and refuses to seek — the clip
@@ -112,7 +116,11 @@ export function VoiceRecorder({
 
   // Drop everything on unmount: stop the recorder, free the mic.
   useEffect(() => {
+    // Set here and not only at useRef: StrictMode runs this cleanup once right
+    // after mount in dev, and the ref would stay false for the real session.
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       try {
         if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
       } catch {
@@ -139,41 +147,65 @@ export function VoiceRecorder({
   }, [])
 
   const start = useCallback(async () => {
+    // The record button stays up during the permission prompt. A second tap
+    // would open a second stream and overwrite the first in streamRef, leaving
+    // a mic nobody can stop. A held stream counts too: it covers the beat
+    // between the grant and the recording screen replacing the button.
+    if (requestingRef.current || streamRef.current) return
     const mimeType = pickMimeType()
     if (!mimeType || typeof navigator === 'undefined' || !navigator.mediaDevices) {
       setPhase('error')
       return
     }
     let stream: MediaStream
+    requestingRef.current = true
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
       // NotAllowedError (denied) / NotFoundError (no mic) / insecure context.
-      setPhase('error')
+      if (mountedRef.current) setPhase('error')
+      return
+    } finally {
+      // Granted or refused, the prompt is gone. Left set, this would turn the
+      // record button into a dead one after a retry.
+      requestingRef.current = false
+    }
+    // Cancelled or navigated away mid-prompt: the unmount cleanup already ran,
+    // with no stream to free yet, so this is the last chance to close the mic.
+    if (!mountedRef.current) {
+      stream.getTracks().forEach((tr) => tr.stop())
       return
     }
     streamRef.current = stream
     chunksRef.current = []
 
-    const recorder = new MediaRecorder(stream, { mimeType })
-    recorderRef.current = recorder
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
-    }
-    recorder.onstop = () => {
-      teardown()
-      const recorded = new Blob(chunksRef.current, { type: mimeType })
-      chunksRef.current = []
-      if (recorded.size === 0) {
-        setPhase('error')
-        return
+    try {
+      const recorder = new MediaRecorder(stream, { mimeType })
+      recorderRef.current = recorder
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
       }
-      setBlob(recorded)
-      setPreviewUrl(URL.createObjectURL(recorded))
-      setPhase('recorded')
+      recorder.onstop = () => {
+        teardown()
+        const recorded = new Blob(chunksRef.current, { type: mimeType })
+        chunksRef.current = []
+        if (recorded.size === 0) {
+          setPhase('error')
+          return
+        }
+        setBlob(recorded)
+        setPreviewUrl(URL.createObjectURL(recorded))
+        setPhase('recorded')
+      }
+      recorder.start()
+    } catch {
+      // A browser can support the format and still refuse this particular
+      // stream. The mic is already open by then, so free it before showing
+      // the error.
+      teardown()
+      setPhase('error')
+      return
     }
-
-    recorder.start()
     setElapsed(0)
     setPhase('recording')
     timerRef.current = window.setInterval(() => {
