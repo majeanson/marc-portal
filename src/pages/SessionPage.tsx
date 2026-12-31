@@ -308,6 +308,9 @@ const COPY = {
     attaching: 'Téléversement…',
     attachError: 'Téléversement échoué',
     attachRemove: 'Retirer',
+    attachRemoveError: 'Le fichier a pas pu être retiré. Réessaie.',
+    attachPendingLabel: 'Fichiers prêts à envoyer',
+    messageLabel: 'Ton message',
     attachOpen: 'Ouvrir',
     attachMax: `Max ${MAX_FILES_PER_MESSAGE} fichiers, 10 Mo chacun`,
     attachOverLimit: `Maximum ${MAX_FILES_PER_MESSAGE} fichiers par message. Envoie les autres dans un deuxième message.`,
@@ -435,6 +438,9 @@ const COPY = {
     attaching: 'Uploading…',
     attachError: 'Upload failed',
     attachRemove: 'Remove',
+    attachRemoveError: "Couldn't remove that file. Try again.",
+    attachPendingLabel: 'Files ready to send',
+    messageLabel: 'Your message',
     attachOpen: 'Open',
     attachMax: `Max ${MAX_FILES_PER_MESSAGE} files, 10 MB each`,
     attachOverLimit: `${MAX_FILES_PER_MESSAGE} files per message, max. Send the rest in a second message.`,
@@ -528,6 +534,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
   const [pendingAttachments, setPendingAttachments] = useState<AttachmentRow[]>([])
   const [uploading, setUploading] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
+  const messageRef = useRef<HTMLTextAreaElement | null>(null)
   // Rich-media compose: which inline panel is open ('voice' | 'sketch'), and
   // a busy flag while the recorded clip / drawn scene is being uploaded.
   const [composeMedia, setComposeMedia] = useState<'none' | 'voice' | 'sketch'>('none')
@@ -767,13 +774,18 @@ export function SessionPage({ lang }: { lang: Lang }) {
 
   const onRemoveAttachment = async (att: AttachmentRow) => {
     if (!id) return
+    setAttachError(null)
+    // The × that was just pressed goes away with its chip, which would drop
+    // keyboard focus to the page body. The message box is always there.
+    messageRef.current?.focus()
     // Optimistically drop from UI; server delete is best-effort.
     setPendingAttachments((prev) => prev.filter((a) => a.id !== att.id))
     try {
       await deleteAttachment(id, att.id)
     } catch {
-      // Restore on failure so user can retry.
-      setPendingAttachments((prev) => [...prev, att])
+      // Restore on failure so user can retry, and say why the chip came back.
+      setPendingAttachments((prev) => (prev.some((a) => a.id === att.id) ? prev : [...prev, att]))
+      setAttachError(t.attachRemoveError)
     }
   }
 
@@ -1783,14 +1795,16 @@ export function SessionPage({ lang }: { lang: Lang }) {
 
                     <form onSubmit={onSend} className="thread__form">
                       <textarea
+                        ref={messageRef}
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
+                        aria-label={t.messageLabel}
                         placeholder={t.placeholder}
                         rows={3}
                         className="input field__input thread__input"
                       />
                       {pendingAttachments.length > 0 && (
-                        <ul className="thread__attach-pending" aria-label="pending attachments">
+                        <ul className="thread__attach-pending" aria-label={t.attachPendingLabel}>
                           {pendingAttachments.map((a) => {
                             const chipLabel =
                               a.kind === 'voice'

@@ -343,6 +343,48 @@ describe('SessionPage failed first load', () => {
   })
 })
 
+async function openComposer(lang: 'fr' | 'en' = 'en') {
+  vi.spyOn(sessionsApi, 'getSession').mockResolvedValue({ session: makeSession() })
+  vi.spyOn(sessionsApi, 'listMessages').mockResolvedValue({ messages: [] })
+  vi.spyOn(advancementsApi, 'listAdvancements').mockResolvedValue({ advancements: [] })
+  vi.spyOn(paymentsApi, 'getPaymentSummary').mockRejectedValue(new Error('no summary'))
+  const upload = vi
+    .spyOn(attachmentsApi, 'uploadAttachment')
+    .mockImplementation(async (sessionId, file) => ({
+      attachment: {
+        id: `att-${file.name}`,
+        session_id: sessionId,
+        message_id: null,
+        uploaded_by: 'marc@example.com',
+        filename: file.name,
+        content_type: file.type,
+        size: file.size,
+        r2_key: file.name,
+        created_at: 0,
+        kind: 'file',
+        transcript: null,
+      },
+    }))
+  renderSessionPage(lang, '#session-conversation')
+  const input = await screen.findByLabelText(lang === 'fr' ? /joindre un fichier/i : /attach file/i)
+  return { upload, input }
+}
+
+// Files are named <prefix>1.txt, <prefix>2.txt… in the order chosen.
+async function choose(input: HTMLElement, prefix: string, count: number) {
+  const files = Array.from(
+    { length: count },
+    (_, i) => new File(['x'], `${prefix}${i + 1}.txt`, { type: 'text/plain' }),
+  )
+  // act flushes the whole sequential loop, so a missing message below means
+  // "never shown", not "not shown yet".
+  await act(async () => {
+    fireEvent.change(input, { target: { files } })
+  })
+}
+
+const chips = () => screen.queryAllByText(/^[a-z]\d\.txt$/).map((el) => el.textContent)
+
 // The server keeps the first five attachment ids of a message and ignores the
 // rest without an error, so the composer must never stage a sixth: the visitor
 // would see its chip, hit Send, and believe it went through.
@@ -351,50 +393,6 @@ describe('SessionPage attachment limit', () => {
     fr: 'Maximum 5 fichiers par message. Envoie les autres dans un deuxième message.',
     en: '5 files per message, max. Send the rest in a second message.',
   }
-
-  async function openComposer(lang: 'fr' | 'en' = 'en') {
-    vi.spyOn(sessionsApi, 'getSession').mockResolvedValue({ session: makeSession() })
-    vi.spyOn(sessionsApi, 'listMessages').mockResolvedValue({ messages: [] })
-    vi.spyOn(advancementsApi, 'listAdvancements').mockResolvedValue({ advancements: [] })
-    vi.spyOn(paymentsApi, 'getPaymentSummary').mockRejectedValue(new Error('no summary'))
-    const upload = vi
-      .spyOn(attachmentsApi, 'uploadAttachment')
-      .mockImplementation(async (sessionId, file) => ({
-        attachment: {
-          id: `att-${file.name}`,
-          session_id: sessionId,
-          message_id: null,
-          uploaded_by: 'marc@example.com',
-          filename: file.name,
-          content_type: file.type,
-          size: file.size,
-          r2_key: file.name,
-          created_at: 0,
-          kind: 'file',
-          transcript: null,
-        },
-      }))
-    renderSessionPage(lang, '#session-conversation')
-    const input = await screen.findByLabelText(
-      lang === 'fr' ? /joindre un fichier/i : /attach file/i,
-    )
-    return { upload, input }
-  }
-
-  // Files are named <prefix>1.txt, <prefix>2.txt… in the order chosen.
-  async function choose(input: HTMLElement, prefix: string, count: number) {
-    const files = Array.from(
-      { length: count },
-      (_, i) => new File(['x'], `${prefix}${i + 1}.txt`, { type: 'text/plain' }),
-    )
-    // act flushes the whole sequential loop, so a missing message below means
-    // "never shown", not "not shown yet".
-    await act(async () => {
-      fireEvent.change(input, { target: { files } })
-    })
-  }
-
-  const chips = () => screen.queryAllByText(/^[a-z]\d\.txt$/).map((el) => el.textContent)
 
   it.each(['fr', 'en'] as const)(
     'uploads the first five of seven files and says so (%s)',
@@ -455,5 +453,84 @@ describe('SessionPage attachment limit', () => {
       '',
       shown.map((name) => `att-${name}`),
     )
+  })
+})
+
+describe('SessionPage message form names and file removal', () => {
+  const COPY = {
+    fr: {
+      message: 'Ton message',
+      list: 'Fichiers prêts à envoyer',
+      remove: 'Retirer a1.txt',
+      removeError: 'Le fichier a pas pu être retiré. Réessaie.',
+    },
+    en: {
+      message: 'Your message',
+      list: 'Files ready to send',
+      remove: 'Remove a1.txt',
+      removeError: "Couldn't remove that file. Try again.",
+    },
+  }
+
+  it.each(['fr', 'en'] as const)('names the message box and the file list (%s)', async (lang) => {
+    const { input } = await openComposer(lang)
+    await choose(input, 'a', 1)
+
+    const message = screen.getByRole('textbox', { name: COPY[lang].message })
+    expect(message).toHaveAttribute('placeholder')
+    expect(screen.getByRole('list', { name: COPY[lang].list })).toHaveTextContent('a1.txt')
+    // Staging a file must not pull focus: only the × does.
+    expect(message).not.toHaveFocus()
+  })
+
+  it.each(['fr', 'en'] as const)(
+    'puts the file back once and says so when the removal fails (%s)',
+    async (lang) => {
+      const { input } = await openComposer(lang)
+      const del = vi
+        .spyOn(attachmentsApi, 'deleteAttachment')
+        .mockRejectedValue(new TypeError('Failed to fetch'))
+      await choose(input, 'a', 2)
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: COPY[lang].remove }))
+      })
+
+      expect(del).toHaveBeenCalledWith('session-1234', 'att-a1.txt')
+      expect(screen.getByRole('alert')).toHaveTextContent(COPY[lang].removeError)
+      expect(chips().sort()).toEqual(['a1.txt', 'a2.txt'])
+      expect(screen.getByRole('textbox', { name: COPY[lang].message })).toHaveFocus()
+    },
+  )
+
+  it('clears the earlier error as a removal starts, then drops the file quietly', async () => {
+    const { input } = await openComposer()
+    let resolveDelete: () => void = () => {}
+    vi.spyOn(attachmentsApi, 'deleteAttachment')
+      .mockRejectedValueOnce(new ApiError(500, 'boom'))
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveDelete = () => resolve({ ok: true })
+        }),
+      )
+    await choose(input, 'a', 2)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: COPY.en.remove }))
+    })
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+
+    const again = screen.getByRole('button', { name: COPY.en.remove })
+    again.focus()
+    fireEvent.click(again)
+
+    // Still waiting on the server: chip gone, old alert gone, focus moved.
+    expect(chips()).toEqual(['a2.txt'])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: COPY.en.message })).toHaveFocus()
+
+    await act(async () => resolveDelete())
+
+    expect(chips()).toEqual(['a2.txt'])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
