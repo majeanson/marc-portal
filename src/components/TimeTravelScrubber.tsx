@@ -68,14 +68,23 @@ export function TimeTravelScrubber({
     setPlaying(false)
   }, [steps.length])
 
-  // Sync the current idx back to the URL on every change. Skip when there's
-  // nothing meaningful to share (idx 0, single-step lists).
+  // Sync the current idx back to the URL on every change. The newest step is
+  // left out: it's already the default without a param, and a copied
+  // `?step=3` would stay pinned to build 3 once a fourth one is published.
+  // Only a deliberate look at an earlier build gets a step in the address.
   useEffect(() => {
     if (typeof window === 'undefined' || steps.length < 2) return
     const params = new URLSearchParams(window.location.search)
-    params.set(STEP_PARAM, String(idx + 1))
-    const next = `${window.location.pathname}?${params.toString()}${window.location.hash}`
-    window.history.replaceState(null, '', next)
+    const step = idx === steps.length - 1 ? null : String(idx + 1)
+    // Comparing the param (not the whole URL) also leaves other params alone
+    // when URLSearchParams would re-encode them (`?ref` → `?ref=`).
+    if (params.get(STEP_PARAM) === step) return
+    if (step === null) params.delete(STEP_PARAM)
+    else params.set(STEP_PARAM, step)
+    const query = params.toString()
+    const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    // React Router keeps its own entry data in history.state; null erases it.
+    window.history.replaceState(window.history.state, '', next)
   }, [idx, steps.length])
 
   // Auto-advance when playing. Stops at the end (doesn't loop — visitors
