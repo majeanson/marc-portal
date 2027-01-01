@@ -423,11 +423,13 @@ function AdvancementEntry({
               aria-expanded={isOpen}
             >
               {isOpen ? t.hideBuild : t.viewBuild}
+              <span className="sr-only">{`, ${row.label}`}</span>
             </button>
           )}
           {iframeSrc && (
             <a className="rev-log__open-tab mono" href={iframeSrc} target="_blank" rel="noreferrer">
               {t.openInNewTab}
+              <span className="sr-only">{`, ${row.label}`}</span>
             </a>
           )}
           {commitHref && (

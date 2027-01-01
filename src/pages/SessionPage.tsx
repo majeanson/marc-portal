@@ -1639,6 +1639,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
                                       className="mono"
                                     >
                                       {advT.openInNewTab}
+                                      <span className="sr-only">{`, ${row.label}`}</span>
                                     </a>
                                   </>
                                 ) : (
@@ -1758,6 +1759,7 @@ export function SessionPage({ lang }: { lang: Lang }) {
                                   rel="noreferrer"
                                 >
                                   {advT.openInNewTab}
+                                  <span className="sr-only">{`, ${row.label}`}</span>
                                 </a>
                               ) : (
                                 <span className="mono session-timeline__pending">

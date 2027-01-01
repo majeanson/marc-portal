@@ -10,6 +10,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { SessionAdvancements } from './SessionAdvancements'
+import type { AdvancementRow } from '../lib/advancementsApi'
 
 const noop = vi.fn()
 
@@ -64,5 +65,48 @@ describe('SessionAdvancements loadError', () => {
       />,
     )
     expect(screen.getByRole('alert')).toHaveTextContent(/impossible de charger les avancées/i)
+  })
+})
+
+describe('SessionAdvancements build controls', () => {
+  it('names each build button and link by its step', () => {
+    const row = (id: string, label: string): AdvancementRow => ({
+      id,
+      session_id: 's1',
+      date: 1_700_000_000_000,
+      author: 'marc',
+      label,
+      body: '',
+      build_url: `https://${id}.example.com`,
+      commit_sha: null,
+      iframe_path: null,
+      flags_json: '{}',
+      flags: {},
+      created_at: 1_700_000_000_000,
+      updated_at: 1_700_000_000_000,
+    })
+    render(
+      <SessionAdvancements
+        sessionId="s1"
+        isAdmin={false}
+        lang="en"
+        items={[row('a', 'Alpha'), row('b', 'Beta')]}
+        loading={false}
+        onCreated={noop}
+        onPatched={noop}
+        onDeleted={noop}
+      />,
+    )
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    for (const label of ['Alpha', 'Beta']) {
+      // The name computation may pad the sr-only span with a space.
+      expect(
+        screen.getByRole('button', { name: new RegExp(`^View this build → ?, ${label}$`) }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: new RegExp(`^Open in new tab ↗ ?, ${label}$`) }),
+      ).toBeInTheDocument()
+    }
   })
 })

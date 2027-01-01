@@ -120,7 +120,7 @@ export function PublicAdvancements({ lang }: { lang: Lang }) {
 
             {error && (
               <p className="thread__empty mono" role="alert">
-                {t.formError}{' '}
+                {t.loadError}{' '}
                 <button type="button" className="link-btn mono" onClick={() => void load()}>
                   {t.retry}
                 </button>
@@ -164,6 +164,7 @@ export function PublicAdvancements({ lang }: { lang: Lang }) {
                             aria-expanded={isOpen}
                           >
                             {isOpen ? t.hideBuild : t.viewBuild}
+                            <span className="sr-only">{`, ${row.label}`}</span>
                           </button>
                           <a
                             className="rev-log__open-tab mono"
@@ -172,6 +173,7 @@ export function PublicAdvancements({ lang }: { lang: Lang }) {
                             rel="noreferrer"
                           >
                             {t.openInNewTab}
+                            <span className="sr-only">{`, ${row.label}`}</span>
                           </a>
                         </div>
                       )}
